@@ -108,7 +108,7 @@ button { font: inherit; color: inherit; }
 .icon:hover span, .icon:focus-visible span { background: #000; color: #fff; }
 
 /* Home */
-#about h1 { margin: 0 0 0.3rem; font: bold clamp(2.25rem, 10vw, 2.875rem)/1 'Times New Roman', Times, serif; }
+#about h1 { margin: 0 0 0.4rem; font: bold clamp(1.75rem, 8vw, 2.25rem)/1.1 var(--ui); }
 #about p { margin: 0; }
 .index { list-style: none; margin: 0; padding: 0; }
 .index li { display: flex; gap: 0.9rem; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px dotted #000; }
@@ -119,7 +119,7 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 .project p { margin: 0.1rem 0 0; font-size: 0.8125rem; }
 
 /* GitHub and LinkedIn windows */
-.profile h3 { margin: 0; font: bold 1.5rem/1.2 'Times New Roman', Times, serif; }
+.profile h3 { margin: 0; font: bold 1.125rem/1.3 var(--ui); }
 .profile p { margin: 0.1rem 0 0; font-size: 0.8125rem; }
 .profile ul { list-style: none; margin: 0.6rem 0 1rem; padding: 0; }
 .profile li { padding: 0.45rem 0; border-bottom: 1px dotted #000; }
