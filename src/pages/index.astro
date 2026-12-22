@@ -13,7 +13,7 @@ const active = (await getProjects()).filter((project) => project.data.status ===
   <h2>Writing</h2>
   <PostList posts={posts} />
 
-  <h2>Working on</h2>
+  <h2>Active projects</h2>
   <ul class="index">
     {active.map((project) => (
       <li>
