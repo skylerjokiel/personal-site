@@ -1,6 +1,6 @@
 ---
 title: react-native-starfish
-status: done
+status: old
 started: 2024-09-16
 updated: 2024-09-16
 link: https://github.com/skylerjokiel/starfish

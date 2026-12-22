@@ -1,6 +1,6 @@
 ---
 title: Ditto DQL CLI
-status: done
+status: old
 started: 2025-10-02
 updated: 2026-01-29
 link: https://github.com/skylerjokiel/ditto-dql-cli
