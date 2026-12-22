@@ -1,0 +1,57 @@
+---
+import '../style.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = "Skyler Jokiel's personal site: writing, projects and resume." } = Astro.props;
+const pageTitle = title ? `${title} - Skyler Jokiel` : 'Skyler Jokiel';
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/');
+const canonical = new URL(path, Astro.site);
+const nav = [
+  ['/', 'home'],
+  ['/blog', 'blog'],
+  ['/projects', 'projects'],
+  ['/resume', 'resume'],
+];
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title ?? 'Skyler Jokiel'} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="Skyler Jokiel" href="/rss.xml" />
+  </head>
+  <body>
+    <header>
+      <a class="name" href="/">Skyler Jokiel</a>
+      <nav aria-label="Main">
+        {nav.map(([href, label]) => (
+          <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <a href="https://github.com/skylerjokiel">github</a>
+      <a href="https://www.linkedin.com/in/skylerjokiel/">linkedin</a>
+      <a href="https://www.goodreads.com/user/show/62972222-skyler-jokiel">goodreads</a>
+      <a href="https://twitter.com/skylerjokiel">twitter</a>
+      <a href="/rss.xml">rss</a>
+    </footer>
+  </body>
+</html>

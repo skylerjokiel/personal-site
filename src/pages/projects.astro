@@ -1,0 +1,32 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { getProjects, isoDate } from '../content';
+
+const projects = await Promise.all(
+  (await getProjects()).map(async (project) => ({ ...project, Content: (await render(project)).Content })),
+);
+const groups = [
+  ['active', 'Active'],
+  ['paused', 'Paused'],
+  ['done', 'Done'],
+]
+  .map(([status, label]) => ({ label, items: projects.filter((project) => project.data.status === status) }))
+  .filter((group) => group.items.length > 0);
+---
+
+<Base title="Projects" description="What Skyler Jokiel is building, and what is finished.">
+  <h1>Projects</h1>
+  {groups.map(({ label, items }) => (
+    <section>
+      <h2>{label}</h2>
+      {items.map(({ id, data, Content }) => (
+        <article class="project" id={id}>
+          <h3>{data.link ? <a href={data.link}>{data.title}</a> : data.title}</h3>
+          <p class="meta">started {isoDate(data.started)} · updated {isoDate(data.updated)}</p>
+          <Content />
+        </article>
+      ))}
+    </section>
+  ))}
+</Base>

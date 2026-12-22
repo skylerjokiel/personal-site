@@ -1,0 +1,17 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { isoDate } from '../content';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+---
+
+<ul class="index">
+  {Astro.props.posts.map((post) => (
+    <li>
+      <time datetime={isoDate(post.data.date)}>{isoDate(post.data.date)}</time>
+      <a href={`/blog/${post.id}`}>{post.data.title}</a>
+    </li>
+  ))}
+</ul>
