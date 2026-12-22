@@ -1,6 +1,5 @@
 ---
 import '../style.css';
-import Terminal from '../components/Terminal.astro';
 
 interface Props {
   title?: string;
@@ -43,13 +42,11 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
         {nav.map(([href, label]) => (
           <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>
         ))}
-        <button class="js" type="button" data-opens="terminal">Terminal</button>
       </nav>
       <time id="clock"></time>
     </header>
     <main class="desk">
       <slot />
-      <Terminal open={path === '/'} />
     </main>
     <script>
       import '../scripts/desktop';

@@ -36,17 +36,14 @@ button { font: inherit; color: inherit; }
   font-size: 0.875rem;
 }
 .menu nav { display: flex; }
-.menu a, .menu button {
+.menu a {
   display: flex;
   align-items: center;
   padding: 0 0.7rem;
-  border: 0;
-  background: none;
   text-decoration: none;
-  cursor: pointer;
 }
 .menu .logo { padding: 0 0.5rem; font-size: 1.125rem; }
-.menu a:hover, .menu button:hover, .menu :focus-visible, .menu [aria-current] { background: #000; color: #fff; outline: 0; }
+.menu a:hover, .menu :focus-visible, .menu [aria-current] { background: #000; color: #fff; outline: 0; }
 #clock { margin-left: auto; align-self: center; white-space: nowrap; }
 
 /* Windows */
@@ -107,8 +104,6 @@ button { font: inherit; color: inherit; }
 .icon:hover, .icon:focus-visible { background: none; outline: 0; }
 .icon i { position: relative; display: block; width: 44px; height: 34px; margin: 0 auto 6px; border: var(--line); background: #fff; box-shadow: 2px 2px 0 #000; }
 .folder::before { content: ''; position: absolute; left: -2px; top: -9px; width: 20px; height: 7px; border: var(--line); border-bottom: 0; background: #fff; }
-.icon .screen { background: #000; border: 4px double #fff; outline: 2px solid #000; }
-.screen::before { content: '>_'; position: absolute; left: 3px; top: 1px; color: #fff; font: bold 12px var(--mono); }
 .icon span { padding: 1px 5px; background: #fff; color: #000; }
 .icon:hover span, .icon:focus-visible span { background: #000; color: #fff; }
 
@@ -143,46 +138,24 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 .document pre { overflow-x: auto; padding: 0.75rem; border: var(--line); }
 .back { margin: 2rem 0 0; }
 
-/* Terminal */
-#terminal .body {
-  height: 17rem;
-  padding: 0.6rem 0.75rem;
-  overflow-y: auto;
-  background: #000;
-  color: #fff;
-  font: 0.8125rem/1.5 var(--mono);
-  cursor: text;
-}
-#terminal .log { white-space: pre-wrap; outline: 0; }
-#terminal form { display: flex; }
-#terminal label { flex: none; white-space: pre; }
-#terminal input { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #fff; caret-color: #fff; font: inherit; outline: 0; }
-#terminal ::selection { background: #fff; color: #000; }
-
 @media (max-width: 40rem) {
   .menu { padding: 0; font-size: 0.8125rem; }
-  .menu a, .menu button { padding: 0 0.55rem; }
+  .menu a { padding: 0 0.55rem; }
   #clock { display: none; }
   .index li { display: block; }
   .index time { display: block; }
-  /* iOS zooms the page when a smaller input gets focus. */
-  #terminal form { flex-wrap: wrap; }
-  #terminal label { width: 100%; }
-  #terminal input { font-size: 16px; }
 }
 
 @media (min-width: 1000px) {
   .bar { cursor: grab; touch-action: none; }
   .bar:active { cursor: grabbing; }
-  .home .desk { position: relative; display: block; width: 1000px; min-height: calc(max(100vh, 48rem) - 2rem); margin: 0 auto; padding: 0; }
+  .home .desk { position: relative; display: block; width: 1000px; min-height: calc(max(100vh, 38rem) - 2rem); margin: 0 auto; padding: 0; }
   .home .window, .home .icons { position: absolute; }
   #about { left: 30px; top: 28px; width: 460px; }
   #writing { left: 60px; top: 195px; width: 500px; }
   #active-projects { left: 520px; top: 60px; width: 350px; }
-  .home #terminal { left: 300px; top: 415px; width: 580px; }
   #apps { right: 6px; top: 28px; flex-direction: column; flex-wrap: nowrap; }
-  #links { left: 20px; top: 500px; width: 270px; }
-  body:not(.home) #terminal { position: fixed; right: 1.5rem; bottom: 1.5rem; width: 580px; max-width: 48vw; }
+  #links { left: 60px; top: 465px; }
 }
 
 @media (max-width: 999px) {
@@ -190,7 +163,7 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 }
 
 @media print {
-  .menu, .bar, #terminal, .back { display: none !important; }
+  .menu, .bar, .back { display: none !important; }
   body { background: none; }
   .window { border: 0; box-shadow: none; }
 }

@@ -9,8 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
-    "test": "node --test src/scripts/*.test.ts"
+    "preview": "astro preview"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

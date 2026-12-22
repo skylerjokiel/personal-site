@@ -1,13 +1,9 @@
-import { startTerminal } from './terminal';
-
 /** Below this width windows stack in the page, so there is nothing to drag. */
 const wide = matchMedia('(min-width: 1000px)');
 const windows = [...document.querySelectorAll<HTMLElement>('.window')];
 let top = 10;
 
 const raise = (win: HTMLElement) => (win.style.zIndex = String(++top));
-
-const terminal = startTerminal(document.getElementById('terminal')!, () => raise(document.getElementById('terminal')!));
 
 for (const win of windows) {
   const bar = win.querySelector<HTMLElement>('.bar')!;
@@ -17,8 +13,7 @@ for (const win of windows) {
   win.addEventListener('pointerdown', () => raise(win));
   win.addEventListener('focusin', () => raise(win));
   win.querySelector('button.close')?.addEventListener('click', () => {
-    if (win.id === 'terminal') terminal.close();
-    else win.hidden = true;
+    win.hidden = true;
   });
 
   // Double-clicking a title bar rolls the window up, as on an old Mac.
@@ -52,7 +47,6 @@ for (const button of document.querySelectorAll<HTMLElement>('[data-opens]')) {
   button.addEventListener('click', () => {
     const win = document.getElementById(button.dataset.opens!)!;
     win.classList.remove('rolled');
-    if (win.id === 'terminal') terminal.open();
     win.hidden = false;
     raise(win);
     if (!wide.matches) win.scrollIntoView({ block: 'center' });
