@@ -1,0 +1,69 @@
+---
+import ActiveProjects from './ActiveProjects.astro';
+import Icon from './Icon.astro';
+import PostList from './PostList.astro';
+import Window from './Window.astro';
+import { getPosts } from '../content';
+import { links } from '../links';
+
+const url = Object.fromEntries(links);
+const roles = [
+  ['2026 to now', 'Director of Product, Edge Platform & Mission Fabric', 'Ditto'],
+  ['2023 to 2026', 'Director of Product, Edge SDK', 'Ditto'],
+  ['2020 to 2022', 'Principal Software Engineering Manager', 'Microsoft'],
+  ['2013 to 2020', 'Senior Software Engineer', 'Microsoft'],
+];
+---
+
+{/* Window mode. `src/scripts/desktop.ts` puts this on the page; links open windows by matching `name`. */}
+<template id="desktop">
+  <header class="menu">
+    <a class="logo" href="/" aria-label="Skyler Jokiel, show the desktop">☻</a>
+    <button type="button" data-mode-to="pages">Traditional mode</button>
+    <time id="clock"></time>
+  </header>
+  <main class="desk">
+    <nav class="icons" aria-label="Desktop">
+      <Icon label="About" href="#about" kind="about" />
+      <Icon label="Writing" href="/blog" kind="folder" />
+      <Icon label="Projects" href="/projects" kind="folder" />
+      <Icon label="Old projects" href="/projects#old" kind="folder" />
+      <Icon label="Resume" href="/resume" kind="page" />
+      <Icon label="GitHub" href={url.GitHub} kind="code" />
+      <Icon label="LinkedIn" href={url.LinkedIn} kind="card" />
+      <Icon label="Goodreads" href={url.Goodreads} kind="book" />
+      <Icon label="Twitter" href={url.Twitter} kind="chat" />
+      <Icon label="RSS" href={url.RSS} kind="feed" />
+    </nav>
+    <Window title="About this site" name="#about">
+      <h1>Skyler Jokiel</h1>
+      <p>My small slice of this wonderfully vast internet.</p>
+    </Window>
+    <Window title="Writing" name="/blog">
+      <PostList posts={await getPosts()} />
+    </Window>
+    <Window title="Active projects" name="#active">
+      <ActiveProjects />
+    </Window>
+    <Window title="GitHub" name={url.GitHub} hidden>
+      <h3>skylerjokiel</h3>
+      <p role="status"></p>
+      <ul class="rows"></ul>
+      <a class="button" href={url.GitHub} data-out>Open GitHub</a>
+    </Window>
+    <Window title="LinkedIn" name={url.LinkedIn} hidden>
+      <h3>Skyler Jokiel</h3>
+      <p>Director of Product at Ditto</p>
+      <ul class="rows">
+        {roles.map(([years, role, company]) => (
+          <li>{role}<span class="meta">{company} · {years}</span></li>
+        ))}
+      </ul>
+      <a class="button" href={url.LinkedIn} data-out>Open LinkedIn</a>
+    </Window>
+    <Window title="RSS" name={url.RSS} hidden>
+      <p>Paste this address into a feed reader to get new posts:</p>
+      <p><code>{new URL(url.RSS, Astro.site).href}</code></p>
+    </Window>
+  </main>
+</template>

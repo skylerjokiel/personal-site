@@ -1,0 +1,12 @@
+---
+import { getProjects } from '../content';
+
+const active = (await getProjects()).filter((project) => project.data.status === 'active');
+---
+
+{active.map((project) => (
+  <div class="project">
+    <a href={`/projects#${project.id}`}>{project.data.title}</a>
+    <p>{project.data.summary}</p>
+  </div>
+))}

@@ -1,7 +1,6 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Window from '../../components/Window.astro';
 import { getPosts, isoDate } from '../../content';
 
 export async function getStaticPaths() {
@@ -14,15 +13,13 @@ const { title, date, description, medium } = post.data;
 ---
 
 <Base title={title} description={description}>
-  <Window title={title} class="document" closeHref="/">
-    <article>
-      <h1>{title}</h1>
-      <p class="meta">
-        <time datetime={isoDate(date)}>{isoDate(date)}</time>
-        {medium && <>{' · '}first posted on <a href={medium}>Medium</a></>}
-      </p>
-      <Content />
-    </article>
-    <p class="back"><a href="/blog">&larr; all posts</a></p>
-  </Window>
+  <article>
+    <h1>{title}</h1>
+    <p class="meta">
+      <time datetime={isoDate(date)}>{isoDate(date)}</time>
+      {medium && <>{' · '}first posted on <a href={medium}>Medium</a></>}
+    </p>
+    <Content />
+  </article>
+  <p class="back"><a href="/blog">&larr; all posts</a></p>
 </Base>

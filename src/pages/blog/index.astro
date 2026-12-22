@@ -1,13 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
-import Window from '../../components/Window.astro';
 import { getPosts } from '../../content';
 ---
 
 <Base title="Blog">
-  <Window title="Blog" class="document" closeHref="/">
-    <h1>Blog</h1>
-    <PostList posts={await getPosts()} />
-  </Window>
+  <h1>Blog</h1>
+  <PostList posts={await getPosts()} />
 </Base>

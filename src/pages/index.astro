@@ -1,64 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
+import ActiveProjects from '../components/ActiveProjects.astro';
 import PostList from '../components/PostList.astro';
-import Window from '../components/Window.astro';
-import { getPosts, getProjects } from '../content';
-import { links } from '../links';
-
-/** Links that open a window on the desktop instead of leaving the site. */
-const opens: Record<string, string> = { GitHub: 'github', LinkedIn: 'linkedin' };
-const url = Object.fromEntries(links);
-const roles = [
-  ['2026 to now', 'Director of Product, Edge Platform & Mission Fabric', 'Ditto'],
-  ['2023 to 2026', 'Director of Product, Edge SDK', 'Ditto'],
-  ['2020 to 2022', 'Principal Software Engineering Manager', 'Microsoft'],
-  ['2013 to 2020', 'Senior Software Engineer', 'Microsoft'],
-];
-const posts = (await getPosts()).slice(0, 5);
-const active = (await getProjects()).filter((project) => project.data.status === 'active');
+import { getPosts } from '../content';
 ---
 
 <Base>
-  <Window title="About this site" id="about">
-    <h1>Skyler Jokiel</h1>
-    <p>My small slice of this wonderfully vast internet.</p>
-  </Window>
-  <Window title="Writing" id="writing">
-    <PostList posts={posts} />
-  </Window>
-  <Window title="Active projects" id="active-projects">
-    {active.map((project) => (
-      <div class="project">
-        <a href={`/projects#${project.id}`}>{project.data.title}</a>
-        <p>{project.data.summary}</p>
-      </div>
-    ))}
-  </Window>
-  <div class="icons" id="apps">
-    <Icon label="About" opens="about" />
-    <Icon label="Writing" opens="writing" />
-    <Icon label="Projects" opens="active-projects" />
-    <Icon label="Old projects" href="/projects#old" />
-    <Icon label="Resume" href="/resume" />
-  </div>
-  <div class="icons" id="links">
-    {links.map(([label, href]) => <Icon label={label} href={href} opens={opens[label]} />)}
-  </div>
-  <Window title="GitHub" id="github" class="profile" hidden>
-    <h3>skylerjokiel</h3>
-    <p role="status" hidden></p>
-    <ul></ul>
-    <a class="button" href={url.GitHub} target="_blank" rel="noopener">Open GitHub</a>
-  </Window>
-  <Window title="LinkedIn" id="linkedin" class="profile" hidden>
-    <h3>Skyler Jokiel</h3>
-    <p>Director of Product at Ditto</p>
-    <ul>
-      {roles.map(([years, role, company]) => (
-        <li>{role}<span class="meta">{company} · {years}</span></li>
-      ))}
-    </ul>
-    <a class="button" href={url.LinkedIn} target="_blank" rel="noopener">Open LinkedIn</a>
-  </Window>
+  <h1>Skyler Jokiel</h1>
+  <p>My small slice of this wonderfully vast internet.</p>
+  <h2>Writing</h2>
+  <PostList posts={(await getPosts()).slice(0, 5)} />
+  <h2>Active projects</h2>
+  <ActiveProjects />
 </Base>

@@ -1,5 +1,7 @@
 ---
 import '../style.css';
+import Desktop from '../components/Desktop.astro';
+import { links } from '../links';
 
 interface Props {
   title?: string;
@@ -31,26 +33,40 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <meta property="og:title" content={title ?? 'Skyler Jokiel'} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <script is:inline>document.documentElement.classList.add('has-js');</script>
+    <script is:inline>
+      // Pick the mode before anything is drawn. Small screens start in traditional mode.
+      (function () {
+        var mode;
+        try { mode = localStorage.getItem('mode'); } catch (e) {}
+        if (mode !== 'windows' && mode !== 'pages') mode = matchMedia('(min-width: 1000px)').matches ? 'windows' : 'pages';
+        document.documentElement.classList.add('has-js');
+        document.documentElement.dataset.mode = mode;
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title="Skyler Jokiel" href="/rss.xml" />
   </head>
-  <body class={path === '/' ? 'home' : undefined}>
-    <header class="menu">
-      <a class="logo" href="/" aria-label="Skyler Jokiel, home">☻</a>
-      <nav aria-label="Main">
-        {nav.map(([href, label]) => (
-          <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>
-        ))}
-      </nav>
-      <time id="clock"></time>
-    </header>
-    <main class="desk">
-      <slot />
-    </main>
+  <body>
+    <div class="page">
+      <header>
+        <a class="name" href="/">Skyler Jokiel</a>
+        <button class="js" type="button" data-mode-to="windows">Window mode</button>
+        <nav aria-label="Main">
+          {nav.map(([href, label]) => (
+            <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+      </header>
+      <main class="doc">
+        <slot />
+      </main>
+      <footer>
+        {links.map(([label, href]) => <a href={href}>{label}</a>)}
+      </footer>
+    </div>
+    <Desktop />
     <script>
       import '../scripts/desktop';
-      import '../scripts/github';
     </script>
   </body>
 </html>

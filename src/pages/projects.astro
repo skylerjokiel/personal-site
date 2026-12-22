@@ -1,7 +1,6 @@
 ---
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Window from '../components/Window.astro';
 import { getProjects, isoDate } from '../content';
 
 const projects = await Promise.all(
@@ -17,19 +16,17 @@ const groups = [
 ---
 
 <Base title="Projects" description="What Skyler Jokiel is building, and older projects.">
-  <Window title="Projects" class="document" closeHref="/">
-    <h1>Projects</h1>
-    {groups.map(({ status, label, items }) => (
-      <section id={status}>
-        <h2>{label}</h2>
-        {items.map(({ id, data, Content }) => (
-          <article id={id}>
-            <h3>{data.link ? <a href={data.link}>{data.title}</a> : data.title}</h3>
-            <p class="meta">started {isoDate(data.started)} · updated {isoDate(data.updated)}</p>
-            <Content />
-          </article>
-        ))}
-      </section>
-    ))}
-  </Window>
+  <h1>Projects</h1>
+  {groups.map(({ status, label, items }) => (
+    <section id={status}>
+      <h2>{label}</h2>
+      {items.map(({ id, data, Content }) => (
+        <article id={id}>
+          <h3>{data.link ? <a href={data.link}>{data.title}</a> : data.title}</h3>
+          <p class="meta">started {isoDate(data.started)} · updated {isoDate(data.updated)}</p>
+          <Content />
+        </article>
+      ))}
+    </section>
+  ))}
 </Base>
