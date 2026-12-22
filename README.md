@@ -21,6 +21,6 @@ npm run dev
   ```
 
 - **Projects:** one file each in `src/content/projects/`. `status` is `active`, `paused` or `done`. Active ones also show on the home page. Bump `updated` when you make progress.
-- **Resume:** `src/pages/resume.md`. Fill in everything marked `[placeholder: ...]`.
+- **Resume:** the page is `src/pages/resume.md` and the download is `public/skyler-jokiel-resume.pdf`. Update both together, along with `date` at the top of the page.
 - **Look:** `src/style.css`.
 - **Post images:** `public/images/posts/`.

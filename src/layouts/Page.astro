@@ -1,10 +1,15 @@
 ---
 import Base from './Base.astro';
 
-const { title, description } = Astro.props.frontmatter;
+const { title, description, pdf, date } = Astro.props.frontmatter;
 ---
 
 <Base title={title} description={description}>
   <h1>{title}</h1>
+  {pdf && (
+    <p class="meta">
+      <a href={pdf} download={pdf.replace('/', '').replace('.pdf', `-${date}.pdf`)}>Download PDF</a> · created {date}
+    </p>
+  )}
   <slot />
 </Base>
