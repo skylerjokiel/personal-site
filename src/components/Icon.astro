@@ -1,0 +1,16 @@
+---
+interface Props {
+  label: string;
+  href?: string;
+  /** Id of the window this icon opens. */
+  opens?: string;
+}
+
+const { label, href, opens } = Astro.props;
+---
+
+{href ? (
+  <a class="icon" href={href}><i class="folder" /><span>{label}</span></a>
+) : (
+  <button class="icon js" type="button" data-opens={opens}><i class={opens === 'terminal' ? 'screen' : 'folder'} /><span>{label}</span></button>
+)}

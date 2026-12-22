@@ -17,6 +17,8 @@ const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
+    /** One line for the home page. */
+    summary: z.string(),
     status: z.enum(['active', 'paused', 'old']),
     started: z.coerce.date(),
     updated: z.coerce.date(),

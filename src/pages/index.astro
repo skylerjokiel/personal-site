@@ -1,25 +1,40 @@
 ---
 import Base from '../layouts/Base.astro';
-import PostList from '../layouts/PostList.astro';
-import { getPosts, getProjects, isoDate } from '../content';
+import Icon from '../components/Icon.astro';
+import PostList from '../components/PostList.astro';
+import Window from '../components/Window.astro';
+import { getPosts, getProjects } from '../content';
+import { links } from '../links';
 
-const posts = (await getPosts()).slice(0, 10);
+const posts = (await getPosts()).slice(0, 5);
 const active = (await getProjects()).filter((project) => project.data.status === 'active');
 ---
 
 <Base>
-  <p>My small slice of this wonderfully vast internet.</p>
-
-  <h2>Writing</h2>
-  <PostList posts={posts} />
-
-  <h2>Active projects</h2>
-  <ul class="index">
+  <Window title="About this site" id="about">
+    <h1>Skyler Jokiel</h1>
+    <p>My small slice of this wonderfully vast internet.</p>
+  </Window>
+  <Window title="Writing" id="writing">
+    <PostList posts={posts} />
+  </Window>
+  <Window title="Active projects" id="active-projects">
     {active.map((project) => (
-      <li>
-        <time datetime={isoDate(project.data.updated)}>{isoDate(project.data.updated)}</time>
+      <div class="project">
         <a href={`/projects#${project.id}`}>{project.data.title}</a>
-      </li>
+        <p>{project.data.summary}</p>
+      </div>
     ))}
-  </ul>
+  </Window>
+  <div class="icons" id="apps">
+    <Icon label="Terminal" opens="terminal" />
+    <Icon label="About" opens="about" />
+    <Icon label="Writing" opens="writing" />
+    <Icon label="Projects" opens="active-projects" />
+    <Icon label="Old projects" href="/projects#old" />
+    <Icon label="Resume" href="/resume" />
+  </div>
+  <div class="icons" id="links">
+    {links.map(([label, href]) => <Icon label={label} href={href} />)}
+  </div>
 </Base>

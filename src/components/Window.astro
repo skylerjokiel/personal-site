@@ -1,0 +1,25 @@
+---
+interface Props {
+  title: string;
+  id?: string;
+  class?: string;
+  /** Where the close box goes. Without it, closing hides the window (needs JavaScript). */
+  closeHref?: string;
+  /** Hide until opened. */
+  hidden?: boolean;
+}
+
+const { title, id, class: className, closeHref, hidden } = Astro.props;
+---
+
+<section class:list={['window', className]} id={id} aria-label={title} hidden={hidden}>
+  <div class="bar">
+    {closeHref ? (
+      <a class="close" href={closeHref} aria-label="Close and go to the desktop" />
+    ) : (
+      <button class="close js" type="button" aria-label={`Close ${title}`} />
+    )}
+    {closeHref ? <span class="title" aria-hidden="true">{title}</span> : <h2 class="title">{title}</h2>}
+  </div>
+  <div class="body"><slot /></div>
+</section>

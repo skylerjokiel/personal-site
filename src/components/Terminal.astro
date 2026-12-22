@@ -1,0 +1,13 @@
+---
+import Window from './Window.astro';
+
+const { open } = Astro.props;
+---
+
+<Window title="Terminal" id="terminal" class={open ? 'js' : undefined} hidden={!open}>
+  <div class="log" role="log" tabindex="0" aria-label="Terminal output"></div>
+  <form autocomplete="off">
+    <label for="command"></label>
+    <input id="command" name="command" type="text" aria-label="Command" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+  </form>
+</Window>

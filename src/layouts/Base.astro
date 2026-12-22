@@ -1,5 +1,6 @@
 ---
 import '../style.css';
+import Terminal from '../components/Terminal.astro';
 
 interface Props {
   title?: string;
@@ -11,10 +12,10 @@ const pageTitle = title ? `${title} - Skyler Jokiel` : 'Skyler Jokiel';
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/');
 const canonical = new URL(path, Astro.site);
 const nav = [
-  ['/', 'home'],
-  ['/blog', 'blog'],
-  ['/projects', 'projects'],
-  ['/resume', 'resume'],
+  ['/', 'Home'],
+  ['/blog', 'Blog'],
+  ['/projects', 'Projects'],
+  ['/resume', 'Resume'],
 ];
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
 ---
@@ -24,34 +25,34 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={title ?? 'Skyler Jokiel'} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <script is:inline>document.documentElement.classList.add('has-js');</script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title="Skyler Jokiel" href="/rss.xml" />
   </head>
-  <body>
-    <header>
-      <a class="name" href="/">Skyler Jokiel</a>
+  <body class={path === '/' ? 'home' : undefined}>
+    <header class="menu">
+      <a class="logo" href="/" aria-label="Skyler Jokiel, home">☻</a>
       <nav aria-label="Main">
         {nav.map(([href, label]) => (
           <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>
         ))}
+        <button class="js" type="button" data-opens="terminal">Terminal</button>
       </nav>
+      <time id="clock"></time>
     </header>
-    <main>
+    <main class="desk">
       <slot />
+      <Terminal open={path === '/'} />
     </main>
-    <footer>
-      <a href="https://github.com/skylerjokiel">github</a>
-      <a href="https://www.linkedin.com/in/skylerjokiel/">linkedin</a>
-      <a href="https://www.goodreads.com/user/show/62972222-skyler-jokiel">goodreads</a>
-      <a href="https://twitter.com/skylerjokiel">twitter</a>
-      <a href="/rss.xml">rss</a>
-    </footer>
+    <script>
+      import '../scripts/desktop';
+    </script>
   </body>
 </html>
