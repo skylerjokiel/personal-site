@@ -44,7 +44,9 @@ for (const win of windows) {
 }
 
 for (const button of document.querySelectorAll<HTMLElement>('[data-opens]')) {
-  button.addEventListener('click', () => {
+  button.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return; // Let links open in a new tab.
+    event.preventDefault();
     const win = document.getElementById(button.dataset.opens!)!;
     win.classList.remove('rolled');
     win.hidden = false;

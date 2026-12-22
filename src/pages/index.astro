@@ -6,6 +6,15 @@ import Window from '../components/Window.astro';
 import { getPosts, getProjects } from '../content';
 import { links } from '../links';
 
+/** Links that open a window on the desktop instead of leaving the site. */
+const opens: Record<string, string> = { GitHub: 'github', LinkedIn: 'linkedin' };
+const url = Object.fromEntries(links);
+const roles = [
+  ['2026 to now', 'Director of Product, Edge Platform & Mission Fabric', 'Ditto'],
+  ['2023 to 2026', 'Director of Product, Edge SDK', 'Ditto'],
+  ['2020 to 2022', 'Principal Software Engineering Manager', 'Microsoft'],
+  ['2013 to 2020', 'Senior Software Engineer', 'Microsoft'],
+];
 const posts = (await getPosts()).slice(0, 5);
 const active = (await getProjects()).filter((project) => project.data.status === 'active');
 ---
@@ -34,6 +43,22 @@ const active = (await getProjects()).filter((project) => project.data.status ===
     <Icon label="Resume" href="/resume" />
   </div>
   <div class="icons" id="links">
-    {links.map(([label, href]) => <Icon label={label} href={href} />)}
+    {links.map(([label, href]) => <Icon label={label} href={href} opens={opens[label]} />)}
   </div>
+  <Window title="GitHub" id="github" class="profile" hidden>
+    <h3>skylerjokiel</h3>
+    <p role="status" hidden></p>
+    <ul></ul>
+    <a class="button" href={url.GitHub} target="_blank" rel="noopener">Open GitHub</a>
+  </Window>
+  <Window title="LinkedIn" id="linkedin" class="profile" hidden>
+    <h3>Skyler Jokiel</h3>
+    <p>Director of Product at Ditto</p>
+    <ul>
+      {roles.map(([years, role, company]) => (
+        <li>{role}<span class="meta">{company} · {years}</span></li>
+      ))}
+    </ul>
+    <a class="button" href={url.LinkedIn} target="_blank" rel="noopener">Open LinkedIn</a>
+  </Window>
 </Base>
