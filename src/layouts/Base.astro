@@ -1,5 +1,6 @@
 ---
 import '../style.css';
+import chicago from '../fonts/ChicagoFLF.woff2?url';
 import Desktop from '../components/Desktop.astro';
 import { links } from '../links';
 
@@ -43,6 +44,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
         document.documentElement.dataset.mode = mode;
       })();
     </script>
+    <link rel="preload" href={chicago} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title="Skyler Jokiel" href="/rss.xml" />
   </head>

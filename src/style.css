@@ -1,8 +1,17 @@
 /* An early black-and-white computer: one-bit windows with hard shadows on a soft gray checkerboard.
    Two modes share it: windows on a desktop, and traditional pages. */
+/* A public domain take on Chicago, the original Mac's system font, by Robin Casady. */
+@font-face {
+  font-family: ChicagoFLF;
+  src: url('./fonts/ChicagoFLF.woff2') format('woff2');
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
-  --ui: Geneva, Verdana, sans-serif;
+  /* Titles, buttons and icons, then reading text. */
+  --ui: ChicagoFLF, Geneva, Verdana, sans-serif;
+  --text: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --mono: Monaco, Consolas, 'Courier New', monospace;
   --line: 2px solid #000;
 }
@@ -14,7 +23,7 @@ body {
   margin: 0;
   background: #ddd conic-gradient(#cdcdcd 25%, #ddd 0 50%, #cdcdcd 0 75%, #ddd 0) 0 0 / 4px 4px;
   color: #000;
-  font: 0.9375rem/1.5 var(--ui);
+  font: 0.9375rem/1.5 var(--text);
   overflow-wrap: break-word;
 }
 
@@ -24,7 +33,8 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 
 /* Text: pages, and pages shown in windows */
-h1, h2, h3 { line-height: 1.25; }
+h1, h2, h3 { font-family: var(--ui); font-weight: normal; line-height: 1.25; }
+.page header, .page footer, .menu, .button { font-family: var(--ui); }
 .doc h1 { margin: 0 0 0.4rem; font-size: 1.75rem; }
 .doc h2 { margin: 1.75rem 0 0.4rem; font-size: 1.25rem; }
 .doc h3 { margin: 1.5rem 0 0.4rem; font-size: 1.0625rem; }
@@ -60,7 +70,7 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 /* Traditional mode */
 .page { max-width: 46rem; margin: 2rem auto; background: #fff; border: var(--line); box-shadow: 3px 3px 0 #000; }
 .page header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; border-bottom: 4px double #000; }
-.page .name { margin: 0.7rem 1rem; padding: 0 0.25rem; font-weight: bold; text-decoration: none; }
+.page .name { margin: 0.7rem 1rem; padding: 0 0.25rem; text-decoration: none; }
 .page header button { margin: 0.5rem 1.25rem; padding: 0.15rem 0.7rem; border: var(--line); border-radius: 6px; background: #fff; font-size: 0.8125rem; cursor: pointer; }
 .page header button:hover, .page header button:focus-visible { background: #000; color: #fff; }
 .page nav { display: flex; width: 100%; padding: 0 0.6rem; border-top: var(--line); }
@@ -84,7 +94,7 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 .menu a, .menu button { display: flex; align-items: center; padding: 0 0.7rem; border: 0; background: none; text-decoration: none; cursor: pointer; }
 .menu .logo { padding: 0 0.5rem; font-size: 1.125rem; }
 .menu :hover:not(time), .menu :focus-visible { background: #000; color: #fff; outline: 0; }
-#clock { margin-left: auto; align-self: center; white-space: nowrap; }
+#clock { margin-left: auto; font: inherit; align-self: center; white-space: nowrap; }
 
 /* Windows */
 .desk { display: flex; flex-direction: column; gap: 1.25rem; padding: 1.25rem 1rem 2rem; }
@@ -149,7 +159,7 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
 .icon:hover, .icon:focus-visible { background: none; outline: 0; }
 .icon svg { display: block; margin: 0 auto 3px; fill: #fff; stroke: #000; stroke-width: 1.5; filter: drop-shadow(2px 2px 0 #000); }
 .icon .ink { fill: #000; stroke: none; }
-.icon span { padding: 1px 5px; background: #fff; color: #000; }
+.icon span { white-space: nowrap; padding: 1px 5px; background: #fff; color: #000; }
 .icon:hover span, .icon:focus-visible span { background: #000; color: #fff; }
 
 @media (max-width: 48rem) {
