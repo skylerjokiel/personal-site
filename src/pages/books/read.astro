@@ -1,14 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
 import BookList from '../../components/BookList.astro';
-import { read, readCount } from '../../books';
+import { read } from '../../books';
 ---
 
 <Base title="Books I've read" description="The books Skyler Jokiel has read, by topic.">
   <h1>Books I've read</h1>
-  <p>{readCount} so far, by topic.</p>
+  <p>By topic.</p>
   <ul>
-    {read.map(({ topic, id, books }) => <li><a href={`/books/read#${id}`}>{topic}</a> ({books.length})</li>)}
+    {read.map(({ topic, id }) => <li><a href={`/books/read#${id}`}>{topic}</a></li>)}
   </ul>
   {read.map(({ topic, id, books }) => (<>
     <h2 id={id}>{topic}</h2>
