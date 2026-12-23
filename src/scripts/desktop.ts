@@ -1,4 +1,4 @@
-import { readme, repoName, showRepos } from './github';
+import { readme, repoName, showProfile } from './github';
 import { startSudoku } from './sudoku';
 import { startTerminal } from './terminal';
 
@@ -168,7 +168,7 @@ function startDesktop() {
   function openElsewhere(url: URL) {
     let win = find(url.href);
     if (win) {
-      if (url.href === 'https://github.com/skylerjokiel') void showRepos(win);
+      if (url.href === 'https://github.com/skylerjokiel') void showProfile(win);
       return reveal(win);
     }
     const repo = repoName(url);

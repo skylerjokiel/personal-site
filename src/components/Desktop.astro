@@ -1,5 +1,6 @@
 ---
 import ActiveProjects from './ActiveProjects.astro';
+import GitHub from './GitHub.astro';
 import Icon from './Icon.astro';
 import LinkedIn from './LinkedIn.astro';
 import PostList from './PostList.astro';
@@ -58,10 +59,7 @@ const url = Object.fromEntries(links);
       <button class="button new" type="button">New puzzle</button>
     </Window>
     <Window title="GitHub" name={url.GitHub} hidden>
-      <h3>skylerjokiel</h3>
-      <p role="status"></p>
-      <ul class="rows"></ul>
-      <a class="button" href={url.GitHub} data-out>Open GitHub</a>
+      <GitHub url={url.GitHub} />
     </Window>
     <Window title="LinkedIn" name={url.LinkedIn} hidden>
       <LinkedIn url={url.LinkedIn} />

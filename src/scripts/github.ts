@@ -2,12 +2,22 @@ const api = 'https://api.github.com';
 const user = 'skylerjokiel';
 /** Public repositories to leave out of the GitHub window. */
 const hidden = ['claude-ditto-cowork-space'];
+/** The repositories pinned on my profile, in order. GitHub's public API doesn't list these, so update them by hand. */
+const pinned = ['demoapp-chat', 'ditto-dql-cli', 'learning-harness', 'hapi-with-api-subdomain', 'jspaint', 'react-motion'];
+
+interface Person {
+  company: string | null;
+  location: string | null;
+  followers: number;
+  following: number;
+}
 
 interface Repo {
   name: string;
   html_url: string;
   description: string | null;
   language: string | null;
+  stargazers_count: number;
   pushed_at: string;
   fork: boolean;
 }
@@ -18,37 +28,57 @@ async function get(path: string, accept = 'application/vnd.github+json') {
   return response;
 }
 
-/** Fills the GitHub window with the latest repositories. */
-export async function showRepos(win: HTMLElement) {
-  const list = win.querySelector('ul')!;
+/** Fills the GitHub window with my details, pinned repositories and latest repositories. */
+export async function showProfile(win: HTMLElement) {
   const status = win.querySelector<HTMLElement>('[role=status]')!;
-  if (list.children.length || status.textContent === 'Loading...') return;
+  const facts = win.querySelector('.facts')!;
+  if (facts.children.length || status.textContent === 'Loading...') return;
   status.hidden = false;
   status.textContent = 'Loading...';
   try {
-    const repos: Repo[] = await (await get(`/users/${user}/repos?sort=pushed&per_page=30`)).json();
-    list.replaceChildren(...repos.filter((repo) => !repo.fork && !hidden.includes(repo.name)).slice(0, 6).map(row));
+    const [person, all]: [Person, Repo[]] = await Promise.all([
+      get(`/users/${user}`).then((response) => response.json()),
+      get(`/users/${user}/repos?sort=pushed&per_page=100`).then((response) => response.json()),
+    ]);
+    const repos = all.filter((repo) => !hidden.includes(repo.name));
+    fill(win.querySelector('.pinned')!, pinned.flatMap((name) => repos.find((repo) => repo.name === name) ?? []).map((repo) => row(repo)));
+    fill(win.querySelector('.rows')!, repos.filter((repo) => !repo.fork).slice(0, 6).map((repo) => row(repo, true)));
+    facts.replaceChildren(
+      ...[person.company, person.location, `${person.followers} followers · ${person.following} following`]
+        .filter((fact) => fact?.trim())
+        .map((fact) => Object.assign(document.createElement('li'), { textContent: fact!.trim() })),
+    );
     status.textContent = '';
     status.hidden = true;
   } catch {
-    status.textContent = "Couldn't reach GitHub just now. The button below still works.";
+    status.textContent = "Couldn't reach GitHub just now. The Open GitHub button still works.";
   }
 }
 
-function row(repo: Repo) {
+/** Fills a list and shows its card, unless there is nothing to list. */
+function fill(list: Element, items: HTMLElement[]) {
+  list.replaceChildren(...items);
+  list.closest<HTMLElement>('.card')!.hidden = !items.length;
+}
+
+function row(repo: Repo, dated = false) {
   const item = document.createElement('li');
   const link = document.createElement('a');
   link.href = repo.html_url;
   link.textContent = repo.name;
-  const meta = document.createElement('span');
-  meta.className = 'meta';
-  meta.textContent = [repo.language, `updated ${repo.pushed_at.slice(0, 10)}`].filter(Boolean).join(' · ');
-  item.append(link, meta);
+  item.append(link);
   if (repo.description) {
     const text = document.createElement('p');
     text.textContent = repo.description;
     item.append(text);
   }
+  const meta = document.createElement('span');
+  meta.className = 'meta';
+  const stars = repo.stargazers_count;
+  meta.textContent = [repo.language, stars && `${stars} star${stars === 1 ? '' : 's'}`, repo.fork && 'fork', dated && `updated ${repo.pushed_at.slice(0, 10)}`]
+    .filter(Boolean)
+    .join(' · ');
+  item.append(meta);
   return item;
 }
 

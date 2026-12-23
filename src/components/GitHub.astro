@@ -1,0 +1,51 @@
+---
+/** A small copy of my GitHub profile. `src/scripts/github.ts` fills in the live parts when the window opens. */
+import { getContributions } from '../contributions';
+import photo from '../images/profile.png';
+
+const { url } = Astro.props;
+const calendar = await getContributions();
+const step = 9;
+/** Busier days get a bigger square. */
+const sizes = [0, 3, 5, 6, 8];
+const months = (calendar?.days ?? [])
+  .filter(({ date, week, weekday }) => weekday === 0 && Number(date.slice(8)) <= 7 && week < 52)
+  .map(({ date, week }) => ({ week, name: new Date(date).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }) }));
+const today = calendar?.days.map(({ date }) => date).sort().at(-1);
+---
+
+<div class="card person">
+  <img class="photo" src={photo.src} width={photo.width} height={photo.height} alt="Skyler Jokiel" />
+  <div>
+    <h3>Skyler Jokiel</h3>
+    <p>skylerjokiel</p>
+    <ul class="facts"></ul>
+    <a class="button" href={url} data-out>Open GitHub</a>
+  </div>
+</div>
+<div class="work">
+  <p class="card" role="status" hidden></p>
+  <div class="card" hidden>
+    <h3>Pinned</h3>
+    <ul class="pinned"></ul>
+  </div>
+  {calendar && (
+    <div class="card">
+      <h3>{calendar.total} contributions in the last year</h3>
+      <svg class="calendar" viewBox={`0 0 ${53 * step} ${7 * step + 12}`} role="img" aria-label={`Calendar of ${calendar.total} contributions in the last year`}>
+        {months.map(({ name, week }) => <text x={week * step} y="8">{name}</text>)}
+        {calendar.days.map(({ week, weekday, level }) => (
+          <>
+            <rect class="day" x={week * step + 0.5} y={weekday * step + 12.5} width={step - 2} height={step - 2} />
+            {level > 0 && <rect x={week * step + (step - 1 - sizes[level]) / 2} y={weekday * step + 12 + (step - 1 - sizes[level]) / 2} width={sizes[level]} height={sizes[level]} />}
+          </>
+        ))}
+      </svg>
+      <span class="meta">Bigger squares are busier days. As of {today}.</span>
+    </div>
+  )}
+  <div class="card" hidden>
+    <h3>Latest repositories</h3>
+    <ul class="rows"></ul>
+  </div>
+</div>
