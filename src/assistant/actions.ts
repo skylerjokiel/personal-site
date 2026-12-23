@@ -590,15 +590,17 @@ export function createActions({ desk, reveal, restart, trouble, doodle, notepad 
     describe() {
       const open = openWindows();
       const text = (win?: HTMLElement | null) => win?.querySelector('.body')?.textContent!.replace(/\s+/g, ' ').trim() ?? '';
+      // What's typed in a text box isn't part of the page's text.
+      const written = notepad.describe();
       const named = (name: string) => desk.querySelector<HTMLElement>(`[data-name^="${name}"]`);
       return {
         items: [...links().keys()].join(', '),
         open: open.map(titleOf).join(', '),
-        front: open[0] ? `${titleOf(open[0])}: ${text(open[0])}`.slice(0, 3500) : '',
+        front: open[0] ? `${titleOf(open[0])}: ${open[0].dataset.name === '#notepad' ? written || '(empty)' : text(open[0])}`.slice(0, 3500) : '',
         about: `${text(named('/about'))} ${text(named('https://www.linkedin.com'))}`.slice(0, 2500),
         theme: root.dataset.theme ?? 'original',
         drawing: doodle.describe().slice(-2500),
-        notepad: notepad.describe(),
+        notepad: written,
       };
     },
   };
