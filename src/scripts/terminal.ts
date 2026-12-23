@@ -3,7 +3,9 @@ open <name>    e.g. open resume, open linkedin
 open <url>     e.g. open https://example.com
 man <command>  read the manual, e.g. man open
 clear          clear the screen
-exit           close the terminal`;
+exit           close the terminal
+
+Control + \` opens and closes this window.`;
 
 /** Manual pages: what the command does, how to type it, and any details. */
 const MANUAL: Record<string, [does: string, usage: string, details?: string]> = {
@@ -128,6 +130,15 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
       event.preventDefault();
       input.value = (start ?? '') + name;
     }
+  });
+
+  // Control + ` opens the terminal, brings it to the front, or closes it if it already is. VS Code uses the same keys.
+  document.addEventListener('keydown', (event) => {
+    if (!event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (event.key !== '`' && event.code !== 'Backquote') return;
+    event.preventDefault();
+    if (!win.hidden && win.classList.contains('front')) win.querySelector<HTMLElement>('.close')!.click();
+    else desk.querySelector<HTMLElement>('.icon[href="#terminal"]')!.click();
   });
 
   // Opening the window or clicking in it puts the cursor on the command line.
