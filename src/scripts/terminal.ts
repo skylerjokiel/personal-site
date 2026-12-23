@@ -20,7 +20,7 @@ ${SHORTCUT} opens and closes this window.`;
 
 /** Manual pages: what the command does, how to type it, and any details. */
 const MANUAL: Record<string, [does: string, usage: string, details?: string]> = {
-  ls: ['list what is on the desktop', 'ls', 'Shows the icons, then the blog posts. Anything listed can be opened by name.'],
+  ls: ['list what is on the desktop', 'ls', 'Anything listed can be opened by name.'],
   open: [
     'open pages, posts and web addresses',
     'open <name>\n  open <url>',
@@ -97,7 +97,7 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
       case 'man':
         return print(manual(target.toLowerCase()));
       case 'ls':
-        return print(`${[...items.keys()].join('  ')}\n\nPosts:\n${[...posts.keys()].map((post) => `  ${post}`).join('\n')}`);
+        return print([...items.keys()].join('  '));
       case 'open': {
         const name = pick(target);
         if (name) return open(name);
