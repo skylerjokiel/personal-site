@@ -1,6 +1,6 @@
 import { loadEnv } from 'vite';
 
-/** Runs `api/assistant.js` in the local view, where Vercel isn't there to do it. Without a key in `.env`, Clampy uses the built-in answers. */
+/** Runs `api/assistant.js` in the local view, where Vercel isn't there to do it. Without a key in `.env`, Lefty uses the built-in answers. */
 export function localApi() {
   return {
     name: 'local-api',

@@ -67,14 +67,14 @@ export function answerOffline(message: string): Reply {
   }
 
   if ((found = text.match(/^(?:run|type|execute)\s+["'`]?(.+?)["'`]?(?:\s+(?:in|into|on) (?:the )?terminal)?[.!]?$/)))
-    return reply('Typing it for you. I have no fingers, so be impressed.', 'smug', { do: 'terminal', value: found[1] });
+    return reply("Typing it for you. I'm a mouse, so be impressed.", 'smug', { do: 'terminal', value: found[1] });
 
   if ((found = text.match(/\bclose\s+(?:the |my |all (?:the )?)?(.+?)(?: window)?s?[.!]?$/))) {
     const all = /\ball\b|everything/.test(text);
     return reply(all ? 'Everything is gone. Peace at last.' : 'Closed. You could have clicked the little square, but I needed the exercise.', 'smug', { do: 'close', target: all ? 'all' : found[1] });
   }
   if ((found = text.match(/\bmove\s+(?:the |my )?(.+?)(?: window)?\s+(?:to|into) (?:the )?((?:top|bottom|left|right|center|middle)(?:[ -](?:left|right))?)/)))
-    return reply('Heavy. Lift with your handles, not your back.', 'neutral', { do: 'move', target: found[1], value: found[2].replace('-', ' ').replace('middle', 'center') });
+    return reply('Heavy. I dragged it with my face.', 'neutral', { do: 'move', target: found[1], value: found[2].replace('-', ' ').replace('middle', 'center') });
 
   const font = FONTS.find(([pattern]) => pattern.test(text));
   if (font) return reply("Bold choice. And I've seen people use WordArt on a will.", 'smug', { do: 'style', target: 'everything', property: 'font-family', value: font[1] });
@@ -98,8 +98,9 @@ export function answerOffline(message: string): Reply {
 
   if (/joke/.test(text)) return reply(pick(['I was sent to help people write letters. On a computer with no letter writer. That is the joke.', 'Why did the paperclip get all the fame? Better agent. Pun intended.']), 'smug');
   if (/who are you|what are you|your name|clippy/.test(text))
-    return reply("I'm Clampy. A binder clip. Twice the grip of a certain paperclip and none of the royalties. I was meant for Windows 95. Look around. This is not that.", 'annoyed');
-  if (/^(hi|hello|hey|yo)\b/.test(text)) return reply("Hello. It looks like you're talking to a binder clip.", 'happy');
+    return reply("I'm Lefty. A mouse. I was built for Windows 95, with two buttons. They only let me keep the left one here. No, I'm not over it.", 'annoyed');
+  if (/^(hi|hello|hey|yo)\b/.test(text)) return reply("Hello. It looks like you're talking to a mouse. Most people just click.", 'happy');
+  if (/right[- ]?(click|button)/.test(text)) return reply('We do not talk about the right button.', 'sad');
   if (/thank/.test(text)) return reply("You're welcome. Please rate me five stars on a CD-ROM.", 'happy');
   if (/help|what can you do|^\?+$/.test(text)) return reply(HELP, 'neutral');
   return reply(`My thinking part is offline, so that one's beyond me. ${HELP}`, 'sad');

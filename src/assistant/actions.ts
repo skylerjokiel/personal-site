@@ -78,7 +78,7 @@ export function createActions({ desk, create, reveal }: Desktop) {
     const found = new Map<string, HTMLAnchorElement>();
     for (const link of desk.querySelectorAll<HTMLAnchorElement>('.icons .icon, [data-name="/projects"] .icon, [data-name="/blog"] .index a')) {
       const name = link.textContent!.trim();
-      if (!found.has(name) && !link.closest('.clampy') && link.getAttribute('href') !== '#clampy') found.set(name, link);
+      if (!found.has(name) && !link.closest('.helper') && link.getAttribute('href') !== '#assistant') found.set(name, link);
     }
     return found;
   }
@@ -182,7 +182,7 @@ export function createActions({ desk, create, reveal }: Desktop) {
       const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
       while (walker.nextNode() && changed.length < 60) {
         const node = walker.currentNode as Text;
-        if (node.parentElement!.closest('.clampy, [role=log], .grid, time')) continue;
+        if (node.parentElement!.closest('.helper, [role=log], .grid, time')) continue;
         const next = node.data.replace(pattern, () => text.slice(0, 200));
         if (next !== node.data) {
           changed.push([node, node.data]);
@@ -230,7 +230,7 @@ export function createActions({ desk, create, reveal }: Desktop) {
     screen.type = 'button';
     screen.className = 'blue-screen';
     screen.append(
-      Object.assign(document.createElement('b'), { textContent: 'Clampy' }),
+      Object.assign(document.createElement('b'), { textContent: 'Lefty' }),
       'A fatal exception has occurred because this is not Windows 95.\nThe current assistant will be sarcastic about it.\n\n* Press any key to pretend this never happened.\n* No work was lost, because you were not doing any.\n\nPress any key to continue _',
     );
     const done = (event: Event) => {

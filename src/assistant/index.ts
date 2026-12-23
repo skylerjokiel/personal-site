@@ -3,15 +3,15 @@ import { createActions, type Action, type Desktop } from './actions';
 import { createCharacter, type Mood } from './character';
 import { answerOffline, type Reply } from './offline';
 
-/** What Clampy says when a window comes to the front, once each, with things to tap in reply. */
+/** What Lefty says when a window comes to the front, once each, with things to tap in reply. */
 const NUDGES: Record<string, [say: string, mood: Mood, ...chips: string[]]> = {
   '/resume': ["It looks like you're reading a resume. Would you like help being impressed?", 'smug', 'Sum it up for me', 'Close the resume'],
   '#terminal': ["It looks like you're about to type commands into a computer. On purpose. Want me to do it?", 'smug', 'Run ls in the terminal'],
   '#sudoku': ["It looks like you're playing Sudoku. I already know the answer, but I'm being polite.", 'smug', 'Give me a hint', 'Solve the Sudoku'],
-  'https://www.linkedin.com/in/skylerjokiel/': ['Ah, LinkedIn. I have 0 connections, which is embarrassing for a clip.', 'sad', 'Close LinkedIn'],
+  'https://www.linkedin.com/in/skylerjokiel/': ['Ah, LinkedIn. I have 0 connections, which is embarrassing for something with a cord.', 'sad', 'Close LinkedIn'],
 };
 const STARTERS = ['What can you do?', 'Make the background blue', 'Make it look like Windows 95'];
-const STORE = 'clampy';
+const STORE = 'assistant';
 
 interface Turn {
   role: 'user' | 'assistant';
@@ -20,16 +20,16 @@ interface Turn {
 
 export function startAssistant(desktop: Desktop) {
   const { desk } = desktop;
-  const home = desk.querySelector<HTMLElement>('.clampy')!;
+  const home = desk.querySelector<HTMLElement>('.helper')!;
   const canvas = home.querySelector('canvas')!;
-  const body = home.querySelector<HTMLButtonElement>('.clip')!;
+  const body = home.querySelector<HTMLButtonElement>('.mouse')!;
   const balloon = home.querySelector<HTMLElement>('.balloon')!;
   const words = home.querySelector<HTMLElement>('.words')!;
   const spoken = home.querySelector<HTMLElement>('.spoken')!;
   const chips = home.querySelector<HTMLElement>('.chips')!;
   const form = home.querySelector('form')!;
   const input = home.querySelector('input')!;
-  const icon = desk.querySelector<HTMLElement>('.icon[href="#clampy"]')!;
+  const icon = desk.querySelector<HTMLElement>('.icon[href="#assistant"]')!;
 
   const character = createCharacter(canvas);
   const actions = createActions(desktop);
@@ -127,7 +127,7 @@ export function startAssistant(desktop: Desktop) {
         body: JSON.stringify({ turns: turns.slice(-10), desktop: actions.describe() }),
         signal: AbortSignal.timeout(12_000),
       });
-      if (response.status === 429) return { say: 'One at a time. I have two handles, not twenty. Try me again in a minute.', mood: 'annoyed', actions: [] };
+      if (response.status === 429) return { say: 'One at a time. I have one button, not twenty. Try me again in a minute.', mood: 'annoyed', actions: [] };
       if (!response.ok) throw new Error(String(response.status));
       return (await response.json()) as Reply;
     } catch {
@@ -198,7 +198,7 @@ export function startAssistant(desktop: Desktop) {
     input.focus({ preventScroll: true });
   }
 
-  // The icon is only there while Clampy isn't. It doesn't stand for a window, so keep the click from opening one.
+  // The icon is only there while Lefty isn't. It doesn't stand for a window, so keep the click from opening one.
   icon.hidden = met !== 'away';
   icon.addEventListener('click', (event) => {
     event.preventDefault();
@@ -273,7 +273,7 @@ export function startAssistant(desktop: Desktop) {
     const stranger = !met;
     setTimeout(() => {
       appear();
-      if (stranger) say("Hi, I'm Clampy. I was supposed to be installed on Windows 95. There was a mix-up. Need anything?", 'happy', STARTERS);
+      if (stranger) say("Hi, I'm Lefty. I was built for Windows 95, with two buttons. Then I got shipped here. Need anything?", 'happy', STARTERS);
     }, 1200);
   }
 }

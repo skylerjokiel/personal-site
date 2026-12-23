@@ -32,9 +32,9 @@ npm run dev
 - **GitHub window:** it opens with a copy saved in the site, then swaps in anything newer. The copy is taken from GitHub at each build, or from `src/profile.json` if GitHub doesn't answer. The contribution calendar comes from `api/contributions.js`, a small Vercel function whose result is kept for a day. The local view shows a copy from when it started. Pinned repositories are listed by hand in `src/profile.ts`.
 - **LinkedIn window:** the text is in `src/components/LinkedIn.astro`. Update it along with the resume.
 - **Sudoku:** the puzzles are at the top of `src/scripts/sudoku.ts`. A new one needs exactly one solution.
-- **Clampy, the assistant:** a binder clip who lives on the desktop. The code is in `src/assistant/`: `character.ts` draws and animates, `index.ts` runs the balloon, `actions.ts` does things to the desktop, and `offline.ts` has the answers for when the AI can't be reached. The personality is the `PROMPT` in `api/assistant.js`, a Vercel function that asks an AI model through [Vercel's AI Gateway](https://vercel.com/docs/ai-gateway). What Clampy may do is the list in `vocabulary.js`. Every change is checked, and it only affects the visitor's own tab.
+- **Lefty, the assistant:** a one-button mouse who lives on the desktop. The code is in `src/assistant/`: `character.ts` draws and animates, `index.ts` runs the balloon, `actions.ts` does things to the desktop, and `offline.ts` has the answers for when the AI can't be reached. The personality is the `PROMPT` in `api/assistant.js`, a Vercel function that asks an AI model through [Vercel's AI Gateway](https://vercel.com/docs/ai-gateway). What Lefty may do is the list in `vocabulary.js`. Every change is checked, and it only affects the visitor's own tab.
   - On Vercel it needs no key. To use the AI in the local view, put `AI_GATEWAY_API_KEY=...` in a file called `.env`, which stays out of git, and restart.
-  - The free credit is $5 a month, and a budget of the same size in Vercel's AI Gateway settings stops requests there. After that, Clampy uses the built-in answers until the next month.
+  - The free credit is $5 a month, and a budget of the same size in Vercel's AI Gateway settings stops requests there. After that, Lefty uses the built-in answers until the next month.
   - `ASSISTANT_MODEL` picks a different model.
 - **Post images:** `public/images/posts/`.
 

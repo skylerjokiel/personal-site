@@ -1,10 +1,10 @@
-/* Clampy */
+/* The assistant */
 .art .face { fill: #fff; stroke: none; }
-.clampy { position: absolute; right: 118px; bottom: 6px; z-index: 90000; }
-.clampy .clip { display: block; padding: 0; border: 0; background: none; touch-action: none; user-select: none; }
-.clampy .clip:focus-visible { outline: 2px dashed #000; outline-offset: -4px; }
-.clampy canvas { display: block; width: 176px; height: 132px; image-rendering: pixelated; }
-.landed .clip { animation: land 0.7s steps(9); }
+.helper { position: absolute; right: 118px; bottom: 6px; z-index: 90000; }
+.helper .mouse { display: block; padding: 0; border: 0; background: none; touch-action: none; user-select: none; }
+.helper .mouse:focus-visible { outline: 2px dashed #000; outline-offset: -4px; }
+.helper canvas { display: block; width: 176px; height: 168px; image-rendering: pixelated; }
+.landed .mouse { animation: land 0.7s steps(9); }
 @keyframes land { 0% { translate: 0 -100vh; } 60% { translate: 0 0; } 75% { translate: 0 -26px; } 100% { translate: 0 0; } }
 
 .balloon { position: absolute; right: 34px; bottom: calc(100% + 4px); width: 300px; padding: 0.85rem 1rem 0.9rem; border: var(--line); border-radius: 10px; background: #fff; box-shadow: 3px 3px 0 #000; color: #000; font: 0.875rem/1.45 var(--text); cursor: default; }
@@ -49,7 +49,7 @@
 [data-theme=green-screen] body { background: #000; }
 [data-theme=green-screen] :is(.menu, .window, .icon, .balloon) { filter: invert(1) sepia(1) saturate(9) hue-rotate(65deg); }
 [data-theme=green-screen] [data-name='#terminal'] .body { filter: invert(1); }
-[data-theme=green-screen] :is(.menu, .desk) :not(.clampy, .clampy *) { font-family: var(--mono); }
+[data-theme=green-screen] :is(.menu, .desk) :not(.helper, .helper *) { font-family: var(--mono); }
 
 /* Theme: Windows 95. Home at last. */
 [data-theme=windows-95] {
@@ -84,9 +84,9 @@
 [data-theme=windows-95] .desk { inset: 0 0 2rem; }
 
 @media (prefers-reduced-motion: reduce) {
-  .landed .clip { animation: none; }
+  .landed .mouse { animation: none; }
   .sliding { transition: none; }
 }
 @media print {
-  .clampy, .snow, .blue-screen { display: none; }
+  .helper, .snow, .blue-screen { display: none; }
 }
