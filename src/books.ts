@@ -19,5 +19,3 @@ export const read = Object.entries<Book[]>(data.read).map(([topic, books]) => ({
   id: topic.toLowerCase().replaceAll(' ', '-'),
   books,
 }));
-
-export const readCount = read.reduce((total, { books }) => total + books.length, 0);

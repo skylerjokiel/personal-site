@@ -52,7 +52,7 @@
 [data-theme=green-screen] :is(.menu, .desk) :not(.helper, .helper *) { font-family: var(--mono); }
 
 /* Theme: Windows 95. Home at last. */
-[data-theme=windows-95] {
+:root[data-theme=windows-95] {
   --ui: 'MS Sans Serif', Tahoma, Geneva, Verdana, sans-serif;
   --text: 'MS Sans Serif', Tahoma, Geneva, Verdana, sans-serif;
   --raised: inset -1px -1px 0 #000, inset 1px 1px 0 #fff, inset -2px -2px 0 #808080, inset 2px 2px 0 #dfdfdf;

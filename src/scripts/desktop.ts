@@ -95,8 +95,34 @@ function startDesktop() {
     for (const icon of desk.querySelectorAll('.window .icon')) icon.classList.toggle('on', icon.getAttribute('href') === win.dataset.name);
   }
 
+  /** Where a window is, and how far it can go with its title bar still in reach. Themes put the menu bar in different places, so this goes by the desk. */
+  function placeOf(win: HTMLElement) {
+    const box = win.getBoundingClientRect();
+    const area = desk.getBoundingClientRect();
+    const [x = 0, y = 0] = win.style.translate.split(' ').map((length) => parseFloat(length) || 0);
+    const limit = {
+      left: x + area.left - box.right + 80,
+      right: x + area.right - box.left - 80,
+      top: y + area.top - box.top,
+      bottom: y + area.bottom - box.top - 30,
+    };
+    const move = (toX: number, toY: number) => {
+      const newX = Math.min(limit.right, Math.max(limit.left, toX));
+      const newY = Math.min(limit.bottom, Math.max(limit.top, toY));
+      if (newX !== x || newY !== y || win.style.translate) win.style.translate = `${newX}px ${newY}px`;
+    };
+    return { x, y, move };
+  }
+
+  /** Brings a window back if it's out of reach, as after the browser got smaller. */
+  function keepInReach(win: HTMLElement) {
+    const { x, y, move } = placeOf(win);
+    move(x, y);
+  }
+
   function reveal(win: HTMLElement, hash = '') {
     win.hidden = false;
+    keepInReach(win);
     win.classList.remove('rolled');
     raise(win);
     win.focus({ preventScroll: true });
@@ -154,20 +180,9 @@ function startDesktop() {
       if (event.button !== 0 || (event.target as Element).closest('.close')) return;
       event.preventDefault();
       bar.setPointerCapture(event.pointerId);
-      const box = win.getBoundingClientRect();
-      let [x = 0, y = 0] = win.style.translate.split(' ').map((length) => parseFloat(length) || 0);
-      const from = { x: event.clientX - x, y: event.clientY - y };
-      const limit = {
-        left: x - box.left - box.width + 80,
-        right: x + innerWidth - box.left - 80,
-        top: y - box.top + 32,
-        bottom: y + innerHeight - box.top - 30,
-      };
-      const move = (event: PointerEvent) => {
-        x = Math.min(limit.right, Math.max(limit.left, event.clientX - from.x));
-        y = Math.min(limit.bottom, Math.max(limit.top, event.clientY - from.y));
-        win.style.translate = `${x}px ${y}px`;
-      };
+      const place = placeOf(win);
+      const from = { x: event.clientX - place.x, y: event.clientY - place.y };
+      const move = (event: PointerEvent) => place.move(event.clientX - from.x, event.clientY - from.y);
       bar.addEventListener('pointermove', move);
       bar.addEventListener('lostpointercapture', () => bar.removeEventListener('pointermove', move), { once: true });
     });
@@ -323,6 +338,7 @@ function startDesktop() {
       if (!win) continue;
       win.setAttribute('style', style);
       win.hidden = false;
+      keepInReach(win);
       raise(win);
       win.classList.toggle('rolled', rolled);
       win.querySelector('.body')!.scrollTop = scroll;

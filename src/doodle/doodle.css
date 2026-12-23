@@ -20,7 +20,7 @@
 .doodle-row .save { margin-left: auto; }
 
 @media screen {
-  [data-name='#doodle'] { left: 150px; top: 40px; width: 610px; }
+  .window[data-name='#doodle'] { left: 150px; top: 40px; width: 610px; }
 }
 /* Drawings stay black on white, like the other pictures. */
 [data-theme=dark] :is(.paper, .fills canvas) { filter: invert(1); }
