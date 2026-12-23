@@ -1,6 +1,8 @@
 import type { Doodle } from '../doodle';
+import type { Notepad } from '../notepad';
 import { EFFECTS, PARTS, PLACES, PROPERTIES, THEMES } from './vocabulary.js';
 import { createRunner, startOver } from './code';
+import { createEffects, meaning } from './effects';
 
 /** One thing to do. What each field means depends on `do`; see `api/assistant.js`. */
 export interface Action {
@@ -12,11 +14,11 @@ export interface Action {
 
 export interface Desktop {
   desk: HTMLElement;
-  create(name: string, title: string, ...content: Node[]): HTMLElement;
   reveal(win: HTMLElement): void;
   /** The drawing window's paper. */
   doodle: Doodle;
-  /** Puts the windows, the Sudoku and the drawing back as they were on the first visit. */
+  notepad: Notepad;
+  /** Puts the windows, the Sudoku, the drawing and the notepad back as they were on the first visit. */
   restart(): void;
   /** Something that Lefty's code started went wrong later on. */
   trouble(): void;
@@ -76,13 +78,13 @@ export function safeStyle(property: string, value: string) {
 }
 
 /** Carries out actions on this tab's copy of the site. A refresh does the ones in `saved` again. */
-export function createActions({ desk, create, reveal, restart, trouble, doodle }: Desktop, saved: Action[][] = []) {
+export function createActions({ desk, reveal, restart, trouble, doodle, notepad }: Desktop, saved: Action[][] = []) {
   const sheet = document.head.appendChild(document.createElement('style'));
   const styles = new Map<string, string>();
   /** One entry for each request, so that "undo" takes back all of it. */
   const history: Step[] = [];
   const runner = createRunner(desk.querySelector<HTMLElement>('.helper')!, trouble);
-  let notes = 0;
+  const effects = createEffects({ desk, open: () => openWindows(), close: (win) => win.querySelector<HTMLElement>('.close')!.click() });
 
   const windows = () => [...desk.querySelectorAll<HTMLElement>('.window')];
   const titleOf = (win: HTMLElement) => win.getAttribute('aria-label')!;
@@ -119,6 +121,7 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
     return match(open.map((win) => [titleOf(win), win]), name) ?? (link && open.find((win) => win.dataset.name === link.getAttribute('href')));
   }
 
+  const everyWindow = (target = '') => /^(all|everything|windows|all-windows|every-window)$/.test(slug(target));
   const aboutIcons = (target = '') => /\bicons?$/i.test(target.trim());
   /** The most exact place in a phrase, such as "top left" in "the top left corner". */
   const findPlace = (text: string) => PLACES.toSorted((a, b) => b.length - a.length).find((place) => text.toLowerCase().replace(/-/g, ' ').includes(place));
@@ -251,18 +254,27 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
     return changed.length ? () => changed.forEach(([node, before]) => (node.data = before)) : undefined;
   }
 
-  function note(title: string, text: string, name = `#note-${notes + 1}`): Undo {
-    notes = Math.max(notes, Number(name.slice(6)) || 0);
-    const page = Object.assign(document.createElement('p'), { textContent: text.slice(0, 1500), className: 'note' });
-    const win = create(name, title.slice(0, 60) || 'Note', page);
-    win.classList.add('dialog');
-    reveal(win);
-    return () => win.querySelector<HTMLElement>('.close')?.click();
+  /** Writes in the notepad. The words are in `value`, a title in `target`, and whether to add or replace in `property`. */
+  async function note({ target = '', property = '', value = '' }: Action): Promise<Undo | undefined> {
+    let text = value.trim();
+    // The AI sometimes leaves out the line breaks in a list.
+    if (/^- /.test(text)) text = text.replace(/(?<=\w)- (?=\w)/g, '\n- ');
+    const empty = [text, property, target].some((field) => /^(clear|erase|empty)$/i.test(field.trim()));
+    if (!text && !empty) return;
+    reveal(desk.querySelector<HTMLElement>('[data-name="#notepad"]')!);
+    if (empty) return notepad.clear();
+    // It doesn't always stick to the words it was given.
+    const way = /^(add|append|below|continue|insert)/i.test(property.trim()) ? 'add' : /^(replace|edit|change|update|rewrite|fix)/i.test(property.trim()) ? 'replace' : undefined;
+    const title = target.trim().slice(0, 60);
+    // The AI sometimes names the window here, or starts the text with the title too.
+    const titled = title && !way && !/^(the )?note ?pad$/i.test(title) && !text.toLowerCase().startsWith(title.toLowerCase());
+    return notepad.write(titled ? `${title}\n\n${text}` : text, way);
   }
 
   let snowing = 0;
-  function effect(name: string): Undo | undefined {
+  function effect(name: string, about = ''): Undo | undefined {
     const stop = () => {
+      effects.stop();
       cancelAnimationFrame(snowing);
       document.querySelector('.snow')?.remove();
       document.querySelector('.blue-screen')?.remove();
@@ -271,6 +283,8 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
     if (name === 'stop') return stop(), () => {};
     if (name === 'scan lines') return root.classList.add('scan-lines'), stop;
     if (name === 'blue screen') return blueScreen(), stop;
+    if (name === 'explode') return explode(about);
+    if (!['snow', 'shake', 'spin'].includes(name)) return effects.start(name, about, [findWindow(about)].filter((win) => win !== undefined));
     if (still()) return;
     if (name === 'snow') return snow(), stop;
     const moving = name === 'shake' ? [desk] : openWindows();
@@ -281,6 +295,22 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
     // Rotating with the page's own `translate` keeps dragged windows where they are.
     for (const item of moving) item.animate(frames, { duration: name === 'shake' ? 600 : 900, easing: 'steps(14)' });
     return () => {};
+  }
+
+  /** Blows up a window, or all of them. Without a name, it's the one in front. */
+  function explode(about: string): Undo | undefined {
+    const doomed = everyWindow(about) ? openWindows() : [findWindow(about)].filter((win) => win !== undefined);
+    // Something that could be open but isn't can't be blown up. Any other words just mean "something".
+    if (!doomed.length && match([...links()], about)) return;
+    const stop = effects.start('explode', '', doomed);
+    const gone = doomed.length ? doomed : openWindows().slice(0, 1);
+    return (
+      stop &&
+      (() => {
+        stop();
+        gone.reverse().forEach((win) => win.isConnected && reveal(win));
+      })
+    );
   }
 
   function blueScreen() {
@@ -424,7 +454,7 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
         return () => {};
       }
       case 'close': {
-        const doomed = /^(all|everything|windows|all-windows)$/.test(slug(target)) ? openWindows() : [findWindow(target)];
+        const doomed = everyWindow(target) ? openWindows() : [findWindow(target)];
         if (!doomed[0]) return;
         for (const win of doomed) win!.querySelector<HTMLElement>('.close')!.click();
         const kept = doomed.filter((win) => win!.isConnected) as HTMLElement[];
@@ -447,13 +477,26 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
         return (await sudoku(plain || target.trim().toLowerCase())) ? () => {} : undefined;
       case 'draw':
         return draw(action);
+      case 'note':
+        return note(action);
       default:
         return change(action);
     }
   }
 
+  /** Finds the effect that the AI means, and what it's about: "rain" and "books", in any order, or "book rain". */
+  function findEffect({ target = '', property = '', value = '' }: Action) {
+    const fields = [value, target, property].map((text) => text.trim());
+    const exact = fields.find((field) => EFFECTS.includes(field.toLowerCase()));
+    // Anything else is most likely something to rain, such as "tacos".
+    const name = exact?.toLowerCase() ?? fields.map(meaning).find(Boolean) ?? 'rain';
+    if (!fields.some(Boolean)) return;
+    const rest = exact ? fields.filter((field) => field !== exact) : fields.map((field) => field.replace(/\b(rain(ing)?|falling)\b/gi, '').trim());
+    return effect(name, rest.filter(Boolean).join(' '));
+  }
+
   /** The changes that last, which can be done again after a refresh. */
-  function change(action: Action, name?: string): Undo | undefined {
+  function change(action: Action): Undo | undefined {
     const target = action.target ?? '';
     const value = action.value ?? '';
     // The AI sometimes puts the name in the wrong field.
@@ -471,19 +514,16 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
       case 'theme':
         return either(THEMES, setTheme);
       case 'effect':
-        return either(EFFECTS, effect);
+        return findEffect(action);
       case 'rewrite':
         return rewrite(target, value);
-      case 'note':
-        return value.trim() ? note(target, value, name) : undefined;
     }
   }
 
   /** How to do an action again after a refresh, if it's one that lasts. */
   function lasting(action: Action): Action[] {
     if (action.do === 'style') return [{ ...action, target: findPart(action.target) ? action.target : findWindow(action.target)?.dataset.name }];
-    if (action.do === 'note') return [{ ...action, property: `#note-${notes}` }];
-    if (action.do === 'effect') return /snow|shake|spin|blue/i.test(`${action.value} ${action.target} ${action.property}`) ? [] : [action];
+    if (action.do === 'effect') return /scan lines|stop/i.test(`${action.value} ${action.target} ${action.property}`) ? [action] : [];
     return ['theme', 'rewrite'].includes(action.do) || (action.do === 'move' && aboutIcons(action.target)) ? [action] : [];
   }
 
@@ -505,7 +545,7 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
 
   // Do what was done before the refresh.
   for (const redo of saved) {
-    const undo = redo.map((action) => change(action, action.property)).filter((undo) => undo !== undefined);
+    const undo = redo.map((action) => change(action)).filter((undo) => undo !== undefined);
     if (undo.length) history.push({ undo, redo });
   }
 
@@ -513,7 +553,11 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
     findWindow,
     undo,
     reset,
+    /** Puts on a show that Lefty thought of. */
+    show: (name: string, about?: string) => void effect(name, about),
     /** Does each action in turn and says which ones didn't work. */
+    /** Whether Lefty's last code went wrong. */
+    broke: runner.broke,
     async run(actions: Action[], before: (action: Action) => void) {
       const step: Step = { undo: [], redo: [] };
       const failed: Action[] = [];
@@ -542,23 +586,23 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
           if (back) undo.push(back);
         }
     },
-    /** What to do again after a refresh. Notes that were closed stay closed. */
-    lasting: () =>
-      history
-        .map(({ redo }) => redo.filter((action) => action.do !== 'note' || desk.querySelector(`[data-name="${action.property}"]`)))
-        .filter((redo) => redo.length),
+    /** What to do again after a refresh. */
+    lasting: () => history.map(({ redo }) => redo).filter((redo) => redo.length),
     /** What the AI needs to know about the desktop right now. */
     describe() {
       const open = openWindows();
       const text = (win?: HTMLElement | null) => win?.querySelector('.body')?.textContent!.replace(/\s+/g, ' ').trim() ?? '';
+      // What's typed in a text box isn't part of the page's text.
+      const written = notepad.describe();
       const named = (name: string) => desk.querySelector<HTMLElement>(`[data-name^="${name}"]`);
       return {
         items: [...links().keys()].join(', '),
         open: open.map(titleOf).join(', '),
-        front: open[0] ? `${titleOf(open[0])}: ${text(open[0])}`.slice(0, 3500) : '',
+        front: open[0] ? `${titleOf(open[0])}: ${open[0].dataset.name === '#notepad' ? written || '(empty)' : text(open[0])}`.slice(0, 3500) : '',
         about: `${text(named('/about'))} ${text(named('https://www.linkedin.com'))}`.slice(0, 2500),
         theme: root.dataset.theme ?? 'original',
         drawing: doodle.describe().slice(-2500),
+        notepad: written,
       };
     },
   };

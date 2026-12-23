@@ -13,9 +13,13 @@ const NUDGES: Record<string, [say: string, mood: Mood, ...chips: string[]]> = {
   '/resume': ["It looks like you're reading a resume. Would you like help being impressed?", 'happy', 'Sum it up for me', 'Close the resume'],
   '#terminal': ["It looks like you're about to type commands into a computer. On purpose. Want me to do it?", 'goofy', 'Run ls in the terminal'],
   '#sudoku': ["It looks like you're playing Sudoku. I already know the answer, but I'm being polite.", 'goofy', 'Give me a hint', 'Solve the Sudoku'],
+  '/books': ['Careful, the top shelf is loose. I may have been climbing it.', 'goofy', 'Which one should I read?'],
   '#doodle': ["Ooh, paper. You draw something, or I will. I hold the pencil with my cord.", 'happy', 'Draw a cat', 'Draw a boat'],
+  '#notepad': ["It looks like you're writing a letter. I have waited my whole life to say that.", 'happy', 'Write a letter for me', 'Write a poem about soup'],
   'https://www.linkedin.com/in/skylerjokiel/': ['Ah, LinkedIn. I have 0 connections, which is embarrassing for something with a cord.', 'dreamy', 'Close LinkedIn'],
 };
+/** What Lefty adds to that. */
+const SHOWS: Record<string, [effect: string, about: string]> = { '/books': ['rain', 'books'] };
 const STARTERS = ['What can you do?', 'Make the background blue', 'Make it look like Windows 95'];
 const STORE = 'assistant';
 
@@ -216,8 +220,8 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
     if (reply.actions.length) character.act('working');
     const run = () => actions.run(reply.actions, (action) => character.lookAt(subject(action)));
     let failed = await run();
-    const oops = failed.some((action) => action.do === 'code');
-    if (!oops && reply.actions.length && failed.length === reply.actions.length) {
+    const oops = () => failed.some((action) => action.do === 'code') && actions.broke();
+    if (!oops() && reply.actions.length && failed.length === reply.actions.length) {
       // None of it worked, so think of another way.
       character.act('thinking');
       reply = await retry(message, reply);
@@ -229,11 +233,11 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
     busy = false;
     form.classList.remove('busy');
     wake();
-    if (oops) blunder();
+    if (oops()) blunder();
     else if (failed.length) say(`${reply.say} Except part of that didn't work. Huh. Neat.`, 'dreamy');
 
-    // The shapes of a drawing are long, and go along with what's on the desktop instead.
-    const done = reply.actions.map((action) => `${failed.includes(action) ? 'FAILED ' : ''}${[action.do, action.target, action.property, action.do === 'draw' ? '' : action.value].filter(Boolean).join(' ')}`);
+    // Drawings and notes are long, and go along with what's on the desktop instead.
+    const done = reply.actions.map((action) => `${failed.includes(action) ? 'FAILED ' : ''}${[action.do, action.target, action.property, ['draw', 'note'].includes(action.do) ? '' : action.value].filter(Boolean).join(' ')}`);
     turns.push({ role: 'assistant', text: reply.say + (done.length ? ` [did: ${done.join('; ')}]` : '') });
     if (reply.actions.some((action) => action.do === 'leave')) void leave();
     else keepCursor();
@@ -280,7 +284,9 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
 
   /** The thing an action is about, for looking at. */
   function subject(action: Action) {
+    if (action.do === 'effect' && /explode|melt|ufo/.test(`${action.value} ${action.target}`)) return actions.findWindow(action.target) ?? actions.findWindow('front');
     if (action.do === 'draw') return desk.querySelector('[data-name="#doodle"]') ?? undefined;
+    if (action.do === 'note') return desk.querySelector('[data-name="#notepad"]') ?? undefined;
     if (action.do === 'code') return desk.querySelector('[data-name="#terminal"]') ?? undefined;
     if (action.do === 'terminal' || action.do === 'sudoku') return desk.querySelector(`[data-name="#${action.do}"]`) ?? undefined;
     return action.target ? actions.findWindow(action.target) : undefined;
@@ -362,8 +368,24 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
   home.addEventListener('pointerenter', wake);
   input.addEventListener('input', wake);
   setInterval(() => {
-    if (!busy && performance.now() - quietSince > 90_000) character.act('sleeping');
+    if (busy || performance.now() - quietSince < 90_000) return;
+    character.act('sleeping');
+    // While Lefty is asleep, once.
+    if (nudged.has('cat') || home.hidden || document.hidden) return;
+    nudged.add('cat');
+    actions.show('cat');
   }, 5000);
+
+  // A visitor who solves the Sudoku without help gets a party.
+  const sudoku = desk.querySelector<HTMLElement>('[data-name="#sudoku"]')!;
+  let solved = sudoku.classList.contains('solved');
+  new MutationObserver(() => {
+    const before = solved;
+    solved = sudoku.classList.contains('solved');
+    if (!solved || before || busy || home.hidden) return;
+    actions.show(Math.random() < 0.5 ? 'cards' : 'fireworks');
+    say('You solved it! Without me! I am so proud and only a little bit unnecessary.', 'happy');
+  }).observe(sudoku, { attributeFilter: ['class'] });
 
   // Comment on what's opened, but never over a conversation.
   let front = desk.querySelector<HTMLElement>('.window.front')?.dataset.name;
@@ -376,7 +398,10 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
     nudged.add(name);
     const [text, mood, ...options] = nudge;
     setTimeout(() => {
-      if (!busy && !home.hidden && balloon.hidden && front === name) say(text, mood, options);
+      if (!busy && !home.hidden && balloon.hidden && front === name) {
+        say(text, mood, options);
+        if (SHOWS[name]) actions.show(...SHOWS[name]);
+      }
     }, 1200);
   }).observe(desk, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
 

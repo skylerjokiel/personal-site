@@ -10,6 +10,7 @@ export interface Session {
   touched: boolean;
   sudoku?: unknown;
   doodle?: unknown;
+  notepad?: unknown;
   assistant?: unknown;
 }
 

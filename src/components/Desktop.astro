@@ -33,6 +33,7 @@ const url = Object.fromEntries(links);
       <Icon label="Terminal" href="#terminal" kind="terminal" />
       <Icon label="Sudoku" href="#sudoku" kind="sudoku" />
       <Icon label="Doodle" href="#doodle" kind="easel" />
+      <Icon label="Notepad" href="#notepad" kind="notepad" />
       <Icon label="GitHub" href={url.GitHub} kind="code" />
       <Icon label="LinkedIn" href={url.LinkedIn} kind="card" />
       <Icon label="Lefty" href="#assistant" kind="mouse" />
@@ -67,6 +68,14 @@ const url = Object.fromEntries(links);
         <button class="button undo" type="button">Undo</button>
         <button class="button clear" type="button">Clear</button>
         <button class="button save" type="button">Save picture</button>
+      </div>
+    </Window>
+    <Window title="Notepad" name="#notepad" hidden>
+      <textarea class="sheet" aria-label="Notepad" placeholder="Write something, or ask Lefty to." maxlength="100000"></textarea>
+      <div class="notepad-row">
+        <button class="button undo" type="button">Undo</button>
+        <button class="button clear" type="button">Clear</button>
+        <button class="button save" type="button">Save text</button>
       </div>
     </Window>
     <Window title="GitHub" name={url.GitHub} hidden>

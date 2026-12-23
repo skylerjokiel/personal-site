@@ -21,6 +21,7 @@ export function createRunner(helper: HTMLElement, trouble: () => void) {
   const vital = [helper, ...document.querySelectorAll('.desk, .menu, .icons')];
   let ran = false;
   let errors = 0;
+  let broke = false;
 
   function broken() {
     const seen = helper.hidden || helper.checkVisibility({ opacityProperty: true, visibilityProperty: true });
@@ -37,9 +38,30 @@ export function createRunner(helper: HTMLElement, trouble: () => void) {
     else if (errors === 1) trouble();
   }
 
+  /**
+   * Starts watching what the code touches. The answer is whether all of it is out of sight, such as a button on the Paper
+   * page. Code that touches nothing yet may be waiting for the pointer, so that doesn't count.
+   */
+  function watch() {
+    const before = new Set(document.getAnimations());
+    const records: MutationRecord[] = [];
+    const observer = new MutationObserver((more) => void records.push(...more));
+    observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+    return () => {
+      const changed = [...records, ...observer.takeRecords()].map(({ target }) => (target instanceof Element ? target : target.parentElement));
+      observer.disconnect();
+      const moved = document.getAnimations().filter((animation) => !before.has(animation)).map(({ effect }) => (effect instanceof KeyframeEffect ? effect.target : null));
+      // Lefty talks and the terminal prints meanwhile, which isn't the code's doing.
+      const touched = [...changed.filter((part) => !part?.closest('.helper, [data-name="#terminal"]')), ...moved].filter((part) => part !== null);
+      return touched.length > 0 && !touched.some((part) => part.checkVisibility());
+    };
+  }
+
   return {
     ran: () => ran,
-    /** Returns whether it worked, as far as can be told right away. */
+    /** Whether the last code went wrong, and didn't just change something that nobody can see. */
+    broke: () => broke,
+    /** Returns whether it did something, as far as can be told right away. */
     async run(script: string) {
       if (!ran) {
         ran = true;
@@ -48,6 +70,8 @@ export function createRunner(helper: HTMLElement, trouble: () => void) {
         setInterval(check, 1000);
       }
       errors = 0;
+      broke = false;
+      const unseen = watch();
       let waiting = true;
       try {
         const work = new AsyncFunction('$tick', guard(script))(tick);
@@ -57,8 +81,9 @@ export function createRunner(helper: HTMLElement, trouble: () => void) {
           late();
         });
         await Promise.race([work, wait(400)]);
-        return true;
+        return !unseen();
       } catch (error) {
+        broke = true;
         console.error("Lefty's code:", error);
         return false;
       } finally {
