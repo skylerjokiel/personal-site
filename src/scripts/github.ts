@@ -56,11 +56,12 @@ export async function showProfile(win: HTMLElement) {
   }
 }
 
-/** Swaps the calendar from the last publish for today's. It stays as it was if that fails, or in the local view, which has no `/api`. */
+/** Swaps the calendar from the last publish for today's. It stays as it was if that fails, or in the local view, which can't run the function. */
 async function refreshCalendar(card: HTMLElement) {
   try {
     const response = await fetch('/api/contributions', { signal: AbortSignal.timeout(12000) });
-    if (!response.ok) return;
+    // The local view answers with the function's source code, as JavaScript.
+    if (!response.ok || !response.headers.get('content-type')?.startsWith('text/plain')) return;
     card.innerHTML = await response.text();
     card.hidden = false;
   } catch {
