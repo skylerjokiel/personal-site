@@ -315,6 +315,11 @@ export function createActions({ desk, create, reveal }: Desktop) {
     const target = action.target ?? '';
     const value = action.value ?? '';
     const plain = value.trim().toLowerCase();
+    // The AI sometimes puts the name in the wrong field.
+    const either = (names: string[], act: (name: string) => Undo | undefined) => {
+      const name = [plain, target.trim().toLowerCase()].find((name) => names.includes(name));
+      return name ? act(name) : undefined;
+    };
     switch (action.do) {
       case 'open': {
         const link = match([...links()], target);
@@ -343,9 +348,9 @@ export function createActions({ desk, create, reveal }: Desktop) {
       case 'style':
         return style(target, (action.property ?? '').trim().toLowerCase(), value);
       case 'theme':
-        return THEMES.includes(plain) ? setTheme(plain) : undefined;
+        return either(THEMES, setTheme);
       case 'effect':
-        return EFFECTS.includes(plain) ? effect(plain) : undefined;
+        return either(EFFECTS, effect);
       case 'rewrite':
         return rewrite(target, value);
       case 'note':
