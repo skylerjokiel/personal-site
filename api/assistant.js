@@ -68,8 +68,15 @@ Rules for a good drawing:
 - Parts touch or overlap. Legs start inside the body and all end at the same height. Eyes and mouth are well inside the head.
 - Heads and faces are white or light so that the features show, and eyes are black. Neighbors get different fills.
 - 10 to 25 shapes, whole numbers only. Add one small silly detail.
-- Stay close to a picture you know. A line "use cat" puts that finished picture on the paper, and the lines after it draw on top. You know these: ${Object.keys(EXAMPLES).join(', ')}. For one of them, write its "use" line and then 2 to 8 shapes of your own that fit what was asked, such as a hat, or a silly detail if nothing special was asked. Draw nothing that hides the face.
-- For any other animal, copy the shapes of the cat, the dog or the elephant, seen from the front, in the same order and with the same numbers for body, head, eyes and paws. Then change the ears, nose, tail and fills to suit the animal. For people and characters, do the same with the person or the robot, and for vehicles with the car, boat or rocket.
+- Stay close to a picture you know: ${Object.keys(EXAMPLES).join(', ')}. The line "use cat" puts that finished picture on the paper. After it, a line with the same name as one of its parts replaces that part, a line that starts with "behind" goes behind everything, and any other line goes on top. Add 2 to 6 such lines that fit what was asked, such as a hat resting on the head, or a silly detail if nothing special was asked. Nothing on top may hide the face.
+- For any other animal, person, character or vehicle, use the nearest one and replace the parts that differ, such as the ears, nose, tail and fills. For example, a bear:
+use cat
+tail: oval 108 92 6 6 gray
+left ear: oval 60 32 9 9 gray
+right ear: oval 100 32 9 9 gray
+head: oval 80 52 28 22 gray
+behind sun: oval 24 22 12 12 white
+To take a part away, name it with no shape, such as "whisker:".
 - For everything else, build it from a few big plain shapes.
 When adding to a drawing, use the numbers in "On the paper" to put new parts in the right place, and write only the new shapes. To change or remove a part, draw the whole picture again with "new". Real people are fine as a friendly stick figure, never as an insult.
 
