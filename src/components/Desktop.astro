@@ -1,14 +1,15 @@
 ---
-import ActiveProjects from './ActiveProjects.astro';
+import About from './About.astro';
 import GitHub from './GitHub.astro';
 import Icon from './Icon.astro';
 import LinkedIn from './LinkedIn.astro';
 import PostList from './PostList.astro';
 import SwitchIcon from './SwitchIcon.astro';
 import Window from './Window.astro';
-import { getPosts } from '../content';
+import { getPosts, getProjects } from '../content';
 import { links } from '../links';
 
+const projects = await getProjects();
 const url = Object.fromEntries(links);
 ---
 
@@ -23,7 +24,7 @@ const url = Object.fromEntries(links);
   </header>
   <main class="desk">
     <nav class="icons" aria-label="Desktop">
-      <Icon label="About" href="#about" kind="about" />
+      <Icon label="About" href="/about" kind="about" />
       <Icon label="Writing" href="/blog" kind="folder" />
       <Icon label="Projects" href="/projects" kind="list" />
       <Icon label="Books" href="/books" kind="books" />
@@ -33,15 +34,14 @@ const url = Object.fromEntries(links);
       <Icon label="GitHub" href={url.GitHub} kind="code" />
       <Icon label="LinkedIn" href={url.LinkedIn} kind="card" />
     </nav>
-    <Window title="About this site" name="#about">
-      <h1>Skyler Jokiel</h1>
-      <p>My small slice of this wonderfully vast internet.</p>
+    <Window title="About" name="/about">
+      <About>Have a look around. You can drag the windows, play some <a href="#sudoku">Sudoku</a>, or press Command + K (Control + K on Windows) if you know what a <a href="#terminal">terminal</a> is for.</About>
     </Window>
-    <Window title="Writing" name="/blog">
+    <Window title="Writing" name="/blog" hidden>
       <PostList posts={await getPosts()} />
     </Window>
-    <Window title="Active projects" name="#active">
-      <ActiveProjects />
+    <Window title="Projects" name="/projects" hidden>
+      {projects.map(({ id, data }) => <Icon label={data.title} href={data.page ?? data.link ?? `/projects#${id}`} kind={data.icon} />)}
     </Window>
     <Window title="Terminal" name="#terminal" hidden>
       <div role="log">Type help to see what you can do.{'\n'}</div>

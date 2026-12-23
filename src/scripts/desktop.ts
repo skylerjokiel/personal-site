@@ -1,9 +1,10 @@
 import { readme, repoName, refreshProfile } from './github';
+import { linkLabel } from '../links';
 import { startSudoku } from './sudoku';
 import { startTerminal } from './terminal';
 
-/** Sites of mine that can run inside a window. Most sites, GitHub and LinkedIn included, refuse to. */
-const embeddable = ['www.simplekitchen.app'];
+/** Sites of mine that open in a new tab right away. */
+const direct = ['www.simplekitchen.app'];
 /** Desktop mode needs at least this much room. Below it, everyone gets Paper mode. */
 const wide = matchMedia('(min-width: 1000px)');
 const siteTitle = 'Skyler Jokiel';
@@ -68,6 +69,8 @@ function startDesktop() {
   document.body.append(document.querySelector<HTMLTemplateElement>('#desktop')!.content.cloneNode(true));
   const desk = document.querySelector<HTMLElement>('.desk')!;
   const permanent = [...desk.querySelectorAll<HTMLElement>('.window')];
+  /** The one open on the first visit. */
+  const home = permanent[0];
   let top = 10;
   let opened = 0;
   /** The page the address bar shows. */
@@ -81,6 +84,7 @@ function startDesktop() {
     desk.querySelector('.front')?.classList.remove('front');
     win.classList.add('front');
     win.style.zIndex = String(++top);
+    for (const icon of desk.querySelectorAll('.window .icon')) icon.classList.toggle('on', icon.getAttribute('href') === win.dataset.name);
   }
 
   function reveal(win: HTMLElement, hash = '') {
@@ -201,6 +205,8 @@ function startDesktop() {
     name(win, heading?.dataset.title ?? heading?.textContent ?? siteTitle);
     const body = win.querySelector('.body')!;
     body.classList.add('doc');
+    const source = main.querySelector('.source');
+    if (source) win.querySelector('.bar')!.after(source);
     body.replaceChildren(...main.childNodes);
   }
 
@@ -217,11 +223,11 @@ function startDesktop() {
       win = create(url.href, repo, text);
       win.classList.add('readme');
       win.querySelector('.body')!.classList.add('doc');
-      void readme(repo).then((content) => text.replaceWith(content, outButton(url, 'Open on GitHub')));
-    } else if (embeddable.includes(url.hostname)) {
-      const frame = Object.assign(document.createElement('iframe'), { src: url.href, title: host });
-      win = create(url.href, host, frame);
-      win.classList.add('site');
+      void readme(repo).then((content) => text.replaceWith(content));
+      // The same markup as in `Source.astro`.
+      const source = element('p', '', 'source');
+      source.append(element('span', url.host + url.pathname), outButton(url, linkLabel(url.href)));
+      win.querySelector('.bar')!.after(source);
     } else {
       win = create(url.href, host, element('p', `${host} is another site and opens in a new tab.`), outButton(url, `Open ${host}`));
       win.classList.add('dialog');
@@ -234,7 +240,7 @@ function startDesktop() {
     const link = (event.target as Element).closest('a');
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (link.hasAttribute('download')) return;
-    if (link.dataset.out !== undefined) {
+    if (link.dataset.out !== undefined || direct.includes(link.hostname)) {
       link.target = '_blank';
       link.rel = 'noopener';
       return;
@@ -251,9 +257,9 @@ function startDesktop() {
     } else void openPage(url);
   });
 
-  /** Puts the windows from the first visit back, on top. */
+  /** Puts the window from the first visit back, on top. */
   function showHome() {
-    for (const win of permanent.slice(0, 3).reverse()) reveal(win);
+    reveal(home);
     address('/', siteTitle, 'pushState');
   }
 
@@ -263,7 +269,7 @@ function startDesktop() {
       return void matchPage();
     }
     const last = find(shown);
-    if (location.pathname !== shown && last && !permanent.includes(last)) close(last);
+    if (location.pathname !== shown && last && last !== home) close(last);
     shown = location.pathname;
     if (location.pathname === '/') document.title = siteTitle;
     else void openPage(new URL(location.href), 'none');
@@ -272,7 +278,7 @@ function startDesktop() {
   permanent.forEach(setUp);
   startTerminal(find('#terminal')!, desk);
   startSudoku(find('#sudoku')!);
-  raise(permanent[0]);
+  raise(home);
   if (location.pathname !== '/') {
     // Arrived on a page directly, so show it in a window over the desktop.
     const win = find(location.pathname) ?? create(location.pathname, '');

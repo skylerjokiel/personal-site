@@ -67,7 +67,7 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
   const slug = (text: string) => text.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const collect = (selector: string, name: (link: HTMLAnchorElement) => string) =>
     new Map([...desk.querySelectorAll<HTMLAnchorElement>(selector)].map((link) => [name(link), link]));
-  const items = collect('.icon', (link) => slug(link.textContent!));
+  const items = collect('.icons .icon', (link) => slug(link.textContent!));
   items.delete('terminal');
   const posts = collect('[data-name="/blog"] .index a', (link) => link.pathname.split('/').pop()!);
   const names = [...items.keys(), ...posts.keys()];

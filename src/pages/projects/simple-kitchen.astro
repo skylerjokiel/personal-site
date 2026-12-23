@@ -1,0 +1,46 @@
+---
+import { getEntry } from 'astro:content';
+import Source from '../../components/Source.astro';
+import planner from '../../images/kitchen-planner.png';
+import grocery from '../../images/kitchen-grocery.png';
+import recipe from '../../images/kitchen-recipe.png';
+import Base from '../../layouts/Base.astro';
+
+const { data } = (await getEntry('projects', 'simple-kitchen'))!;
+const steps = [
+  [planner, 'Plan', 'Pick recipes or add your own. Each meal shows what you still need.'],
+  [grocery, 'Shop', 'One grocery list for every meal, grouped by aisle.'],
+  [recipe, 'Cook', 'Ingredients, times and clear steps for each recipe.'],
+] as const;
+---
+
+<Base title={data.title} description={data.summary}>
+  <h1>{data.title}</h1>
+  <p>A meal-planning app for iPhone. Choose the meals you want, get one grocery list for all of them, then cook step by step.</p>
+  <Source link={data.link!} />
+  <h2>How it works</h2>
+  <div class="steps">
+    {steps.map(([image, name, text]) => (
+      <div>
+        <img src={image.src} width={image.width} height={image.height} alt={`${name} screen in Simple Kitchen`} />
+        <h3>{name}</h3>
+        <p>{text}</p>
+      </div>
+    ))}
+  </div>
+  <h2>What it does</h2>
+  <table>
+    <tbody>
+      <tr>
+        <td><strong>Knows your kitchen.</strong> What you already have is left off the list.</td>
+        <td><strong>Store sizes.</strong> The list uses the sizes the store sells.</td>
+      </tr>
+      <tr>
+        <td><strong>Your own recipes.</strong> Snap a cookbook page, paste a link or describe the dish.</td>
+        <td><strong>Ready to cook.</strong> Filter to dinners you can make without a trip to the store.</td>
+      </tr>
+    </tbody>
+  </table>
+  <h2>Try it</h2>
+  <p>Simple Kitchen is in early beta on iPhone. You can ask for an invite at <a href={data.link}>simplekitchen.app</a>.</p>
+</Base>

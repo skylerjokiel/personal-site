@@ -21,10 +21,15 @@ const projects = defineCollection({
     title: z.string(),
     /** One line for the home page. */
     summary: z.string(),
+    /** Its icon in Desktop mode, from `Art.astro`. */
+    icon: z.enum(['bowl', 'chat', 'terminal', 'page']).default('page'),
     status: z.enum(['active', 'paused', 'old']),
     started: z.coerce.date(),
     updated: z.coerce.date(),
+    /** Its official home. */
     link: z.string().optional(),
+    /** A page about it here. Without one, a GitHub link shows its README in Desktop mode. */
+    page: z.string().optional(),
   }),
 });
 
