@@ -43,14 +43,10 @@ const month = latest?.toLocaleString('en-US', { month: 'long', year: 'numeric', 
       <h2>New technology</h2>
       <p>Currently on the AI-pilled train and trying to consume all things new. I even <a href="https://github.com/skylerjokiel/learning-harness">built an agent</a>.</p>
     </div>
-    <div class="note ledger">
+    <div class="note">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h6v22H4zM10 8h6v19h-6zM17.5 8.5l5.5-1.5 5 18.5-5.5 1.5zM1 27h30v3H1z"/><path class="ink" d="M4 9h6v3H4zM10 20h6v3h-6z"/></svg>
       <h2>Reading</h2>
-      <p>Books a year:</p>
-      <dl>
-        <div><dt>Before</dt><dd>0</dd></div>
-        <div><dt>2017</dt><dd>43</dd></div>
-      </dl>
-      <p><a href="/blog/how-i-went-from-0-to-43-books-a-year">What happened?</a></p>
+      <p>Books, books, <a href="/books">books</a>.</p>
     </div>
     <div class="note picture">
       <svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 39l18-19 6 4L42 7l20 32zM42 7V0"/><path d="M36 13.5l3 4 3-3 4 4 2-1M14 33l5-5 4 3M44 30l5-4 4 4"/><path class="ink" d="M42 0h9l-2.5 2.5 2.5 2.5h-9z"/><circle class="ink" cx="27" cy="9" r="2.5"/><path d="M28 12v6M28 13.5l7-2M28 18l4-1M28 18l-1 4.5"/></svg>
@@ -100,9 +96,6 @@ const month = latest?.toLocaleString('en-US', { month: 'long', year: 'numeric', 
   .note.polaroid p { margin: 0.1rem 0 0; font-family: var(--ui); }
   .picture { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .picture svg { width: 100%; height: auto; max-width: 128px; }
-  dl { margin: 0; font: 0.75rem/1.5 var(--mono); }
-  dl div { display: flex; justify-content: space-between; align-items: end; gap: 0.5rem; padding: 0.2rem 0; border-bottom: 1px solid #000; }
-  dd { margin: 0; font: 1rem/1.2 var(--ui); }
   /* A flyer with tabs to tear off */
   .flyer { padding-bottom: 0; text-align: center; }
   .flyer ul { display: flex; margin: 0.6rem -0.8rem 0; padding: 0; border-top: 1px dashed #000; list-style: none; }
