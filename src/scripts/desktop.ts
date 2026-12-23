@@ -1,5 +1,6 @@
 import { readme, repoName, refreshProfile } from './github';
 import { linkLabel } from '../links';
+import { startAssistant } from '../assistant';
 import { startSudoku } from './sudoku';
 import { startTerminal } from './terminal';
 
@@ -278,6 +279,7 @@ function startDesktop() {
   permanent.forEach(setUp);
   startTerminal(find('#terminal')!, desk);
   startSudoku(find('#sudoku')!);
+  startAssistant({ desk, create, reveal });
   raise(permanent[0]);
   if (location.pathname !== '/') {
     // Arrived on a page directly, so show it in a window over the desktop.

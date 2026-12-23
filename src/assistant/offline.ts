@@ -1,0 +1,108 @@
+import type { Action } from './actions';
+import type { Mood } from './character';
+
+export interface Reply {
+  say: string;
+  mood: Mood;
+  actions: Action[];
+}
+
+/** Words for parts of the desktop, most specific first. */
+const PARTS: [RegExp, string][] = [
+  [/title ?bars?/, 'title bars'],
+  [/menu/, 'menu bar'],
+  [/icon (label|name|text)s?/, 'icon labels'],
+  [/icons?/, 'icons'],
+  [/buttons?/, 'buttons'],
+  [/links?/, 'links'],
+  [/headings?|titles?/, 'headings'],
+  [/terminal/, 'terminal'],
+  [/windows?(?! ?95)/, 'windows'],
+  [/text|font|words|letters/, 'text'],
+];
+const FONTS: [RegExp, string][] = [
+  [/comic/, '"Comic Sans MS", "Comic Sans", cursive'],
+  [/papyrus/, 'Papyrus, fantasy'],
+  [/times|(?<!sans[- ])serif/, '"Times New Roman", serif'],
+  [/courier|mono|typewriter/, '"Courier New", monospace'],
+  [/impact/, 'Impact, sans-serif'],
+];
+const pick = (lines: string[]) => lines[Math.floor(Math.random() * lines.length)];
+
+/** The last word or two that names a color, e.g. "light blue" or "#00f". */
+function findColor(text: string) {
+  const words = text.match(/#[0-9a-f]{3,8}\b|[a-z]+/g) ?? [];
+  for (let i = words.length - 1; i >= 0; i--) {
+    for (const word of [(words[i - 1] ?? '') + words[i], words[i]]) {
+      if (!/^(inherit|initial|unset|revert|currentcolor|transparent|menu|window|highlight|mark|field|canvas)/.test(word) && CSS.supports('color', word)) return word;
+    }
+  }
+}
+
+/** Answers without the AI, by looking for words it knows. Used when the AI can't be reached. */
+export function answerOffline(message: string): Reply {
+  const text = message.toLowerCase().replace(/[’]/g, "'").trim();
+  const reply = (say: string, mood: Mood = 'smug', ...actions: Action[]): Reply => ({ say, mood, actions });
+  let found: RegExpMatchArray | null;
+
+  if (/\bundo\b|take (that|it) back/.test(text)) return reply('Undone. We will never speak of it again.', 'neutral', { do: 'undo' });
+  if (/\b(reset|restore|put (it|everything|things) back|back to normal|original|start over)\b/.test(text))
+    return reply('Fine. Back to 1984, where everything is one of two colors.', 'annoyed', { do: 'reset' });
+  if (/(go away|leave|get lost|shut up|hide)\b/.test(text)) return reply("I've been dismissed by better operating systems than you.", 'sad', { do: 'leave' });
+
+  if (/win(dows)? ?95|start menu/.test(text)) return reply('Oh. OH. It smells like home in here.', 'happy', { do: 'theme', value: 'windows 95' });
+  if (/dark (mode|theme)|\bdark\b(?! \w+)/.test(text)) return reply('Dark mode. How very 2019 of you.', 'smug', { do: 'theme', value: 'dark' });
+  if (/hacker|matrix|green screen/.test(text)) return reply("You're in. Of what, I couldn't say.", 'smug', { do: 'theme', value: 'green screen' });
+
+  if (/blue ?screen|bsod|crash/.test(text)) return reply('Ah, the classics.', 'happy', { do: 'effect', value: 'blue screen' });
+  if (/snow/.test(text)) return reply("It's snowing indoors. This is fine for the hardware.", 'happy', { do: 'effect', value: 'snow' });
+  if (/shake|earthquake/.test(text)) return reply('Did you feel that? That was customer service.', 'surprised', { do: 'effect', value: 'shake' });
+  if (/spin|barrel roll/.test(text)) return reply('Wheee. I hope you saved your work. You had none.', 'happy', { do: 'effect', value: 'spin' });
+  if (/scan ?lines?|\bcrt\b/.test(text)) return reply('Now it looks like it costs $2,495.', 'smug', { do: 'effect', value: 'scan lines' });
+
+  if (/sudoku|puzzle/.test(text) || /^(give me a )?hint\b/.test(text)) {
+    if (/solve|finish|do it/.test(text)) return reply('Watch and learn. Mostly watch.', 'smug', { do: 'sudoku', value: 'solve' });
+    if (/hint|help|stuck/.test(text)) return reply("One number, free of charge. The rest you'll have to earn.", 'smug', { do: 'sudoku', value: 'hint' });
+    if (/new|another/.test(text)) return reply('A fresh one. Try not to get this one sticky.', 'neutral', { do: 'sudoku', value: 'new' });
+  }
+
+  if ((found = text.match(/^(?:run|type|execute)\s+["'`]?(.+?)["'`]?(?:\s+(?:in|into|on) (?:the )?terminal)?[.!]?$/)))
+    return reply('Typing it for you. I have no fingers, so be impressed.', 'smug', { do: 'terminal', value: found[1] });
+
+  if ((found = text.match(/\bclose\s+(?:the |my |all (?:the )?)?(.+?)(?: window)?s?[.!]?$/))) {
+    const all = /\ball\b|everything/.test(text);
+    return reply(all ? 'Everything is gone. Peace at last.' : 'Closed. You could have clicked the little square, but I needed the exercise.', 'smug', { do: 'close', target: all ? 'all' : found[1] });
+  }
+  if ((found = text.match(/\bmove\s+(?:the |my )?(.+?)(?: window)?\s+(?:to|into) (?:the )?((?:top|bottom|left|right|center|middle)(?:[ -](?:left|right))?)/)))
+    return reply('Heavy. Lift with your handles, not your back.', 'neutral', { do: 'move', target: found[1], value: found[2].replace('-', ' ').replace('middle', 'center') });
+
+  const font = FONTS.find(([pattern]) => pattern.test(text));
+  if (font) return reply("Bold choice. And I've seen people use WordArt on a will.", 'smug', { do: 'style', target: 'everything', property: 'font-family', value: font[1] });
+  if (/\b(bigger|larger|smaller|tiny|huge)\b/.test(text)) {
+    const small = /smaller|tiny/.test(text);
+    return reply(small ? 'Smaller. Squinting builds character.' : "Bigger. I won't ask about your eyesight.", 'smug', { do: 'style', target: 'text', property: 'font-size', value: small ? '12px' : '20px' });
+  }
+  const color = findColor(text);
+  if (color) {
+    const part = PARTS.find(([pattern]) => pattern.test(text))?.[1] ?? 'desktop';
+    const ink = /text|headings|links/.test(part);
+    return reply(
+      pick([`${color}. There, I've ruined it. You're welcome.`, `Done. Skyler picked gray for a reason, but sure, ${color}.`, `${color} it is. This computer didn't even have that color.`]).replace(/^./, (letter) => letter.toUpperCase()),
+      'smug',
+      { do: 'style', target: part, property: ink ? 'color' : 'background', value: color },
+    );
+  }
+
+  if ((found = text.match(/\b(?:open|show|launch|start|go to|see|read)\s+(?:me )?(?:up )?(?:the |his |your |skyler'?s? |a )*(.+?)(?: window| page)?[.!?]?$/)))
+    return reply(pick(["Opening it. That's one click you'll never get back. Oh wait.", 'Fetching it. I do all the work around here.', 'As you wish. There is an icon for that, by the way.']), 'neutral', { do: 'open', target: found[1] });
+
+  if (/joke/.test(text)) return reply(pick(['I was sent to help people write letters. On a computer with no letter writer. That is the joke.', 'Why did the paperclip get all the fame? Better agent. Pun intended.']), 'smug');
+  if (/who are you|what are you|your name|clippy/.test(text))
+    return reply("I'm Clampy. A binder clip. Twice the grip of a certain paperclip and none of the royalties. I was meant for Windows 95. Look around. This is not that.", 'annoyed');
+  if (/^(hi|hello|hey|yo)\b/.test(text)) return reply("Hello. It looks like you're talking to a binder clip.", 'happy');
+  if (/thank/.test(text)) return reply("You're welcome. Please rate me five stars on a CD-ROM.", 'happy');
+  if (/help|what can you do|^\?+$/.test(text)) return reply(HELP, 'neutral');
+  return reply(`My thinking part is offline, so that one's beyond me. ${HELP}`, 'sad');
+}
+
+const HELP = 'Try "make the background blue", "open LinkedIn", "run ls in the terminal", "solve the Sudoku" or "make it look like Windows 95". "Reset" puts it all back.';

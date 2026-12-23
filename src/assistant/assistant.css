@@ -1,0 +1,92 @@
+/* Clampy */
+.art .face { fill: #fff; stroke: none; }
+.clampy { position: absolute; right: 118px; bottom: 6px; z-index: 90000; }
+.clampy .clip { display: block; padding: 0; border: 0; background: none; touch-action: none; user-select: none; }
+.clampy .clip:focus-visible { outline: 2px dashed #000; outline-offset: -4px; }
+.clampy canvas { display: block; width: 176px; height: 132px; image-rendering: pixelated; }
+.landed .clip { animation: land 0.7s steps(9); }
+@keyframes land { 0% { translate: 0 -100vh; } 60% { translate: 0 0; } 75% { translate: 0 -26px; } 100% { translate: 0 0; } }
+
+.balloon { position: absolute; right: 34px; bottom: calc(100% + 4px); width: 300px; padding: 0.85rem 1rem 0.9rem; border: var(--line); border-radius: 10px; background: #fff; box-shadow: 3px 3px 0 #000; color: #000; font: 0.875rem/1.45 var(--text); cursor: default; }
+.rightward .balloon { right: auto; left: 34px; }
+.below .balloon { top: calc(100% + 12px); bottom: auto; }
+/* The tail: a black triangle with a smaller white one on top. */
+.balloon::before, .balloon::after { content: ''; position: absolute; top: 100%; right: 42px; border: solid transparent; border-width: 14px 0 0 14px; border-top-color: #000; }
+.balloon::after { top: calc(100% - 3px); right: 44px; border-width: 11px 0 0 11px; border-top-color: #fff; }
+.rightward .balloon::before, .rightward .balloon::after { right: auto; left: 42px; scale: -1 1; }
+.rightward .balloon::after { left: 44px; }
+.below .balloon::before, .below .balloon::after { top: auto; bottom: 100%; transform: scaleY(-1); }
+.below .balloon::after { bottom: calc(100% - 3px); }
+.words { margin: 0 1.1rem 0.7rem 0; }
+.words span { visibility: hidden; }
+.spoken { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.hush { position: absolute; top: 0.6rem; right: 0.6rem; width: 14px; height: 14px; padding: 0; border: var(--line); background: #fff; }
+.hush::before { content: ''; position: absolute; inset: -10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.chips:not(:empty) { margin-bottom: 0.7rem; }
+.balloon :is(.chips, form) button { padding: 0.1rem 0.6rem; border: var(--line); border-radius: 6px; background: #fff; font: 0.75rem/1.6 var(--ui); }
+.balloon button:is(:hover, :focus-visible) { background: #000; color: #fff; outline: 0; }
+.balloon form { display: flex; gap: 0.35rem; }
+.balloon input { flex: 1; min-width: 0; padding: 0.15rem 0.5rem; border: var(--line); border-radius: 0; background: #fff; color: #000; font: inherit; font-size: 0.8125rem; }
+.balloon input:focus { outline: 1px solid #000; outline-offset: 0; }
+.balloon .busy { opacity: 0.4; }
+
+.note { margin: 0; white-space: pre-wrap; }
+.sliding { transition: left 0.5s steps(10), top 0.5s steps(10); }
+
+/* Effects */
+.snow { position: fixed; inset: 0; z-index: 95000; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+.scan-lines body::after { content: ''; position: fixed; inset: 0; z-index: 200000; background: repeating-linear-gradient(#0003 0 1px, #0000 1px 3px), radial-gradient(#0000 60%, #0005); pointer-events: none; }
+.blue-screen { position: fixed; inset: 0; z-index: 300000; width: 100%; padding: 2rem; border: 0; background: #0000a8; color: #fff; font: 1.125rem/1.6 var(--mono); text-align: center; white-space: pre-wrap; }
+.blue-screen b { display: block; width: fit-content; margin: 0 auto 2rem; padding: 0 0.75rem; background: #a8a8a8; color: #0000a8; }
+
+/* Theme: dark */
+[data-theme=dark] body { background: #333 conic-gradient(#2a2a2a 25%, #333 0 50%, #2a2a2a 0 75%, #333 0) 0 0 / 4px 4px; }
+[data-theme=dark] :is(.menu, .window, .icon, .balloon) { filter: invert(1); }
+[data-theme=dark] .window img, [data-theme=dark] [data-name='#terminal'] .body { filter: invert(1); }
+
+/* Theme: green screen */
+[data-theme=green-screen] body { background: #000; }
+[data-theme=green-screen] :is(.menu, .window, .icon, .balloon) { filter: invert(1) sepia(1) saturate(9) hue-rotate(65deg); }
+[data-theme=green-screen] [data-name='#terminal'] .body { filter: invert(1); }
+[data-theme=green-screen] :is(.menu, .desk) :not(.clampy, .clampy *) { font-family: var(--mono); }
+
+/* Theme: Windows 95. Home at last. */
+[data-theme=windows-95] {
+  --ui: 'MS Sans Serif', Tahoma, Geneva, Verdana, sans-serif;
+  --text: 'MS Sans Serif', Tahoma, Geneva, Verdana, sans-serif;
+  --raised: inset -1px -1px 0 #000, inset 1px 1px 0 #fff, inset -2px -2px 0 #808080, inset 2px 2px 0 #dfdfdf;
+}
+[data-theme=windows-95] body { background: #008080; }
+[data-theme=windows-95] .window { padding: 3px; border: 0; background: #c0c0c0; box-shadow: var(--raised); }
+[data-theme=windows-95] .bar { justify-content: flex-start; height: 1.5rem; padding: 0 2px; border: 0; background: #808080; }
+[data-theme=windows-95] .front .bar { background: linear-gradient(90deg, #000080, #1084d0); }
+[data-theme=windows-95] .title { max-width: calc(100% - 2rem); padding: 0 0.25rem; background: none; color: #fff; font-weight: bold; font-size: 0.8125rem; }
+[data-theme=windows-95] :is(.close, .hush) { width: 18px; height: 16px; border: 0; background: #c0c0c0; box-shadow: var(--raised); color: #000; }
+[data-theme=windows-95] .close { right: 3px; left: auto; }
+[data-theme=windows-95] :is(.close, .hush)::after { content: '\2715'; position: absolute; inset: 0; font: bold 10px/15px sans-serif; text-align: center; }
+[data-theme=windows-95] .window .body { margin-top: 3px; background: #fff; box-shadow: inset 1px 1px 0 #808080, inset 2px 2px 0 #000, inset -1px -1px 0 #dfdfdf; }
+[data-theme=windows-95] [data-name='#terminal'] .body { background: #000; }
+[data-theme=windows-95] :is(.button, .pad button, .chips button, .balloon form button) { border: 0; border-radius: 0; background: #c0c0c0; box-shadow: var(--raised); }
+[data-theme=windows-95] :is(.button, .pad button, .chips button, .balloon form button):is(:hover, :focus-visible) { background: #c0c0c0; color: #000; outline: 1px dotted #000; outline-offset: -5px; }
+[data-theme=windows-95] .balloon { border-width: 1px; background: #ffffe1; }
+[data-theme=windows-95] .balloon::after { border-top-color: #ffffe1; }
+[data-theme=windows-95] .body a:not(.icon, .button) { color: #0000ff; }
+[data-theme=windows-95] .body a:not(.icon, .button):hover { background: none; }
+[data-theme=windows-95] .desk > .icons .icon span { background: none; color: #fff; }
+[data-theme=windows-95] .icon:is(:hover, :focus-visible, .on) span { background: #000080; color: #fff; }
+/* The menu bar becomes a taskbar. */
+[data-theme=windows-95] .menu { position: fixed; inset: auto 0 0; padding: 3px 4px; border: 0; background: #c0c0c0; box-shadow: inset 0 1px 0 #dfdfdf, inset 0 2px 0 #fff; }
+[data-theme=windows-95] .menu :is(a, button) { margin: 1px 4px 0 0; box-shadow: var(--raised); }
+[data-theme=windows-95] .menu .logo::after { content: 'Start'; margin-left: 0.4rem; font-weight: bold; }
+[data-theme=windows-95] .menu :is(a, button):is(:hover, :focus-visible) { background: #dfdfdf; color: #000; }
+[data-theme=windows-95] #clock { padding: 0 0.75rem; box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff; font-size: 0.75rem; line-height: 1.4rem; }
+[data-theme=windows-95] .desk { inset: 0 0 2rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .landed .clip { animation: none; }
+  .sliding { transition: none; }
+}
+@media print {
+  .clampy, .snow, .blue-screen { display: none; }
+}

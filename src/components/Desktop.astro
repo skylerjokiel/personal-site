@@ -1,6 +1,7 @@
 ---
 import About from './About.astro';
 import ActiveProjects from './ActiveProjects.astro';
+import Assistant from './Assistant.astro';
 import GitHub from './GitHub.astro';
 import Icon from './Icon.astro';
 import LinkedIn from './LinkedIn.astro';
@@ -35,6 +36,7 @@ const url = Object.fromEntries(links);
       <Icon label="LinkedIn" href={url.LinkedIn} kind="card" />
       <Icon label="Goodreads" href={url.Goodreads} kind="book" />
       <Icon label="RSS" href={url.RSS} kind="feed" />
+      <Icon label="Clampy" href="#clampy" kind="clip" />
     </nav>
     <Window title="About" name="/about">
       <About>Have a look around. You can drag the windows, play some <a href="#sudoku">Sudoku</a>, or press Command + K (Control + K on Windows) if you know what a <a href="#terminal">terminal</a> is for.</About>
@@ -71,5 +73,6 @@ const url = Object.fromEntries(links);
       <p>Paste this address into a feed reader to get new posts:</p>
       <p><code>{new URL(url.RSS, Astro.site).href}</code></p>
     </Window>
+    <Assistant />
   </main>
 </template>

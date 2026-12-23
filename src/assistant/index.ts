@@ -1,0 +1,279 @@
+import './assistant.css';
+import { createActions, type Action, type Desktop } from './actions';
+import { createCharacter, type Mood } from './character';
+import { answerOffline, type Reply } from './offline';
+
+/** What Clampy says when a window comes to the front, once each, with things to tap in reply. */
+const NUDGES: Record<string, [say: string, mood: Mood, ...chips: string[]]> = {
+  '/resume': ["It looks like you're reading a resume. Would you like help being impressed?", 'smug', 'Sum it up for me', 'Close the resume'],
+  '#terminal': ["It looks like you're about to type commands into a computer. On purpose. Want me to do it?", 'smug', 'Run ls in the terminal'],
+  '#sudoku': ["It looks like you're playing Sudoku. I already know the answer, but I'm being polite.", 'smug', 'Give me a hint', 'Solve the Sudoku'],
+  'https://www.linkedin.com/in/skylerjokiel/': ['Ah, LinkedIn. I have 0 connections, which is embarrassing for a clip.', 'sad', 'Close LinkedIn'],
+};
+const STARTERS = ['What can you do?', 'Make the background blue', 'Make it look like Windows 95'];
+const STORE = 'clampy';
+
+interface Turn {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+export function startAssistant(desktop: Desktop) {
+  const { desk } = desktop;
+  const home = desk.querySelector<HTMLElement>('.clampy')!;
+  const canvas = home.querySelector('canvas')!;
+  const body = home.querySelector<HTMLButtonElement>('.clip')!;
+  const balloon = home.querySelector<HTMLElement>('.balloon')!;
+  const words = home.querySelector<HTMLElement>('.words')!;
+  const spoken = home.querySelector<HTMLElement>('.spoken')!;
+  const chips = home.querySelector<HTMLElement>('.chips')!;
+  const form = home.querySelector('form')!;
+  const input = home.querySelector('input')!;
+  const icon = desk.querySelector<HTMLElement>('.icon[href="#clampy"]')!;
+
+  const character = createCharacter(canvas);
+  const actions = createActions(desktop);
+  const turns: Turn[] = [];
+  const nudged = new Set<string>();
+  let busy = false;
+  let typing = 0;
+  let quietSince = performance.now();
+  let met = remember();
+
+  function remember(value?: string) {
+    try {
+      if (value) localStorage.setItem(STORE, value);
+      return localStorage.getItem(STORE);
+    } catch {
+      return null; // No saved choice.
+    }
+  }
+
+  /** Shows the words a few letters at a time. Screen readers get them all at once. */
+  function say(text: string, mood: Mood = 'neutral', options: string[] = []) {
+    clearInterval(typing);
+    wake();
+    character.feel(mood);
+    balloon.hidden = false;
+    place();
+    spoken.textContent = text;
+    chips.replaceChildren(
+      ...options.map((option) => {
+        const chip = Object.assign(document.createElement('button'), { type: 'button', textContent: option });
+        chip.addEventListener('click', () => void ask(option));
+        return chip;
+      }),
+    );
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return void (words.textContent = text);
+    // The rest of the text is there but invisible, so the balloon doesn't grow as it's typed.
+    const rest = document.createElement('span');
+    let at = 0;
+    character.talk(true);
+    typing = window.setInterval(() => {
+      at = Math.min(text.length, at + 2);
+      rest.textContent = text.slice(at);
+      words.replaceChildren(text.slice(0, at), rest);
+      if (at < text.length) return;
+      clearInterval(typing);
+      character.talk(false);
+    }, 32);
+  }
+
+  function hush() {
+    clearInterval(typing);
+    character.talk(false);
+    character.feel('neutral');
+    balloon.hidden = true;
+  }
+
+  /** Opens the balloon toward the middle of the screen. */
+  function place() {
+    const box = home.getBoundingClientRect();
+    home.classList.toggle('below', box.top < 330);
+    home.classList.toggle('rightward', box.left < innerWidth / 2 - 90);
+  }
+
+  function wake() {
+    quietSince = performance.now();
+    if (!busy) character.act('idle');
+  }
+
+  function appear() {
+    home.hidden = false;
+    icon.hidden = true;
+    remember('here');
+    met = 'here';
+    home.classList.remove('landed');
+    void home.offsetWidth;
+    home.classList.add('landed');
+    setTimeout(() => character.play('wave'), 700);
+  }
+
+  async function leave() {
+    remember('away');
+    met = 'away';
+    await new Promise((resolve) => setTimeout(resolve, 2600));
+    if (met !== 'away') return;
+    hush();
+    home.hidden = true;
+    icon.hidden = false;
+  }
+
+  async function think(message: string): Promise<Reply> {
+    try {
+      const response = await fetch('/api/assistant', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ turns: turns.slice(-10), desktop: actions.describe() }),
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (response.status === 429) return { say: 'One at a time. I have two handles, not twenty. Try me again in a minute.', mood: 'annoyed', actions: [] };
+      if (!response.ok) throw new Error(String(response.status));
+      return (await response.json()) as Reply;
+    } catch {
+      return answerOffline(message);
+    }
+  }
+
+  async function ask(message: string) {
+    message = message.trim().slice(0, 400);
+    if (!message || busy) return;
+    busy = true;
+    form.classList.add('busy');
+    chips.replaceChildren();
+    clearInterval(typing);
+    character.talk(false);
+    character.feel('neutral');
+    character.act('thinking');
+    words.textContent = 'Hmm...';
+    turns.push({ role: 'user', text: message });
+
+    const started = performance.now();
+    const reply = await think(message);
+    // Long enough to see the thinking, even when the answer is instant.
+    await new Promise((resolve) => setTimeout(resolve, Math.max(0, 600 - (performance.now() - started))));
+
+    say(reply.say, reply.mood);
+    if (reply.actions.length) character.act('working');
+    const failed = await actions.run(reply.actions, (action) => character.lookAt(subject(action)));
+    character.lookAt();
+    busy = false;
+    form.classList.remove('busy');
+    wake();
+    if (failed.length) say(`${reply.say} Except part of that didn't work. I blame the hardware.`, 'annoyed');
+
+    const done = reply.actions.map((action) => `${failed.includes(action) ? 'FAILED ' : ''}${[action.do, action.target, action.property, action.value].filter(Boolean).join(' ')}`);
+    turns.push({ role: 'assistant', text: reply.say + (done.length ? ` [did: ${done.join('; ')}]` : '') });
+    if (reply.actions.some((action) => action.do === 'leave')) void leave();
+    // Opening a window moves the cursor there. Bring it back unless it's for something else.
+    else if (!balloon.hidden && !reply.actions.some((action) => ['open', 'terminal', 'sudoku'].includes(action.do))) input.focus({ preventScroll: true });
+  }
+
+  /** The thing an action is about, for looking at. */
+  function subject(action: Action) {
+    if (action.do === 'terminal' || action.do === 'sudoku') return desk.querySelector(`[data-name="#${action.do}"]`) ?? undefined;
+    return action.target ? actions.findWindow(action.target) : undefined;
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (busy) return;
+    const message = input.value;
+    input.value = '';
+    void ask(message);
+  });
+  home.querySelector('.hush')!.addEventListener('click', () => {
+    hush();
+    body.focus({ preventScroll: true });
+  });
+  home.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !balloon.hidden) {
+      hush();
+      body.focus({ preventScroll: true });
+    }
+  });
+
+  function greet() {
+    say("You again. It looks like you're trying to use a website. Would you like help?", 'neutral', STARTERS);
+    input.focus({ preventScroll: true });
+  }
+
+  // The icon is only there while Clampy isn't. It doesn't stand for a window, so keep the click from opening one.
+  icon.hidden = met !== 'away';
+  icon.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (home.hidden) {
+      appear();
+      say("I knew you'd be back. They always come back.", 'smug', STARTERS);
+    } else greet();
+  });
+
+  // Drag to move, or click to talk.
+  let dragged = false;
+  body.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    dragged = false;
+    const box = home.getBoundingClientRect();
+    const area = desk.getBoundingClientRect();
+    const from = { x: event.clientX, y: event.clientY };
+    body.setPointerCapture(event.pointerId);
+    const drag = (event: PointerEvent) => {
+      if (!dragged && Math.hypot(event.clientX - from.x, event.clientY - from.y) < 5) return;
+      dragged = true;
+      character.hold(true);
+      home.style.right = `${Math.min(area.width - box.width, Math.max(0, area.right - box.right - event.clientX + from.x))}px`;
+      home.style.bottom = `${Math.min(area.height - box.height, Math.max(0, area.bottom - box.bottom - event.clientY + from.y))}px`;
+      place();
+    };
+    body.addEventListener('pointermove', drag);
+    body.addEventListener(
+      'lostpointercapture',
+      () => {
+        body.removeEventListener('pointermove', drag);
+        character.hold(false);
+        if (dragged) character.play('hop');
+        wake();
+      },
+      { once: true },
+    );
+  });
+  body.addEventListener('dragstart', (event) => event.preventDefault());
+  body.addEventListener('click', () => {
+    if (dragged) return void (dragged = false);
+    character.play('poke');
+    if (balloon.hidden) greet();
+    else input.focus({ preventScroll: true });
+  });
+
+  addEventListener('pointermove', (event) => character.watch(event.clientX, event.clientY), { passive: true });
+  home.addEventListener('pointerenter', wake);
+  input.addEventListener('input', wake);
+  setInterval(() => {
+    if (!busy && performance.now() - quietSince > 90_000) character.act('sleeping');
+  }, 5000);
+
+  // Comment on what's opened, but never over a conversation.
+  let front = desk.querySelector<HTMLElement>('.window.front')?.dataset.name;
+  new MutationObserver(() => {
+    const name = desk.querySelector<HTMLElement>('.window.front')?.dataset.name;
+    if (!name || name === front) return;
+    front = name;
+    const nudge = NUDGES[name];
+    if (!nudge || nudged.has(name) || busy || home.hidden || !balloon.hidden) return;
+    nudged.add(name);
+    const [text, mood, ...options] = nudge;
+    setTimeout(() => {
+      if (!busy && !home.hidden && balloon.hidden && front === name) say(text, mood, options);
+    }, 1200);
+  }).observe(desk, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+
+  if (met !== 'away') {
+    const stranger = !met;
+    setTimeout(() => {
+      appear();
+      if (stranger) say("Hi, I'm Clampy. I was supposed to be installed on Windows 95. There was a mix-up. Need anything?", 'happy', STARTERS);
+    }, 1200);
+  }
+}
