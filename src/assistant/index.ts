@@ -4,6 +4,7 @@ import './themes/windows-95.css';
 import './themes/windows-xp.css';
 import { createActions, type Action, type Desktop } from './actions';
 import { createCharacter, type Mood } from './character';
+import { hadAccident } from './code';
 import { answerOffline, type Reply } from './offline';
 import { startMenus } from './themes/menus';
 
@@ -31,7 +32,14 @@ interface Memory {
   style: string;
 }
 
-export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { saved?: unknown; refreshed: boolean }) {
+const OOPS = [
+  "Oops. That didn't go as expected. In my head it was much more graceful.",
+  'Oops. I pressed something. I only have the one button, so it was that one.',
+  "Huh. That's not what the cloud told me would happen. Oops.",
+  'Oops. Something fell off the page. Probably not an important something.',
+];
+
+export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, 'trouble'> & { saved?: unknown; refreshed: boolean }) {
   const { desk } = desktop;
   const home = desk.querySelector<HTMLElement>('.helper')!;
   const canvas = home.querySelector('canvas')!;
@@ -54,6 +62,7 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
         home.removeAttribute('style');
         place();
       },
+      trouble: () => blunder(),
     },
     memory?.changes,
   );
@@ -203,14 +212,10 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
 
     say(reply.say, reply.mood);
     if (reply.actions.length) character.act('working');
-    // Code waits in the terminal for the visitor to press Enter, so let the cursor go there, unless they're already typing here.
-    if (chatting && !input.value && reply.actions.some((action) => action.do === 'code')) {
-      chatting = false;
-      spot = null;
-    }
     const run = () => actions.run(reply.actions, (action) => character.lookAt(subject(action)));
     let failed = await run();
-    if (reply.actions.length && failed.length === reply.actions.length) {
+    const oops = failed.some((action) => action.do === 'code');
+    if (!oops && reply.actions.length && failed.length === reply.actions.length) {
       // None of it worked, so think of another way.
       character.act('thinking');
       reply = await retry(message, reply);
@@ -222,13 +227,19 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
     busy = false;
     form.classList.remove('busy');
     wake();
-    if (failed.length) say(`${reply.say} Except part of that didn't work. Huh. Neat.`, 'dreamy');
+    if (oops) blunder();
+    else if (failed.length) say(`${reply.say} Except part of that didn't work. Huh. Neat.`, 'dreamy');
 
     // The shapes of a drawing are long, and go along with what's on the desktop instead.
     const done = reply.actions.map((action) => `${failed.includes(action) ? 'FAILED ' : ''}${[action.do, action.target, action.property, action.do === 'draw' ? '' : action.value].filter(Boolean).join(' ')}`);
     turns.push({ role: 'assistant', text: reply.say + (done.length ? ` [did: ${done.join('; ')}]` : '') });
     if (reply.actions.some((action) => action.do === 'leave')) void leave();
     else keepCursor();
+  }
+
+  /** For when Lefty's own code goes wrong. */
+  function blunder() {
+    say(OOPS[Math.floor(Math.random() * OOPS.length)], 'surprised');
   }
 
   /** Puts the cursor back in the balloon, unless the visitor has moved on to something else. */
@@ -369,9 +380,11 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
 
   if (met !== 'away') {
     const stranger = !met;
+    const accident = hadAccident();
     setTimeout(() => {
       appear();
-      if (stranger) say("Hi, I'm Lefty. I was built for Windows 95, with two buttons. Then I got shipped here. Need anything?", 'happy', STARTERS);
+      if (accident) say("Oops. That didn't go as expected, so I turned the page off and on again. Let's never speak of it.", 'surprised');
+      else if (stranger) say("Hi, I'm Lefty. I was built for Windows 95, with two buttons. Then I got shipped here. Need anything?", 'happy', STARTERS);
       else if (refreshed) say('Oh, you refreshed! I kept everything how you left it. If you want it back to normal, just ask me to reset it.', 'happy', ['Reset the page']);
     }, 1200);
   }

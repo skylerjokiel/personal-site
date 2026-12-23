@@ -1,5 +1,6 @@
 import type { Doodle } from '../doodle';
 import { EFFECTS, PARTS, PLACES, PROPERTIES, THEMES } from './vocabulary.js';
+import { createRunner, startOver } from './code';
 
 /** One thing to do. What each field means depends on `do`; see `api/assistant.js`. */
 export interface Action {
@@ -17,6 +18,8 @@ export interface Desktop {
   doodle: Doodle;
   /** Puts the windows, the Sudoku and the drawing back as they were on the first visit. */
   restart(): void;
+  /** Something that Lefty's code started went wrong later on. */
+  trouble(): void;
 }
 
 type Undo = () => void;
@@ -73,11 +76,12 @@ export function safeStyle(property: string, value: string) {
 }
 
 /** Carries out actions on this tab's copy of the site. A refresh does the ones in `saved` again. */
-export function createActions({ desk, create, reveal, restart, doodle }: Desktop, saved: Action[][] = []) {
+export function createActions({ desk, create, reveal, restart, trouble, doodle }: Desktop, saved: Action[][] = []) {
   const sheet = document.head.appendChild(document.createElement('style'));
   const styles = new Map<string, string>();
   /** One entry for each request, so that "undo" takes back all of it. */
   const history: Step[] = [];
+  const runner = createRunner(desk.querySelector<HTMLElement>('.helper')!, trouble);
   let notes = 0;
 
   const windows = () => [...desk.querySelectorAll<HTMLElement>('.window')];
@@ -331,22 +335,24 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
 
   /** Types a command into the terminal for everyone to see. */
   async function terminal(command: string) {
-    const form = await write(command.slice(0, 80));
-    await wait(150);
-    form.requestSubmit();
+    (await type(command.slice(0, 80))).requestSubmit();
   }
 
-  /** Writes JavaScript in the terminal's console. It's up to the visitor to press Enter, and nothing runs without that. */
+  /** Types JavaScript in the terminal's console and runs it, for everyone to see. The console shows any errors. */
   async function code(script: string) {
     if (!desk.querySelector('[data-name="#terminal"] textarea[aria-label=JavaScript]')) await terminal('js');
-    desk.querySelector('[data-name="#terminal"] [role=log]')!.append('Press Enter to run what Lefty wrote.\n');
-    await write(script, script.length); // All at once, so that Enter can't run half of it.
+    const form = await type(script);
+    form.reset();
+    form.querySelector('textarea')!.dispatchEvent(new Event('input'));
+    form.parentElement!.querySelector('[role=log]')!.append(`js> ${script.replaceAll('\n', '\n    ')}\n`);
+    return runner.run(script);
   }
 
-  /** Types on the terminal's command line, some letters at a time. */
-  async function write(text: string, step = 1) {
+  /** Types on the terminal's command line, faster if it's long. */
+  async function type(text: string) {
     const win = desk.querySelector<HTMLElement>('[data-name="#terminal"]')!;
     const input = win.querySelector('textarea')!;
+    const step = Math.ceil(text.length / 40);
     reveal(win);
     for (let end = 0; end < text.length; ) {
       end += step;
@@ -354,6 +360,7 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
       input.dispatchEvent(new Event('input')); // Makes room for it.
       await wait(still() ? 0 : 45);
     }
+    await wait(150);
     return win.querySelector('form')!;
   }
 
@@ -433,8 +440,7 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
         return () => {};
       case 'code':
         if (!value.trim()) return;
-        await code(value.trim());
-        return () => {};
+        return (await code(value.trim())) ? () => {} : undefined;
       case 'sudoku':
         return (await sudoku(plain || target.trim().toLowerCase())) ? () => {} : undefined;
       case 'draw':
@@ -487,6 +493,8 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
 
   /** Puts everything back as it was on the first visit. */
   function reset() {
+    // Code can do anything to the page, so load it again, after a moment to read what Lefty says.
+    if (runner.ran()) return void setTimeout(startOver, 1500);
     while (undo());
     setTheme('original');
     effect('stop');

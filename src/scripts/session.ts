@@ -24,7 +24,20 @@ export function loadSession(): Session | undefined {
   }
 }
 
+let forgotten = false;
+
+/** Makes the next refresh start fresh. */
+export function forgetSession() {
+  forgotten = true;
+  try {
+    sessionStorage.removeItem(KEY);
+  } catch {
+    // Nothing was saved then.
+  }
+}
+
 export function saveSession(session: Session) {
+  if (forgotten) return;
   try {
     sessionStorage.setItem(KEY, JSON.stringify(session));
   } catch {
