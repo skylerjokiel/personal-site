@@ -1,5 +1,6 @@
 import type { Action } from './actions';
 import type { Mood } from './character';
+import { EXAMPLES } from '../doodle/examples.js';
 
 export interface Reply {
   say: string;
@@ -27,7 +28,7 @@ const FONTS: [RegExp, string][] = [
   [/courier|mono|typewriter/, '"Courier New", monospace'],
   [/impact/, 'Impact, sans-serif'],
 ];
-const pick = (lines: string[]) => lines[Math.floor(Math.random() * lines.length)];
+const pick = <T>(lines: T[]) => lines[Math.floor(Math.random() * lines.length)];
 
 /** The last word or two that names a color, e.g. "light blue" or "#00f". */
 function findColor(text: string) {
@@ -66,6 +67,14 @@ export function answerOffline(message: string): Reply {
     if (/solve|finish|do it/.test(text)) return reply('Watch and learn. Mostly watch.', 'goofy', { do: 'sudoku', value: 'solve' });
     if (/hint|help|stuck/.test(text)) return reply("One number, free of charge. The rest you'll have to earn.", 'goofy', { do: 'sudoku', value: 'hint' });
     if (/new|another/.test(text)) return reply('A fresh one. Try not to get this one sticky.', 'neutral', { do: 'sudoku', value: 'new' });
+  }
+
+  if (/^(please )?(clear|erase|wipe) (the |my |your )?(drawing|doodle|paper|picture)/.test(text)) return reply('Clean paper. Smells like possibility.', 'happy', { do: 'draw', value: 'clear' });
+  if ((found = text.match(/\b(?:draw|sketch|doodle|paint) (?:me |us )?(?:an? |the |some )?(.+?)[.!?]*$/)) && !/\bopen\b/.test(text)) {
+    const subject = found[1];
+    const known = Object.entries(EXAMPLES).find(([name]) => new RegExp(`\\b${name}`).test(subject));
+    const [name, value] = known ?? pick(Object.entries(EXAMPLES));
+    return reply(known ? `One ${name}. I held the pencil with my cord.` : `I went with a ${name}. It has the same feeling, I think.`, 'happy', { do: 'draw', target: name, value });
   }
 
   if ((found = text.match(/^(?:run|type|execute)\s+["'`]?(.+?)["'`]?(?:\s+(?:in|into|on) (?:the )?terminal)?[.!]?$/)))

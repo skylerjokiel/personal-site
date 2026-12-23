@@ -1,3 +1,4 @@
+import type { Doodle } from '../doodle';
 import { EFFECTS, PARTS, PLACES, PROPERTIES, THEMES } from './vocabulary.js';
 
 /** One thing to do. What each field means depends on `do`; see `api/assistant.js`. */
@@ -12,7 +13,9 @@ export interface Desktop {
   desk: HTMLElement;
   create(name: string, title: string, ...content: Node[]): HTMLElement;
   reveal(win: HTMLElement): void;
-  /** Puts the windows and the Sudoku back as they were on the first visit. */
+  /** The drawing window's paper. */
+  doodle: Doodle;
+  /** Puts the windows, the Sudoku and the drawing back as they were on the first visit. */
   restart(): void;
 }
 
@@ -69,7 +72,7 @@ export function safeStyle(property: string, value: string) {
 }
 
 /** Carries out actions on this tab's copy of the site. A refresh does the ones in `saved` again. */
-export function createActions({ desk, create, reveal, restart }: Desktop, saved: Action[][] = []) {
+export function createActions({ desk, create, reveal, restart, doodle }: Desktop, saved: Action[][] = []) {
   const sheet = document.head.appendChild(document.createElement('style'));
   const styles = new Map<string, string>();
   /** One entry for each request, so that "undo" takes back all of it. */
@@ -336,6 +339,19 @@ export function createActions({ desk, create, reveal, restart }: Desktop, saved:
     return true;
   }
 
+  /** Draws in the drawing window. The shapes are in `value`, unless the AI put them in another field. */
+  async function draw({ target = '', property = '', value = '' }: Action): Promise<Undo | undefined> {
+    const win = desk.querySelector<HTMLElement>('[data-name="#doodle"]')!;
+    reveal(win);
+    const fields = [value, target, property];
+    if (fields.some((field) => /^(clear|erase|empty)$/i.test(field.trim()))) return doodle.clear();
+    const add = fields.some((field) => /^add$/i.test(field.trim()));
+    for (const field of fields) {
+      const undo = await doodle.draw(field, add);
+      if (undo) return undo;
+    }
+  }
+
   /** Does one thing. Returns how to undo it, or nothing if it couldn't be done. */
   async function perform(action: Action): Promise<Undo | undefined> {
     const target = action.target ?? '';
@@ -366,6 +382,8 @@ export function createActions({ desk, create, reveal, restart }: Desktop, saved:
         return () => {};
       case 'sudoku':
         return (await sudoku(plain || target.trim().toLowerCase())) ? () => {} : undefined;
+      case 'draw':
+        return draw(action);
       default:
         return change(action);
     }
@@ -444,7 +462,7 @@ export function createActions({ desk, create, reveal, restart }: Desktop, saved:
         await wait(still() ? 0 : 220);
       }
       // Opening things needs no undoing, so only remember requests that changed something.
-      if (actions.some((action) => ['close', 'move', 'style', 'theme', 'effect', 'rewrite', 'note'].includes(action.do)) && step.undo.length) history.push(step);
+      if (actions.some((action) => ['close', 'move', 'draw', 'style', 'theme', 'effect', 'rewrite', 'note'].includes(action.do)) && step.undo.length) history.push(step);
       return failed;
     },
     /** Changes the words in a page that finished loading after the refresh. */
@@ -471,6 +489,7 @@ export function createActions({ desk, create, reveal, restart }: Desktop, saved:
         front: open[0] ? `${titleOf(open[0])}: ${text(open[0])}`.slice(0, 3500) : '',
         about: `${text(named('/about'))} ${text(named('https://www.linkedin.com'))}`.slice(0, 2500),
         theme: root.dataset.theme ?? 'original',
+        drawing: doodle.describe().slice(-2500),
       };
     },
   };

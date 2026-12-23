@@ -8,6 +8,7 @@ const NUDGES: Record<string, [say: string, mood: Mood, ...chips: string[]]> = {
   '/resume': ["It looks like you're reading a resume. Would you like help being impressed?", 'happy', 'Sum it up for me', 'Close the resume'],
   '#terminal': ["It looks like you're about to type commands into a computer. On purpose. Want me to do it?", 'goofy', 'Run ls in the terminal'],
   '#sudoku': ["It looks like you're playing Sudoku. I already know the answer, but I'm being polite.", 'goofy', 'Give me a hint', 'Solve the Sudoku'],
+  '#doodle': ["Ooh, paper. You draw something, or I will. I hold the pencil with my cord.", 'happy', 'Draw a cat', 'Draw a boat'],
   'https://www.linkedin.com/in/skylerjokiel/': ['Ah, LinkedIn. I have 0 connections, which is embarrassing for something with a cord.', 'dreamy', 'Close LinkedIn'],
 };
 const STARTERS = ['What can you do?', 'Make the background blue', 'Make it look like Windows 95'];
@@ -182,15 +183,17 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
     wake();
     if (failed.length) say(`${reply.say} Except part of that didn't work. Huh. Neat.`, 'dreamy');
 
-    const done = reply.actions.map((action) => `${failed.includes(action) ? 'FAILED ' : ''}${[action.do, action.target, action.property, action.value].filter(Boolean).join(' ')}`);
+    // The shapes of a drawing are long, and go along with what's on the desktop instead.
+    const done = reply.actions.map((action) => `${failed.includes(action) ? 'FAILED ' : ''}${[action.do, action.target, action.property, action.do === 'draw' ? '' : action.value].filter(Boolean).join(' ')}`);
     turns.push({ role: 'assistant', text: reply.say + (done.length ? ` [did: ${done.join('; ')}]` : '') });
     if (reply.actions.some((action) => action.do === 'leave')) void leave();
     // Opening a window moves the cursor there. Bring it back unless it's for something else.
-    else if (!balloon.hidden && !reply.actions.some((action) => ['open', 'terminal', 'sudoku'].includes(action.do))) input.focus({ preventScroll: true });
+    else if (!balloon.hidden && !reply.actions.some((action) => ['open', 'terminal', 'sudoku', 'draw'].includes(action.do))) input.focus({ preventScroll: true });
   }
 
   /** The thing an action is about, for looking at. */
   function subject(action: Action) {
+    if (action.do === 'draw') return desk.querySelector('[data-name="#doodle"]') ?? undefined;
     if (action.do === 'terminal' || action.do === 'sudoku') return desk.querySelector(`[data-name="#${action.do}"]`) ?? undefined;
     return action.target ? actions.findWindow(action.target) : undefined;
   }

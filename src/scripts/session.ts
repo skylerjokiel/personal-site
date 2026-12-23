@@ -9,6 +9,7 @@ export interface Session {
   /** Whether anything was moved, opened or closed. */
   touched: boolean;
   sudoku?: unknown;
+  doodle?: unknown;
   assistant?: unknown;
 }
 
