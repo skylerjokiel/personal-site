@@ -32,7 +32,6 @@ const url = Object.fromEntries(links);
       <Icon label="GitHub" href={url.GitHub} kind="code" />
       <Icon label="LinkedIn" href={url.LinkedIn} kind="card" />
       <Icon label="Goodreads" href={url.Goodreads} kind="book" />
-      <Icon label="RSS" href={url.RSS} kind="feed" />
     </nav>
     <Window title="About this site" name="#about">
       <h1>Skyler Jokiel</h1>
@@ -62,10 +61,6 @@ const url = Object.fromEntries(links);
     </Window>
     <Window title="LinkedIn" name={url.LinkedIn} hidden>
       <LinkedIn url={url.LinkedIn} />
-    </Window>
-    <Window title="RSS" name={url.RSS} hidden>
-      <p>Paste this address into a feed reader to get new posts:</p>
-      <p><code>{new URL(url.RSS, Astro.site).href}</code></p>
     </Window>
   </main>
 </template>

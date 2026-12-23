@@ -288,7 +288,6 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
   [data-name='https://github.com/skylerjokiel'] { left: 130px; top: 24px; width: 780px; }
   [data-name='https://github.com/skylerjokiel'] .body { grid-template-columns: 200px minmax(0, 1fr); align-items: start; }
   [data-name^='https://www.linkedin.com'] { left: 180px; top: 24px; width: 600px; }
-  [data-name='/rss.xml'] { left: 260px; top: 150px; }
 }
 
 @media print {
