@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import BookList from '../../components/BookList.astro';
-import { readCount, reading } from '../../books';
+import { reading } from '../../books';
 import { getPosts } from '../../content';
 
 const lists = (await getPosts()).filter((post) => post.data.books);
@@ -26,5 +26,5 @@ const local = import.meta.env.DEV;
     ))}
   </>)}
   <h2>Everything else</h2>
-  <p><a href="/books/read">All {readCount} books I've read</a>, sorted by topic. My shelves are also on <a href="https://www.goodreads.com/user/show/62972222-skyler-jokiel" data-out>Goodreads</a>.</p>
+  <p><a href="/books/read">Books I've read</a>, sorted by topic. My shelves are also on <a href="https://www.goodreads.com/user/show/62972222-skyler-jokiel" data-out>Goodreads</a>.</p>
 </Base>
