@@ -18,7 +18,15 @@ interface Turn {
   text: string;
 }
 
-export function startAssistant(desktop: Desktop) {
+/** What the assistant remembers while the tab is open. */
+interface Memory {
+  changes: Action[][];
+  turns: Turn[];
+  nudged: string[];
+  style: string;
+}
+
+export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { saved?: unknown; refreshed: boolean }) {
   const { desk } = desktop;
   const home = desk.querySelector<HTMLElement>('.helper')!;
   const canvas = home.querySelector('canvas')!;
@@ -31,10 +39,22 @@ export function startAssistant(desktop: Desktop) {
   const input = home.querySelector('input')!;
   const icon = desk.querySelector<HTMLElement>('.icon[href="#assistant"]')!;
 
+  const memory = saved as Memory | undefined;
   const character = createCharacter(canvas);
-  const actions = createActions(desktop);
-  const turns: Turn[] = [];
-  const nudged = new Set<string>();
+  const actions = createActions(
+    {
+      ...desktop,
+      restart() {
+        desktop.restart();
+        home.removeAttribute('style');
+        place();
+      },
+    },
+    memory?.changes,
+  );
+  const turns: Turn[] = memory?.turns ?? [];
+  const nudged = new Set<string>(memory?.nudged);
+  if (memory?.style) home.setAttribute('style', memory.style);
   let busy = false;
   let typing = 0;
   let quietSince = performance.now();
@@ -274,6 +294,13 @@ export function startAssistant(desktop: Desktop) {
     setTimeout(() => {
       appear();
       if (stranger) say("Hi, I'm Lefty. I was built for Windows 95, with two buttons. Then I got shipped here. Need anything?", 'happy', STARTERS);
+      else if (refreshed) say('Oh, you refreshed! I kept everything how you left it. If you want it back to normal, just ask me to reset it.', 'happy', ['Reset the page']);
     }, 1200);
   }
+
+  return {
+    catchUp: actions.catchUp,
+    changed: () => actions.lasting().length > 0,
+    state: (): Memory => ({ changes: actions.lasting(), turns: turns.slice(-10), nudged: [...nudged], style: home.getAttribute('style') ?? '' }),
+  };
 }

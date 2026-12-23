@@ -12,9 +12,16 @@ export interface Desktop {
   desk: HTMLElement;
   create(name: string, title: string, ...content: Node[]): HTMLElement;
   reveal(win: HTMLElement): void;
+  /** Puts the windows and the Sudoku back as they were on the first visit. */
+  restart(): void;
 }
 
 type Undo = () => void;
+/** What a request did: how to undo it, and which parts to do again after a refresh. */
+interface Step {
+  undo: Undo[];
+  redo: Action[];
+}
 
 /** The only functions allowed in a style value. Notably, nothing that loads a file. */
 const FUNCTIONS =
@@ -61,12 +68,12 @@ export function safeStyle(property: string, value: string) {
   return CSS.supports(property, value) ? value : undefined;
 }
 
-/** Carries out actions on this tab's copy of the site. Reloading the page puts everything back too. */
-export function createActions({ desk, create, reveal }: Desktop) {
+/** Carries out actions on this tab's copy of the site. A refresh does the ones in `saved` again. */
+export function createActions({ desk, create, reveal, restart }: Desktop, saved: Action[][] = []) {
   const sheet = document.head.appendChild(document.createElement('style'));
   const styles = new Map<string, string>();
   /** One entry for each request, so that "undo" takes back all of it. */
-  const history: Undo[][] = [];
+  const history: Step[] = [];
   let notes = 0;
 
   const windows = () => [...desk.querySelectorAll<HTMLElement>('.window')];
@@ -104,6 +111,12 @@ export function createActions({ desk, create, reveal }: Desktop) {
     return match(open.map((win) => [titleOf(win), win]), name) ?? (link && open.find((win) => win.dataset.name === link.getAttribute('href')));
   }
 
+  /** The name of a part of the desktop, forgiving a missing "s", as in "window" or "title bar". */
+  function findPart(name = '') {
+    const wanted = name.trim().toLowerCase();
+    return [wanted, `${wanted}s`].find((part) => Object.hasOwn(PARTS, part));
+  }
+
   function render() {
     sheet.textContent = [...styles].map(([key, value]) => {
       const [selector, property] = key.split('|');
@@ -129,21 +142,21 @@ export function createActions({ desk, create, reveal }: Desktop) {
   }
 
   function style(target: string, property: string, value: string): Undo | undefined {
-    const wanted = target.trim().toLowerCase();
-    // Forgive a missing "s", as in "window" or "title bar".
-    const named = [wanted, `${wanted}s`].find((name) => Object.hasOwn(PARTS, name));
+    const named = findPart(target);
     const part = PARTS[named as keyof typeof PARTS];
     const win = part ? undefined : findWindow(target);
-    let selector = part ?? (win && `.desk [data-name="${CSS.escape(win.dataset.name!)}"]`);
+    // After a refresh, windows go by the name they have in the code, open or not.
+    const code = /^(#|\/|https?:)/.test(target) ? target : win?.dataset.name;
+    let selector = part ?? (code && `.desk [data-name="${CSS.escape(code)}"]`);
     const safe = safeStyle(property, value);
     if (!selector || !safe) return;
     // The page itself holds everything in place, so it only takes colors.
     if (part === 'body' && !['background', 'color'].includes(property)) selector = '.desk';
     // These add up when things are inside each other, so apply them once.
     if (part === PARTS.everything && ['opacity', 'filter', 'rotate', 'scale'].includes(property)) selector = '.desk .window';
-    if (['width', 'height'].includes(property) && !win && named !== 'windows') return;
+    if (['width', 'height'].includes(property) && !code && named !== 'windows') return;
     // The insides of some windows have a color of their own.
-    if (win && ['background', 'color'].includes(property)) selector += `, ${selector} .body`;
+    if (!part && ['background', 'color'].includes(property)) selector += `, ${selector} .body`;
     if (part === PARTS.windows && property === 'color') selector += ', .desk .window .body a';
     const key = `${selector}|${property}`;
     const before = styles.get(key);
@@ -176,12 +189,12 @@ export function createActions({ desk, create, reveal }: Desktop) {
   }
 
   /** Changes words on the page. Plain text only, so it can't add anything else. */
-  function rewrite(find: string, text: string): Undo | undefined {
+  function rewrite(find: string, text: string, areas = [desk, document.querySelector('.menu')!]): Undo | undefined {
     const wanted = find.trim();
     if (wanted.length < 2) return;
     const pattern = new RegExp(wanted.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'gi');
     const changed: [Text, string][] = [];
-    for (const area of [desk, document.querySelector('.menu')!]) {
+    for (const area of areas) {
       const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
       while (walker.nextNode() && changed.length < 60) {
         const node = walker.currentNode as Text;
@@ -196,9 +209,10 @@ export function createActions({ desk, create, reveal }: Desktop) {
     return changed.length ? () => changed.forEach(([node, before]) => (node.data = before)) : undefined;
   }
 
-  function note(title: string, text: string): Undo {
+  function note(title: string, text: string, name = `#note-${notes + 1}`): Undo {
+    notes = Math.max(notes, Number(name.slice(6)) || 0);
     const page = Object.assign(document.createElement('p'), { textContent: text.slice(0, 1500), className: 'note' });
-    const win = create(`#note-${++notes}`, title.slice(0, 60) || 'Note', page);
+    const win = create(name, title.slice(0, 60) || 'Note', page);
     win.classList.add('dialog');
     reveal(win);
     return () => win.querySelector<HTMLElement>('.close')?.click();
@@ -327,11 +341,6 @@ export function createActions({ desk, create, reveal }: Desktop) {
     const target = action.target ?? '';
     const value = action.value ?? '';
     const plain = value.trim().toLowerCase();
-    // The AI sometimes puts the name in the wrong field.
-    const either = (names: string[], act: (name: string) => Undo | undefined) => {
-      const name = [value, target, action.property ?? ''].map((text) => text.trim().toLowerCase()).find((name) => names.includes(name));
-      return name ? act(name) : undefined;
-    };
     switch (action.do) {
       case 'open': {
         const link = match([...links()], target);
@@ -357,6 +366,21 @@ export function createActions({ desk, create, reveal }: Desktop) {
         return () => {};
       case 'sudoku':
         return (await sudoku(plain || target.trim().toLowerCase())) ? () => {} : undefined;
+      default:
+        return change(action);
+    }
+  }
+
+  /** The changes that last, which can be done again after a refresh. */
+  function change(action: Action, name?: string): Undo | undefined {
+    const target = action.target ?? '';
+    const value = action.value ?? '';
+    // The AI sometimes puts the name in the wrong field.
+    const either = (names: string[], act: (name: string) => Undo | undefined) => {
+      const name = [value, target, action.property ?? ''].map((text) => text.trim().toLowerCase()).find((name) => names.includes(name));
+      return name ? act(name) : undefined;
+    };
+    switch (action.do) {
       case 'style':
         return style(target, (action.property ?? '').trim().toLowerCase(), value);
       case 'theme':
@@ -366,21 +390,36 @@ export function createActions({ desk, create, reveal }: Desktop) {
       case 'rewrite':
         return rewrite(target, value);
       case 'note':
-        return value.trim() ? note(target, value) : undefined;
+        return value.trim() ? note(target, value, name) : undefined;
     }
   }
 
-  function undo() {
-    const steps = history.pop();
-    steps?.reverse().forEach((step) => step());
-    return Boolean(steps);
+  /** How to do an action again after a refresh, if it's one that lasts. */
+  function lasting(action: Action): Action[] {
+    if (action.do === 'style') return [{ ...action, target: findPart(action.target) ? action.target : findWindow(action.target)?.dataset.name }];
+    if (action.do === 'note') return [{ ...action, property: `#note-${notes}` }];
+    if (action.do === 'effect') return /snow|shake|spin|blue/i.test(`${action.value} ${action.target} ${action.property}`) ? [] : [action];
+    return ['theme', 'rewrite'].includes(action.do) ? [action] : [];
   }
 
-  /** Puts the look of the site back. Windows stay open. */
+  function undo() {
+    const step = history.pop();
+    step?.undo.reverse().forEach((undo) => undo());
+    return Boolean(step);
+  }
+
+  /** Puts everything back as it was on the first visit. */
   function reset() {
     while (undo());
     setTheme('original');
     effect('stop');
+    restart();
+  }
+
+  // Do what was done before the refresh.
+  for (const redo of saved) {
+    const undo = redo.map((action) => change(action, action.property)).filter((undo) => undo !== undefined);
+    if (undo.length) history.push({ undo, redo });
   }
 
   return {
@@ -389,23 +428,38 @@ export function createActions({ desk, create, reveal }: Desktop) {
     reset,
     /** Does each action in turn and says which ones didn't work. */
     async run(actions: Action[], before: (action: Action) => void) {
-      const steps: Undo[] = [];
+      const step: Step = { undo: [], redo: [] };
       const failed: Action[] = [];
       for (const action of actions.slice(0, 8)) {
         before(action);
         if (action.do === 'undo') undo();
         else if (action.do === 'reset') reset();
         else if (action.do !== 'leave') {
-          const step = await perform(action);
-          if (step) steps.push(step);
-          else failed.push(action);
+          const undo = await perform(action);
+          if (undo) {
+            step.undo.push(undo);
+            step.redo.push(...lasting(action));
+          } else failed.push(action);
         }
         await wait(still() ? 0 : 220);
       }
       // Opening things needs no undoing, so only remember requests that changed something.
-      if (actions.some((action) => ['close', 'move', 'style', 'theme', 'effect', 'rewrite', 'note'].includes(action.do)) && steps.length) history.push(steps);
+      if (actions.some((action) => ['close', 'move', 'style', 'theme', 'effect', 'rewrite', 'note'].includes(action.do)) && step.undo.length) history.push(step);
       return failed;
     },
+    /** Changes the words in a page that finished loading after the refresh. */
+    catchUp(win: HTMLElement) {
+      for (const { undo, redo } of history)
+        for (const action of redo) {
+          const back = action.do === 'rewrite' && rewrite(action.target ?? '', action.value ?? '', [win]);
+          if (back) undo.push(back);
+        }
+    },
+    /** What to do again after a refresh. Notes that were closed stay closed. */
+    lasting: () =>
+      history
+        .map(({ redo }) => redo.filter((action) => action.do !== 'note' || desk.querySelector(`[data-name="${action.property}"]`)))
+        .filter((redo) => redo.length),
     /** What the AI needs to know about the desktop right now. */
     describe() {
       const open = openWindows();
