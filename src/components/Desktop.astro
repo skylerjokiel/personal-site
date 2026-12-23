@@ -26,8 +26,8 @@ const url = Object.fromEntries(links);
   <main class="desk">
     <nav class="icons" aria-label="Desktop">
       <Icon label="About" href="/about" kind="about" />
-      <Icon label="Writing" href="/blog" kind="folder" />
-      <Icon label="Projects" href="/projects" kind="list" />
+      <Icon label="Writing" href="/blog" kind="list" />
+      <Icon label="Projects" href="/projects" kind="folder" />
       <Icon label="Books" href="/books" kind="books" />
       <Icon label="Resume" href="/resume" kind="page" />
       <Icon label="Terminal" href="#terminal" kind="terminal" />
@@ -38,7 +38,7 @@ const url = Object.fromEntries(links);
       <Icon label="Lefty" href="#assistant" kind="mouse" />
     </nav>
     <Window title="About" name="/about">
-      <About>Have a look around. You can drag the windows, play some <a href="#sudoku">Sudoku</a>, or press Command + K (Control + K on Windows) if you know what a <a href="#terminal">terminal</a> is for.</About>
+      <About />
     </Window>
     <Window title="Writing" name="/blog" hidden>
       <PostList posts={await getPosts()} />
