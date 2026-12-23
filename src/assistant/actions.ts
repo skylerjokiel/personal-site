@@ -291,20 +291,32 @@ export function createActions({ desk, create, reveal }: Desktop) {
     win.querySelector('form')!.requestSubmit();
   }
 
+  /** Plays the puzzle, one cell at a time. Besides the words below, it takes numbers to fill the grid with, over and over. */
   async function sudoku(what: string): Promise<boolean> {
+    const way = /wrong|incorrect|bad/.test(what) ? 'wrong' : (what.match(/^(new|hint|solve|random|clear|[1-6]{1,36})$/)?.[0] ?? '');
+    if (!way) return false;
     const win = desk.querySelector<HTMLElement>('[data-name="#sudoku"]')!;
     reveal(win);
-    if (what === 'new') return win.querySelector<HTMLElement>('.new')!.click(), true;
+    // A solved puzzle is locked, so carry on with a fresh one.
+    if (way === 'new' || win.classList.contains('solved')) win.querySelector<HTMLElement>('.new')!.click();
+    if (way === 'new') return true;
     const cells = [...win.querySelectorAll<HTMLElement>('.grid button')];
     const keys = [...win.querySelectorAll<HTMLElement>('.pad button')];
     const answer = solve(cells.map((cell) => (cell.classList.contains('given') ? Number(cell.textContent) : 0)));
-    const missing = cells.flatMap((cell, index) => (Number(cell.textContent) === answer[index] ? [] : [index]));
-    if (!missing.length) return false;
-    for (const index of what === 'hint' ? [missing[Math.floor(Math.random() * missing.length)]] : missing) {
-      if (win.hidden) break;
+    const any = (count: number) => Math.floor(Math.random() * count);
+    let blanks = cells.flatMap((cell, index) => (cell.classList.contains('given') ? [] : [index]));
+    if (way === 'hint') {
+      blanks = blanks.filter((index) => Number(cells[index].textContent) !== answer[index]);
+      blanks = [blanks[any(blanks.length)]];
+    }
+    for (const [turn, index] of blanks.entries()) {
+      const digit =
+        way === 'clear' ? 0 : way === 'random' ? 1 + any(6) : way === 'wrong' ? 1 + ((answer[index] + any(5)) % 6) : /\d/.test(way) ? Number(way[turn % way.length]) : answer[index];
+      if (Number(cells[index].textContent) === digit) continue;
+      if (win.hidden || win.classList.contains('solved')) break;
       cells[index].click();
       await wait(still() ? 0 : 90);
-      keys[answer[index] - 1].click();
+      keys[digit ? digit - 1 : 6].click(); // The last key erases.
       await wait(still() ? 0 : 60);
     }
     return true;
@@ -344,7 +356,7 @@ export function createActions({ desk, create, reveal }: Desktop) {
         await terminal(value.trim());
         return () => {};
       case 'sudoku':
-        return ['new', 'hint', 'solve'].includes(plain) && (await sudoku(plain)) ? () => {} : undefined;
+        return (await sudoku(plain || target.trim().toLowerCase())) ? () => {} : undefined;
       case 'style':
         return style(target, (action.property ?? '').trim().toLowerCase(), value);
       case 'theme':

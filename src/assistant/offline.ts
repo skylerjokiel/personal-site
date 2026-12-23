@@ -61,6 +61,8 @@ export function answerOffline(message: string): Reply {
   if (/scan ?lines?|\bcrt\b/.test(text)) return reply('Now it looks like it costs $2,495.', 'goofy', { do: 'effect', value: 'scan lines' });
 
   if (/sudoku|puzzle/.test(text) || /^(give me a )?hint\b/.test(text)) {
+    if (/wrong|incorrect|badly/.test(text)) return reply('Every single one wrong. That takes skill, you know.', 'goofy', { do: 'sudoku', value: 'wrong' });
+    if (/clear|erase|empty/.test(text)) return reply('All clean. Like it never happened.', 'happy', { do: 'sudoku', value: 'clear' });
     if (/solve|finish|do it/.test(text)) return reply('Watch and learn. Mostly watch.', 'goofy', { do: 'sudoku', value: 'solve' });
     if (/hint|help|stuck/.test(text)) return reply("One number, free of charge. The rest you'll have to earn.", 'goofy', { do: 'sudoku', value: 'hint' });
     if (/new|another/.test(text)) return reply('A fresh one. Try not to get this one sticky.', 'neutral', { do: 'sudoku', value: 'new' });
