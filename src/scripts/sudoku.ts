@@ -46,12 +46,14 @@ export function startSudoku(win: HTMLElement) {
     return cell;
   });
 
+  const keys = new Map<string, HTMLElement>();
   for (const digit of ['1', '2', '3', '4', '5', '6', '']) {
     const key = document.createElement('button');
     key.type = 'button';
     key.textContent = digit || 'Erase';
     key.addEventListener('click', () => enter(digit));
     pad.append(key);
+    if (digit) keys.set(digit, key);
   }
 
   /** Deals a random puzzle, going through all of them before any comes up again. */
@@ -80,6 +82,13 @@ export function startSudoku(win: HTMLElement) {
         'aria-label',
         `Row ${Math.floor(index / SIZE) + 1}, column ${(index % SIZE) + 1}: ${values[index] || 'empty'}${given ? ', fixed' : ''}${clashes[index] ? ', repeated' : ''}`,
       );
+    });
+    // A number is done when all six are placed and none of them clash. It can still be pressed, to fix a mistake.
+    keys.forEach((key, digit) => {
+      const placed = values.flatMap((value, index) => (value === digit ? [index] : []));
+      const done = placed.length === SIZE && !placed.some((index) => clashes[index]);
+      key.classList.toggle('done', done);
+      key.setAttribute('aria-label', done ? `${digit}, all placed` : digit);
     });
     const solved = values.every(Boolean) && !clashes.includes(true);
     win.classList.toggle('solved', solved);
