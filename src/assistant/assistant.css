@@ -31,7 +31,6 @@
 .balloon input:focus { outline: 1px solid #000; outline-offset: 0; }
 .balloon .busy { opacity: 0.4; }
 
-.note { margin: 0; white-space: pre-wrap; }
 .sliding { transition: left 0.5s steps(10), top 0.5s steps(10); }
 
 /* Effects */

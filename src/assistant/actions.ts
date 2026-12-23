@@ -1,4 +1,5 @@
 import type { Doodle } from '../doodle';
+import type { Notepad } from '../notepad';
 import { EFFECTS, PARTS, PLACES, PROPERTIES, THEMES } from './vocabulary.js';
 import { createRunner, startOver } from './code';
 
@@ -12,11 +13,11 @@ export interface Action {
 
 export interface Desktop {
   desk: HTMLElement;
-  create(name: string, title: string, ...content: Node[]): HTMLElement;
   reveal(win: HTMLElement): void;
   /** The drawing window's paper. */
   doodle: Doodle;
-  /** Puts the windows, the Sudoku and the drawing back as they were on the first visit. */
+  notepad: Notepad;
+  /** Puts the windows, the Sudoku, the drawing and the notepad back as they were on the first visit. */
   restart(): void;
   /** Something that Lefty's code started went wrong later on. */
   trouble(): void;
@@ -76,13 +77,12 @@ export function safeStyle(property: string, value: string) {
 }
 
 /** Carries out actions on this tab's copy of the site. A refresh does the ones in `saved` again. */
-export function createActions({ desk, create, reveal, restart, trouble, doodle }: Desktop, saved: Action[][] = []) {
+export function createActions({ desk, reveal, restart, trouble, doodle, notepad }: Desktop, saved: Action[][] = []) {
   const sheet = document.head.appendChild(document.createElement('style'));
   const styles = new Map<string, string>();
   /** One entry for each request, so that "undo" takes back all of it. */
   const history: Step[] = [];
   const runner = createRunner(desk.querySelector<HTMLElement>('.helper')!, trouble);
-  let notes = 0;
 
   const windows = () => [...desk.querySelectorAll<HTMLElement>('.window')];
   const titleOf = (win: HTMLElement) => win.getAttribute('aria-label')!;
@@ -251,13 +251,17 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
     return changed.length ? () => changed.forEach(([node, before]) => (node.data = before)) : undefined;
   }
 
-  function note(title: string, text: string, name = `#note-${notes + 1}`): Undo {
-    notes = Math.max(notes, Number(name.slice(6)) || 0);
-    const page = Object.assign(document.createElement('p'), { textContent: text.slice(0, 1500), className: 'note' });
-    const win = create(name, title.slice(0, 60) || 'Note', page);
-    win.classList.add('dialog');
-    reveal(win);
-    return () => win.querySelector<HTMLElement>('.close')?.click();
+  /** Writes in the notepad. The words are in `value`, a title in `target`, and whether to add or replace in `property`. */
+  async function note({ target = '', property = '', value = '' }: Action): Promise<Undo | undefined> {
+    const text = value.trim();
+    if (!text) return;
+    reveal(desk.querySelector<HTMLElement>('[data-name="#notepad"]')!);
+    if (/^(clear|erase|empty)$/i.test(text)) return notepad.clear();
+    const way = property.trim().toLowerCase().match(/^(add|replace)$/)?.[0] as 'add' | 'replace' | undefined;
+    const title = target.trim().slice(0, 60);
+    // The AI sometimes names the window here, or starts the text with the title too.
+    const titled = title && !way && !/^(the )?note ?pad$/i.test(title) && !text.toLowerCase().startsWith(title.toLowerCase());
+    return notepad.write(titled ? `${title}\n\n${text}` : text, way);
   }
 
   let snowing = 0;
@@ -447,13 +451,15 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
         return (await sudoku(plain || target.trim().toLowerCase())) ? () => {} : undefined;
       case 'draw':
         return draw(action);
+      case 'note':
+        return note(action);
       default:
         return change(action);
     }
   }
 
   /** The changes that last, which can be done again after a refresh. */
-  function change(action: Action, name?: string): Undo | undefined {
+  function change(action: Action): Undo | undefined {
     const target = action.target ?? '';
     const value = action.value ?? '';
     // The AI sometimes puts the name in the wrong field.
@@ -474,15 +480,12 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
         return either(EFFECTS, effect);
       case 'rewrite':
         return rewrite(target, value);
-      case 'note':
-        return value.trim() ? note(target, value, name) : undefined;
     }
   }
 
   /** How to do an action again after a refresh, if it's one that lasts. */
   function lasting(action: Action): Action[] {
     if (action.do === 'style') return [{ ...action, target: findPart(action.target) ? action.target : findWindow(action.target)?.dataset.name }];
-    if (action.do === 'note') return [{ ...action, property: `#note-${notes}` }];
     if (action.do === 'effect') return /snow|shake|spin|blue/i.test(`${action.value} ${action.target} ${action.property}`) ? [] : [action];
     return ['theme', 'rewrite'].includes(action.do) || (action.do === 'move' && aboutIcons(action.target)) ? [action] : [];
   }
@@ -505,7 +508,7 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
 
   // Do what was done before the refresh.
   for (const redo of saved) {
-    const undo = redo.map((action) => change(action, action.property)).filter((undo) => undo !== undefined);
+    const undo = redo.map((action) => change(action)).filter((undo) => undo !== undefined);
     if (undo.length) history.push({ undo, redo });
   }
 
@@ -542,11 +545,8 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
           if (back) undo.push(back);
         }
     },
-    /** What to do again after a refresh. Notes that were closed stay closed. */
-    lasting: () =>
-      history
-        .map(({ redo }) => redo.filter((action) => action.do !== 'note' || desk.querySelector(`[data-name="${action.property}"]`)))
-        .filter((redo) => redo.length),
+    /** What to do again after a refresh. */
+    lasting: () => history.map(({ redo }) => redo).filter((redo) => redo.length),
     /** What the AI needs to know about the desktop right now. */
     describe() {
       const open = openWindows();
@@ -559,6 +559,7 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
         about: `${text(named('/about'))} ${text(named('https://www.linkedin.com'))}`.slice(0, 2500),
         theme: root.dataset.theme ?? 'original',
         drawing: doodle.describe().slice(-2500),
+        notepad: notepad.describe(),
       };
     },
   };

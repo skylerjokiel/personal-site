@@ -2,6 +2,7 @@ import { readme, repoName, refreshProfile } from './github';
 import { linkLabel } from '../links';
 import { startAssistant } from '../assistant';
 import { startDoodle } from '../doodle';
+import { startNotepad } from '../notepad';
 import { loadSession, markSwitch, saveSession, wasSwitch } from './session';
 import { startSudoku } from './sudoku';
 import { startTerminal } from './terminal';
@@ -305,7 +306,8 @@ function startDesktop() {
   startTerminal(find('#terminal')!, desk);
   const sudoku = startSudoku(find('#sudoku')!, saved?.sudoku);
   const doodle = startDoodle(find('#doodle')!, saved?.doodle);
-  const assistant = startAssistant({ desk, create, reveal, restart, doodle, saved: saved?.assistant, refreshed: Boolean(saved?.touched) && !switched });
+  const notepad = startNotepad(find('#notepad')!, saved?.notepad);
+  const assistant = startAssistant({ desk, reveal, restart, doodle, notepad, saved: saved?.assistant, refreshed: Boolean(saved?.touched) && !switched });
   raise(home);
   if (saved) restore();
   if (location.pathname !== '/' && !(saved?.path === location.pathname && find(location.pathname))) {
@@ -358,6 +360,7 @@ function startDesktop() {
     opened = 0;
     sudoku.restart();
     doodle.restart();
+    notepad.restart();
     raise(home);
     address('/', siteTitle, 'replaceState');
   }
@@ -385,10 +388,12 @@ function startDesktop() {
       touched:
         assistant.changed() ||
         doodle.changed() ||
+        notepad.changed() ||
         open.some((win) => !permanent.includes(win)) ||
         permanent.some((win, index) => win.hidden !== layout[index].hidden || Boolean(place(win))),
       sudoku: sudoku.state(),
       doodle: doodle.state(),
+      notepad: notepad.state(),
       assistant: assistant.state(),
     });
   });

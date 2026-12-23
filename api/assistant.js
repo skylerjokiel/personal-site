@@ -53,8 +53,8 @@ The only things to turn down are the ones these instructions rule out, and even 
 - theme: value is one of: ${THEMES.join(', ')}. "windows 95" makes you very happy. "windows xp" is blue and green with hills, and you find it dazzling and very round. "macintosh" is the original 1984 Mac, sharper than this site's own look, with working menus: use it whenever they ask for a Mac, an original or old Mac, or Macintosh. "original" is only this site's normal look, for going back to it. A theme is one action and a whole look, so don't add style actions to it unless they asked for more.
 - effect: target is "", value is one of: ${EFFECTS.join(', ')}. "stop" ends snow and scan lines.
 - rewrite: replaces words on the page. target is the exact text now, value is the new text. Fine for jokes and renaming windows or icons. Refuse anything hateful or sexual, and anything that would put false claims or embarrassing words in Skyler's mouth.
-- note: opens a new window with text in it. target is its title, value is the text. Good for lists, poems and letters. Keep it under 120 words, whatever the request. You were built to help people write letters.
-- undo: takes back the last change. reset: puts the whole page back to how it started, with the look, words, windows, Sudoku and drawing.
+- note: types plain text in the Notepad window, which opens by itself and which the visitor can type in too. All longer text goes here: lists, poems, stories and letters. target is a title for the top, or "". value is the text, with line breaks, or "clear" to empty the page. property is "new" for something new, "add" to put it below what's there, or "replace" to change what's there. When asked to fix, shorten, rewrite, translate or continue what's in the Notepad, use what "In the Notepad" says: with "replace", value is the whole text again with the changes made, and with nothing else lost. Keep new text under 120 words, whatever the request. You were built to help people write letters.
+- undo: takes back the last change. reset: puts the whole page back to how it started, with the look, words, windows, Sudoku, drawing and Notepad.
 - leave: you go away. Only when asked to.
 
 How to draw: the paper is ${WIDTH} wide and ${HEIGHT} tall, with 0 0 at the top left and y going down. Write one shape per line, as "part: shape numbers fill".
@@ -164,6 +164,7 @@ Items on the desktop: ${text(desktop?.items, 800)}
 Open windows, front first: ${text(desktop?.open, 400) || 'none'}
 Theme: ${text(desktop?.theme, 40)}
 On the paper in Doodle: ${text(desktop?.drawing, 2500) || 'nothing yet'}
+In the Notepad: ${text(desktop?.notepad, 3100) || 'nothing yet'}
 About Skyler: ${text(desktop?.about, 2500)}
 In the front window: ${text(desktop?.front, 3500)}
 
@@ -172,7 +173,7 @@ Reminder: if the visitor asked for something to be done, do it with at least one
   try {
     const drawing =
       /\b(draw|sketch|paint|doodle|picture|illustrat)/i.test(turns.at(-1).content) || (text(desktop?.open, 400).startsWith('Doodle') && Boolean(desktop?.drawing));
-    const signal = AbortSignal.timeout(drawing ? 25_000 : 9000);
+    const signal = AbortSignal.timeout(drawing ? 25_000 : desktop?.notepad ? 18_000 : 9000);
     let response;
     for (const model of drawing ? ARTISTS : MODELS) {
       response = await fetch(GATEWAY, {
@@ -183,7 +184,7 @@ Reminder: if the visitor asked for something to be done, do it with at least one
           messages: [{ role: 'system', content: [PROMPT, drawing && `Pictures you know:\n\n${PICTURES}`, scene].filter(Boolean).join('\n\n') }, ...turns],
           response_format: { type: 'json_schema', json_schema: { name: 'reply', schema: SCHEMA } },
           reasoning: drawing ? { effort: 'low' } : { enabled: false },
-          max_tokens: drawing ? 5000 : 1000,
+          max_tokens: drawing ? 5000 : 2000,
           temperature: 0.9,
         }),
         signal,
@@ -203,7 +204,7 @@ Reminder: if the visitor asked for something to be done, do it with at least one
       actions: (Array.isArray(reply.actions) ? reply.actions : [])
         .filter((action) => ACTIONS.includes(action?.do))
         .slice(0, 8)
-        .map((action) => ({ do: action.do, target: text(action.target, 200), property: text(action.property, 40), value: text(action.value, 2200) })),
+        .map((action) => ({ do: action.do, target: text(action.target, 200), property: text(action.property, 40), value: text(action.value, 4000) })),
     });
   } catch (error) {
     console.error('Assistant:', error instanceof Error ? error.message : error);

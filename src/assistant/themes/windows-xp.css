@@ -19,7 +19,7 @@
   .window:not(.front) .close { opacity: 0.65; }
   .window .body { background: #fff; }
   .window[data-name='#terminal'] .body { background: #000; }
-  .window:is([data-name='#sudoku'], [data-name='#doodle'], .dialog, [data-name^='https://www.linkedin.com'], [data-name='https://github.com/skylerjokiel']) .body { background: #ece9d8; }
+  .window:is([data-name='#sudoku'], [data-name='#doodle'], [data-name='#notepad'], .dialog, [data-name^='https://www.linkedin.com'], [data-name='https://github.com/skylerjokiel']) .body { background: #ece9d8; }
   .window .source { border-width: 0 0 1px; background: #ece9d8; }
 
   /* Text and buttons */
@@ -57,6 +57,9 @@
   .art[data-kind=easel] { stroke: #8a5a24; }
   .art[data-kind=easel] path:nth-child(2) { fill: none; stroke: #2f6fd6; stroke-width: 2; }
   .art[data-kind=easel] .ink { fill: #dd4326; }
+  .art[data-kind=notepad] { fill: url(#xp-yellow); stroke: #8a6a1c; }
+  .art[data-kind=notepad] path:nth-child(2) { fill: none; stroke: #c23b22; }
+  .art[data-kind=notepad] .ink { fill: #4d6185; }
   .art[data-kind=code] path:nth-child(2) { fill: none; stroke: #2f6fd6; stroke-width: 1.8; }
   .art[data-kind=card] path:nth-child(2) { fill: url(#xp-blue); }
   .art[data-kind=books] { fill: url(#xp-red); stroke: #7a2413; }

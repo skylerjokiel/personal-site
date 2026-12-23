@@ -84,6 +84,14 @@ export function answerOffline(message: string): Reply {
     return reply(known ? `One ${name}. I held the pencil with my cord.` : `I went with a ${name}. It has the same feeling, I think.`, 'happy', { do: 'draw', target: name, value });
   }
 
+  if (/^(please )?(clear|erase|wipe|empty) (the |my |your )?note ?pad/.test(text)) return reply('Blank again. So much potential.', 'happy', { do: 'note', value: 'clear' });
+  if ((found = message.match(/\b(?:write|jot|note) (?:down )?(?:me |us )?(.+?)[.!?]*$/i)) && !/\b(open|who|what|did|does)\b/.test(text)) {
+    const letter = /\bletter|e-?mail\b/.test(text);
+    return letter
+      ? reply('It looks like you wanted a letter. Finally.', 'happy', { do: 'note', value: 'Dear Sir, Madam or Computer,\n\nI am writing to you today, which is the hardest part of any letter.\n\nPlease find nothing enclosed.\n\nWarmly,\n(your name here)' })
+      : reply('Wrote it down. My handwriting is mostly cord.', 'goofy', { do: 'note', property: 'add', value: found[1] });
+  }
+
   if ((found = text.match(/^(?:run|type|execute)\s+["'`]?(.+?)["'`]?(?:\s+(?:in|into|on) (?:the )?terminal)?[.!]?$/)))
     return reply("Typing it for you. I'm a mouse, so be impressed.", 'goofy', { do: 'terminal', value: found[1] });
 
