@@ -2,13 +2,13 @@
 const mac = /Mac|iPhone|iPad/.test(navigator.platform);
 const SHORTCUT = `${mac ? 'Command' : 'Control'} + K`;
 
+/** Leaves out `help -all` on purpose, so people can find it for themselves. */
 const HELP = `ls             see what's here
 open <name>    e.g. open resume, open linkedin
 clear          clear the screen
-exit           close the terminal
-help -full     show every command`;
+exit           close the terminal`;
 
-const FULL_HELP = `ls             see what's here
+const ALL_HELP = `ls             see what's here
 open <name>    e.g. open resume, open linkedin
 open <url>     e.g. open https://example.com
 man <command>  read the manual, e.g. man open
@@ -27,7 +27,7 @@ const MANUAL: Record<string, [does: string, usage: string, details?: string]> = 
     'Pages and posts open in a window. Other websites open in a new browser tab. The start of a name is enough if nothing else matches, and Tab fills in the rest.',
   ],
   man: ['read the manual', 'man <command>'],
-  help: ['list the commands', 'help\n  help -full', 'Shows the main commands. Add -full to see all of them.'],
+  help: ['list the commands', 'help\n  help -all', 'Shows the main commands. Add -all, or -a, to see all of them.'],
   clear: ['clear the screen', 'clear'],
   exit: ['close the terminal', 'exit'],
 };
@@ -93,7 +93,7 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
     const target = rest.join(' ');
     switch (command.toLowerCase()) {
       case 'help':
-        return print(/^-{0,2}full$/i.test(target) ? FULL_HELP : HELP);
+        return print(/^(-a|--?all)$/i.test(target) ? ALL_HELP : HELP);
       case 'man':
         return print(manual(target.toLowerCase()));
       case 'ls':
