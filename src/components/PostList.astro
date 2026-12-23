@@ -5,8 +5,15 @@ import { isoDate } from '../content';
 interface Props {
   posts: CollectionEntry<'blog'>[];
 }
+
+// A nudge to write more. It shows only while the newest post is old enough for school, so a new post clears it.
+const latest = Astro.props.posts[0]?.data.date;
+const age = latest ? Math.floor((Date.now() - latest.getTime()) / (365.25 * 24 * 60 * 60 * 1000)) : 0;
+const grade = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'][age - 6];
+const month = latest?.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
+{grade && <p class="nudge">Last post: {month}. It's old enough to be in {grade} grade now. I really should write more.</p>}
 <ul class="index">
   {Astro.props.posts.map((post) => (
     <li>
