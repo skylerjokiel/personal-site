@@ -1,5 +1,6 @@
 import './assistant.css';
 import './themes/macintosh.css';
+import './themes/windows-95.css';
 import './themes/windows-xp.css';
 import { createActions, type Action, type Desktop } from './actions';
 import { createCharacter, type Mood } from './character';
