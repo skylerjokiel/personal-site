@@ -35,7 +35,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <script is:inline>
-      // Pick the mode before anything is drawn. Small screens always get traditional mode. `desktop.ts` applies the same rule when the window is resized.
+      // Pick the mode before anything is drawn. Small screens always get Paper mode. `desktop.ts` applies the same rule when the window is resized.
       (function () {
         var mode;
         try { mode = localStorage.getItem('mode'); } catch (e) {}
@@ -53,7 +53,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <div class="page">
       <header>
         <a class="name" href="/">Skyler Jokiel</a>
-        <button class="js" type="button" data-mode-to="windows">Window mode</button>
+        <button class="js" type="button" data-mode-to="windows" title="Switch to windows you can move around">Desktop</button>
         <nav aria-label="Main">
           {nav.map(([href, label]) => (
             <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>

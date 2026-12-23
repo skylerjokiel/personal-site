@@ -2,10 +2,10 @@
 
 Personal site: blog, projects and resume. Built with [Astro](https://astro.build), hosted on Vercel. It looks like an early black-and-white computer and has two modes, which visitors on wide screens can switch between:
 
-- **Window mode** opens everything in windows you can drag, close and reopen. It's the default on screens at least 1000 pixels wide.
-- **Traditional mode** is standard pages. Smaller screens always get it, and so does anyone without JavaScript.
+- **Desktop** opens everything in windows you can drag, close and reopen. It's the default on screens at least 1000 pixels wide.
+- **Paper** is standard pages. Smaller screens always get it, and so does anyone without JavaScript.
 
-Every page is built once as a standard page. Window mode loads the same pages into windows.
+Every page is built once as a standard page. Desktop mode loads the same pages into windows.
 
 ```bash
 npm install

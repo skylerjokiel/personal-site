@@ -4,7 +4,7 @@ import { startTerminal } from './terminal';
 
 /** Sites of mine that can run inside a window. Most sites, GitHub and LinkedIn included, refuse to. */
 const embeddable = ['www.simplekitchen.app'];
-/** Window mode needs at least this much room. Below it, everyone gets traditional mode. */
+/** Desktop mode needs at least this much room. Below it, everyone gets Paper mode. */
 const wide = matchMedia('(min-width: 1000px)');
 const siteTitle = 'Skyler Jokiel';
 const root = document.documentElement;
