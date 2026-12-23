@@ -556,6 +556,8 @@ export function createActions({ desk, reveal, restart, trouble, doodle, notepad 
     /** Puts on a show that Lefty thought of. */
     show: (name: string, about?: string) => void effect(name, about),
     /** Does each action in turn and says which ones didn't work. */
+    /** Whether Lefty's last code went wrong. */
+    broke: runner.broke,
     async run(actions: Action[], before: (action: Action) => void) {
       const step: Step = { undo: [], redo: [] };
       const failed: Action[] = [];

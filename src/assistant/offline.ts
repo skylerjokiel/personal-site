@@ -83,6 +83,8 @@ export function answerOffline(message: string): Reply {
   if (/lightning|thunder|storm/.test(text)) return show('Everyone unplug. Not me, though.', 'lightning');
   if (/rocket|blast off|lift ?off/.test(text)) return show('Tell the keyboard I was brave.', 'rocket');
   if (/\bcat\b/.test(text) && !/draw|sketch|doodle|paint|open|read/.test(text)) return show("Nobody move. It doesn't know I'm a mouse.", 'cat');
+  if (/\b(something|anything) (really |very |super )?(cool|fun|funny|neat|awesome|amazing|crazy|weird|wild|random|magic(al)?)\b|surprise me|impress me|\bbored\b|\b(do|show me) (a|your) (magic )?tricks?\b/.test(text))
+    return show(pick(['Behold. I have been saving this since 1984.', 'I pressed my button and this came out.']), pick(['fireworks', 'disco', 'ufo', 'cards', 'gravity', 'train']));
   if (/shake|earthquake/.test(text)) return reply('Did you feel that? That was customer service.', 'surprised', { do: 'effect', value: 'shake' });
   if (/spin|barrel roll/.test(text)) return reply('Wheee. I hope you saved your work. You had none.', 'happy', { do: 'effect', value: 'spin' });
   if (/scan ?lines?|\bcrt\b/.test(text)) return reply('Now it looks like it costs $2,495.', 'goofy', { do: 'effect', value: 'scan lines' });

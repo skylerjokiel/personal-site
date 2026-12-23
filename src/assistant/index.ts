@@ -220,8 +220,8 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
     if (reply.actions.length) character.act('working');
     const run = () => actions.run(reply.actions, (action) => character.lookAt(subject(action)));
     let failed = await run();
-    const oops = failed.some((action) => action.do === 'code');
-    if (!oops && reply.actions.length && failed.length === reply.actions.length) {
+    const oops = () => failed.some((action) => action.do === 'code') && actions.broke();
+    if (!oops() && reply.actions.length && failed.length === reply.actions.length) {
       // None of it worked, so think of another way.
       character.act('thinking');
       reply = await retry(message, reply);
@@ -233,7 +233,7 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
     busy = false;
     form.classList.remove('busy');
     wake();
-    if (oops) blunder();
+    if (oops()) blunder();
     else if (failed.length) say(`${reply.say} Except part of that didn't work. Huh. Neat.`, 'dreamy');
 
     // Drawings and notes are long, and go along with what's on the desktop instead.
