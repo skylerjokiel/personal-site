@@ -173,7 +173,9 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
       });
       if (response.status === 429) return { say: 'Whoa, so many clicks. I only have the one button. Try me again in a minute.', mood: 'goofy', actions: [] };
       if (!response.ok) throw new Error(String(response.status));
-      return (await response.json()) as Reply;
+      const reply = (await response.json()) as Reply;
+      // It sometimes copies the notes about what it did, which are only for itself.
+      return { ...reply, say: reply.say.replace(/\s*\[did:.*$/s, '') || 'Done.' };
     } catch {
       return answerOffline(message);
     }
