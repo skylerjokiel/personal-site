@@ -1,6 +1,7 @@
 import type { Doodle } from '../doodle';
 import { EFFECTS, PARTS, PLACES, PROPERTIES, THEMES } from './vocabulary.js';
 import { createRunner, startOver } from './code';
+import { createEffects, meaning } from './effects';
 
 /** One thing to do. What each field means depends on `do`; see `api/assistant.js`. */
 export interface Action {
@@ -83,6 +84,7 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
   const history: Step[] = [];
   const runner = createRunner(desk.querySelector<HTMLElement>('.helper')!, trouble);
   let notes = 0;
+  const effects = createEffects({ desk, open: () => openWindows(), close: (win) => win.querySelector<HTMLElement>('.close')!.click() });
 
   const windows = () => [...desk.querySelectorAll<HTMLElement>('.window')];
   const titleOf = (win: HTMLElement) => win.getAttribute('aria-label')!;
@@ -119,6 +121,7 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
     return match(open.map((win) => [titleOf(win), win]), name) ?? (link && open.find((win) => win.dataset.name === link.getAttribute('href')));
   }
 
+  const everyWindow = (target = '') => /^(all|everything|windows|all-windows|every-window)$/.test(slug(target));
   const aboutIcons = (target = '') => /\bicons?$/i.test(target.trim());
   /** The most exact place in a phrase, such as "top left" in "the top left corner". */
   const findPlace = (text: string) => PLACES.toSorted((a, b) => b.length - a.length).find((place) => text.toLowerCase().replace(/-/g, ' ').includes(place));
@@ -261,8 +264,9 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
   }
 
   let snowing = 0;
-  function effect(name: string): Undo | undefined {
+  function effect(name: string, about = ''): Undo | undefined {
     const stop = () => {
+      effects.stop();
       cancelAnimationFrame(snowing);
       document.querySelector('.snow')?.remove();
       document.querySelector('.blue-screen')?.remove();
@@ -271,6 +275,8 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
     if (name === 'stop') return stop(), () => {};
     if (name === 'scan lines') return root.classList.add('scan-lines'), stop;
     if (name === 'blue screen') return blueScreen(), stop;
+    if (name === 'explode') return explode(about);
+    if (!['snow', 'shake', 'spin'].includes(name)) return effects.start(name, about, [findWindow(about)].filter((win) => win !== undefined));
     if (still()) return;
     if (name === 'snow') return snow(), stop;
     const moving = name === 'shake' ? [desk] : openWindows();
@@ -281,6 +287,22 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
     // Rotating with the page's own `translate` keeps dragged windows where they are.
     for (const item of moving) item.animate(frames, { duration: name === 'shake' ? 600 : 900, easing: 'steps(14)' });
     return () => {};
+  }
+
+  /** Blows up a window, or all of them. Without a name, it's the one in front. */
+  function explode(about: string): Undo | undefined {
+    const doomed = everyWindow(about) ? openWindows() : [findWindow(about)].filter((win) => win !== undefined);
+    // Something that could be open but isn't can't be blown up. Any other words just mean "something".
+    if (!doomed.length && match([...links()], about)) return;
+    const stop = effects.start('explode', '', doomed);
+    const gone = doomed.length ? doomed : openWindows().slice(0, 1);
+    return (
+      stop &&
+      (() => {
+        stop();
+        gone.reverse().forEach((win) => win.isConnected && reveal(win));
+      })
+    );
   }
 
   function blueScreen() {
@@ -424,7 +446,7 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
         return () => {};
       }
       case 'close': {
-        const doomed = /^(all|everything|windows|all-windows)$/.test(slug(target)) ? openWindows() : [findWindow(target)];
+        const doomed = everyWindow(target) ? openWindows() : [findWindow(target)];
         if (!doomed[0]) return;
         for (const win of doomed) win!.querySelector<HTMLElement>('.close')!.click();
         const kept = doomed.filter((win) => win!.isConnected) as HTMLElement[];
@@ -452,6 +474,16 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
     }
   }
 
+  /** Finds the effect that the AI means, and what it's about: "rain" and "books", in any order, or "book rain". */
+  function findEffect({ target = '', property = '', value = '' }: Action) {
+    const fields = [value, target, property].map((text) => text.trim());
+    const exact = fields.find((field) => EFFECTS.includes(field.toLowerCase()));
+    const name = exact?.toLowerCase() ?? fields.map(meaning).find(Boolean);
+    if (!name) return;
+    const rest = exact ? fields.filter((field) => field !== exact) : fields.map((field) => field.replace(/\b(rain(ing)?|falling)\b/gi, '').trim());
+    return effect(name, rest.filter(Boolean).join(' '));
+  }
+
   /** The changes that last, which can be done again after a refresh. */
   function change(action: Action, name?: string): Undo | undefined {
     const target = action.target ?? '';
@@ -471,7 +503,7 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
       case 'theme':
         return either(THEMES, setTheme);
       case 'effect':
-        return either(EFFECTS, effect);
+        return findEffect(action);
       case 'rewrite':
         return rewrite(target, value);
       case 'note':
@@ -483,7 +515,7 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
   function lasting(action: Action): Action[] {
     if (action.do === 'style') return [{ ...action, target: findPart(action.target) ? action.target : findWindow(action.target)?.dataset.name }];
     if (action.do === 'note') return [{ ...action, property: `#note-${notes}` }];
-    if (action.do === 'effect') return /snow|shake|spin|blue/i.test(`${action.value} ${action.target} ${action.property}`) ? [] : [action];
+    if (action.do === 'effect') return /scan lines|stop/i.test(`${action.value} ${action.target} ${action.property}`) ? [action] : [];
     return ['theme', 'rewrite'].includes(action.do) || (action.do === 'move' && aboutIcons(action.target)) ? [action] : [];
   }
 
@@ -513,6 +545,8 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
     findWindow,
     undo,
     reset,
+    /** Puts on a show that Lefty thought of. */
+    show: (name: string, about?: string) => void effect(name, about),
     /** Does each action in turn and says which ones didn't work. */
     async run(actions: Action[], before: (action: Action) => void) {
       const step: Step = { undo: [], redo: [] };

@@ -116,6 +116,7 @@ function startDesktop() {
 
   /** Brings a window back if it's out of reach, as after the browser got smaller. */
   function keepInReach(win: HTMLElement) {
+    if (win.getAnimations().length) return; // One of Lefty's effects has it, and will bring it back.
     const { x, y, move } = placeOf(win);
     move(x, y);
   }
