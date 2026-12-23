@@ -253,7 +253,7 @@ function startDesktop() {
     if (url.origin !== location.origin) openElsewhere(url);
     else if (raw === '/') showHome();
     else if (find(raw)) {
-      if (raw.startsWith('/') && raw !== '/rss.xml') void openPage(url);
+      if (raw.startsWith('/')) void openPage(url);
       else reveal(find(raw)!);
     } else void openPage(url);
   });

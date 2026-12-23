@@ -303,7 +303,6 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
   [data-name='https://github.com/skylerjokiel'] { left: 130px; top: 24px; width: 780px; }
   [data-name='https://github.com/skylerjokiel'] .body { grid-template-columns: 200px minmax(0, 1fr); align-items: start; }
   [data-name^='https://www.linkedin.com'] { left: 180px; top: 24px; width: 600px; }
-  [data-name='/rss.xml'] { left: 260px; top: 150px; }
 }
 
 @media print {
