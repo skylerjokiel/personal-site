@@ -6,7 +6,7 @@ export const ACTIONS = ['open', 'close', 'move', 'terminal', 'code', 'sudoku', '
 /** Parts of the desktop that can be restyled, as selectors. A window can also be named, e.g. `terminal`. */
 export const PARTS = {
   desktop: 'body',
-  everything: ':is(.desk, .menu) :not(.helper, .helper *)',
+  everything: ':is(.desk, .menu) :not(.show, .helper, .helper *)',
   windows: '.desk .window',
   'title bars': '.desk .window .bar',
   titles: '.desk .window .title',
@@ -47,5 +47,27 @@ export const PROPERTIES = [
 ];
 
 export const THEMES = ['original', 'windows 95', 'windows xp', 'macintosh', 'dark', 'green screen'];
-export const EFFECTS = ['shake', 'spin', 'snow', 'scan lines', 'blue screen', 'stop'];
+export const EFFECTS = [
+  'shake',
+  'spin',
+  'snow',
+  'scan lines',
+  'blue screen',
+  'fireworks',
+  'rain',
+  'explode',
+  'disco',
+  'cards',
+  'bubbles',
+  'fish tank',
+  'train',
+  'cat',
+  'ufo',
+  'gravity',
+  'black hole',
+  'melt',
+  'lightning',
+  'rocket',
+  'stop',
+];
 export const PLACES = ['center', 'left', 'right', 'top left', 'top right', 'bottom left', 'bottom right', 'top', 'bottom'];

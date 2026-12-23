@@ -64,6 +64,25 @@ export function answerOffline(message: string): Reply {
 
   if (/blue ?screen|bsod|crash/.test(text)) return reply('Ah, the classics.', 'happy', { do: 'effect', value: 'blue screen' });
   if (/snow/.test(text)) return reply("It's snowing indoors. This is fine for the hardware.", 'happy', { do: 'effect', value: 'snow' });
+  const show = (say: string, value: string, target = '') => reply(say, 'happy', { do: 'effect', target, value });
+  if ((found = text.match(/\b(?:blow(?: up)?|explode|bomb|detonate|destroy)\s+(?:up )?(?:the |my |this |that |an? )*(.*?)(?: up)?(?: windows?)?[.!]?$/)))
+    return show('I only have one button. I always wondered what it did.', 'explode', found[1]);
+  if (/confetti|celebrat|party(?! lights)/.test(text)) return show("Hooray! What are we celebrating? Don't tell me.", 'rain', 'confetti');
+  if (/firework/.test(text)) return show('Ooh. Aah. I practiced that.', 'fireworks');
+  if ((found = text.match(/\brain(?:ing)?\b(?: down)?(?: some| a few| with)?\s*([^.!?]*)/u)) || (found = text.match(/(?:make it|drop|let it) (?!rain|snow)(.+?) (?:rain|fall)\b/)))
+    return show('Look up. No, further.', 'rain', found[1].replace(/\b(on|from|in|please|for)\b.*$/, '').trim());
+  if (/disco|danc/.test(text)) return show('My cord was made for this.', 'disco');
+  if (/solitaire|\bcards\b/.test(text)) return show("You win! I didn't even see you play.", 'cards');
+  if (/bubble/.test(text)) return show('Pop them. I can wait.', 'bubbles');
+  if (/\bfish|aquarium|underwater|flood/.test(text)) return show('Everyone in. The water is mostly pixels.', 'fish tank');
+  if (/\btrain\b/.test(text)) return show('Mind the gap between the pixels.', 'train');
+  if (/\bufo\b|alien|abduct/.test(text)) return show('Oh, them again. Wave.', 'ufo');
+  if (/black hole/.test(text)) return show('It only wants to look at everything up close.', 'black hole');
+  if (/gravity/.test(text)) return show('I knew I forgot to plug something in.', 'gravity');
+  if (/\bmelt/.test(text)) return show('Did somebody leave it in the sun?', 'melt');
+  if (/lightning|thunder|storm/.test(text)) return show('Everyone unplug. Not me, though.', 'lightning');
+  if (/rocket|blast off|lift ?off/.test(text)) return show('Tell the keyboard I was brave.', 'rocket');
+  if (/\bcat\b/.test(text) && !/draw|sketch|doodle|paint|open|read/.test(text)) return show("Nobody move. It doesn't know I'm a mouse.", 'cat');
   if (/shake|earthquake/.test(text)) return reply('Did you feel that? That was customer service.', 'surprised', { do: 'effect', value: 'shake' });
   if (/spin|barrel roll/.test(text)) return reply('Wheee. I hope you saved your work. You had none.', 'happy', { do: 'effect', value: 'spin' });
   if (/scan ?lines?|\bcrt\b/.test(text)) return reply('Now it looks like it costs $2,495.', 'goofy', { do: 'effect', value: 'scan lines' });
@@ -134,4 +153,4 @@ export function answerOffline(message: string): Reply {
   return reply(`My thinking part is offline, so that one's beyond me. ${HELP}`, 'sad');
 }
 
-const HELP = 'Try "make the background blue", "open LinkedIn", "run ls in the terminal", "solve the Sudoku" or "make it look like Windows XP". "Reset" puts it all back.';
+const HELP = 'Try "make the background blue", "open LinkedIn", "set off fireworks", "blow up this window", "solve the Sudoku" or "make it look like Windows XP". "Reset" puts it all back.';

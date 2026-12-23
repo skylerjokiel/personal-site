@@ -1,6 +1,6 @@
 import { loadEnv } from 'vite';
 
-/** Where the AI is running. To try changes to the prompt before publishing, use a preview address. */
+/** Where the AI is running. To try changes to `api/assistant.js` before they're published, set `ASSISTANT_URL` to a preview. */
 const ONLINE = 'https://skylerjokiel.com';
 
 /** Runs `api/assistant.js` in the local view, where Vercel isn't there to do it. Without a key in `.env`, it passes the messages on to `ONLINE`, or to the address in `ASSISTANT_URL`. */
