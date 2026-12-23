@@ -167,8 +167,8 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 .body > .button { margin-top: 0.5rem; }
 .rolled :is(.body, .source) { display: none; }
 .rolled .bar { border-bottom: 0; }
-[data-name='#about'] h1 { margin: 0 0 0.4rem; font-size: clamp(1.75rem, 8vw, 2.25rem); line-height: 1.1; }
-[data-name='#about'] p { margin: 0; }
+[data-name='/about'] h1 { margin: 0 0 0.4rem; font-size: clamp(1.75rem, 8vw, 2.25rem); line-height: 1.1; }
+[data-name='/about'] p { margin: 0.7rem 0 0; }
 .body:not(.doc) h3 { margin: 0; font-size: 1.125rem; }
 .body:not(.doc) h3 + p { margin: 0.1rem 0 0; font-size: 0.8125rem; }
 .rows { list-style: none; margin: 0.6rem 0 1rem; padding: 0; }
@@ -276,6 +276,8 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 }
 
 @media (max-width: 40rem) {
+  .page nav { padding: 0 0.4rem; font-size: 0.8125rem; }
+  .page nav a { padding: 0.35rem clamp(0.25rem, 1.7vw, 0.6rem); }
   .index li { display: block; }
   .index time { display: block; }
   .resume .links { flex-direction: column; align-items: center; }
@@ -292,9 +294,9 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
   .readme { height: 46rem; } /* The same size before and after the text loads. */
   .dialog { width: 400px; }
   .icons { position: absolute; right: 12px; top: 24px; bottom: 8px; flex-flow: column wrap-reverse; }
-  [data-name='#about'] { left: 30px; top: 28px; width: 460px; }
-  [data-name='/blog'] { left: 60px; top: 195px; width: 500px; }
-  [data-name='#active'] { left: 490px; top: 60px; width: 350px; }
+  [data-name='/about'] { left: 30px; top: 28px; width: 460px; }
+  [data-name='/blog'] { left: 510px; top: 280px; width: 390px; }
+  [data-name='#active'] { left: 510px; top: 60px; width: 350px; }
   [data-name='/projects'] { left: 130px; top: 90px; width: 460px; }
   [data-name='#sudoku'] { left: 560px; top: 200px; width: 330px; }
   [data-name='#terminal'] { left: 300px; top: 300px; width: 540px; }

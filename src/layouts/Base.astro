@@ -16,6 +16,7 @@ const path = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/')
 const canonical = new URL(path, Astro.site);
 const nav = [
   ['/', 'Home'],
+  ['/about', 'About'],
   ['/blog', 'Blog'],
   ['/projects', 'Projects'],
   ['/resume', 'Resume'],
