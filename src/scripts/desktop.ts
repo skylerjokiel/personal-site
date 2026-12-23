@@ -1,4 +1,5 @@
 import { readme, repoName, showRepos } from './github';
+import { startSudoku } from './sudoku';
 import { startTerminal } from './terminal';
 
 /** Sites of mine that can run inside a window. Most sites, GitHub and LinkedIn included, refuse to. */
@@ -224,6 +225,7 @@ function startDesktop() {
 
   permanent.forEach(setUp);
   startTerminal(find('#terminal')!, desk);
+  startSudoku(find('#sudoku')!);
   raise(permanent[0]);
   if (location.pathname !== '/') {
     // Arrived on a page directly, so show it in a window over the desktop.

@@ -32,6 +32,7 @@ const roles = [
       <Icon label="Old projects" href="/projects#old" kind="folder" />
       <Icon label="Resume" href="/resume" kind="page" />
       <Icon label="Terminal" href="#terminal" kind="terminal" />
+      <Icon label="Sudoku" href="#sudoku" kind="sudoku" />
       <Icon label="GitHub" href={url.GitHub} kind="code" />
       <Icon label="LinkedIn" href={url.LinkedIn} kind="card" />
       <Icon label="Goodreads" href={url.Goodreads} kind="book" />
@@ -54,6 +55,12 @@ const roles = [
         <span aria-hidden="true">&gt;</span>
         <input type="text" aria-label="Command" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
       </form>
+    </Window>
+    <Window title="Mini Sudoku" name="#sudoku" hidden>
+      <div class="grid" role="group" aria-label="Puzzle"></div>
+      <div class="pad" role="group" aria-label="Numbers"></div>
+      <p role="status"></p>
+      <button class="button new" type="button">New puzzle</button>
     </Window>
     <Window title="GitHub" name={url.GitHub} hidden>
       <h3>skylerjokiel</h3>

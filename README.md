@@ -29,4 +29,5 @@ npm run dev
 - **Resume:** the page is `src/pages/resume.md` and the download is `public/skyler-jokiel-resume.pdf`. Update both together, along with `date` at the top of the page.
 - **Look:** `src/style.css`. Window behavior is in `src/scripts/desktop.ts`, and the desktop's icons and first windows are in `src/components/Desktop.astro`.
 - **Terminal:** its few commands are in `src/scripts/terminal.ts`. `ls` lists the desktop's icons. Posts can be opened by name too.
+- **Sudoku:** the puzzles are at the top of `src/scripts/sudoku.ts`. A new one needs exactly one solution.
 - **Post images:** `public/images/posts/`.

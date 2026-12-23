@@ -172,6 +172,24 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
 [data-name='#terminal'] form { display: flex; gap: 1ch; }
 [data-name='#terminal'] input { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; outline: 0; background: none; color: inherit; font: inherit; cursor: inherit; }
 
+/* Sudoku */
+[data-name='#sudoku'] .body { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+[data-name='#sudoku'] p { margin: 0; font-size: 0.8125rem; text-align: center; }
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); width: 100%; max-width: 18rem; border: var(--line); }
+.grid button { aspect-ratio: 1; padding: 0; border: 0 solid #000; border-width: 0 1px 1px 0; border-radius: 0; background: #fff; font: 1.25rem/1 var(--text); }
+.grid button:nth-child(3n) { border-right-width: 2px; }
+.grid button:nth-child(6n) { border-right-width: 0; }
+.grid button:nth-child(n + 7):nth-child(-n + 12), .grid button:nth-child(n + 19):nth-child(-n + 24) { border-bottom-width: 2px; }
+.grid button:nth-child(n + 31) { border-bottom-width: 0; }
+.grid .given { font-family: var(--ui); }
+.grid .clash { background: repeating-linear-gradient(45deg, #fff 0 3px, #bbb 3px 4px); text-decoration: line-through; }
+.grid .selected { background: #000; color: #fff; outline: 0; }
+.solved .grid .selected { background: #fff; color: #000; }
+.pad { display: flex; gap: 0.25rem; width: 100%; max-width: 18rem; }
+.pad button { flex: 1; padding: 0.35rem 0; border: var(--line); border-radius: 6px; background: #fff; font: 0.875rem/1.3 var(--ui); }
+.pad button:last-child { flex: 2; }
+.pad button:hover, .pad button:focus-visible, .new:hover, .new:focus-visible { background: #000; color: #fff; }
+
 /* Icons */
 .icons { display: flex; flex-wrap: wrap; gap: 0.75rem 0.25rem; }
 .icon { width: 5.5rem; font: 0.75rem/1.4 var(--ui); text-align: center; text-decoration: none; }
@@ -203,6 +221,7 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
   [data-name='#about'] { left: 30px; top: 28px; width: 460px; }
   [data-name='/blog'] { left: 60px; top: 195px; width: 500px; }
   [data-name='#active'] { left: 490px; top: 60px; width: 350px; }
+  [data-name='#sudoku'] { left: 560px; top: 200px; width: 330px; }
   [data-name='#terminal'] { left: 300px; top: 300px; width: 540px; }
   [data-name='https://github.com/skylerjokiel'] { left: 400px; top: 24px; width: 400px; }
   [data-name^='https://www.linkedin.com'] { left: 110px; top: 70px; }
