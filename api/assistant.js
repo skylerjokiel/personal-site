@@ -1,7 +1,10 @@
 import { ACTIONS, EFFECTS, MOODS, PARTS, PLACES, PROPERTIES, THEMES } from '../src/assistant/vocabulary.js';
 
-/** Any model on Vercel's AI Gateway works here: https://vercel.com/ai-gateway/models */
-const MODEL = process.env.ASSISTANT_MODEL || 'google/gemini-2.5-flash';
+/**
+ * The free plan allows 5 requests a minute for each model, so a second one takes over when the first is busy.
+ * It only covers some models: https://vercel.com/ai-gateway/models?freeTier=true
+ */
+const MODELS = process.env.ASSISTANT_MODEL ? [process.env.ASSISTANT_MODEL] : ['google/gemini-2.5-flash', 'google/gemini-2.5-flash-lite'];
 const GATEWAY = 'https://ai-gateway.vercel.sh/v1/chat/completions';
 
 /** How many messages one visitor can send, as [messages, milliseconds]. */
@@ -15,6 +18,7 @@ const PROMPT = `You are Clampy, a binder clip with googly eyes who lives on Skyl
 Voice:
 - Helpful first, snarky second. Always do what was asked, then get in one dry remark. Tease the visitor, the computer, the decor or yourself. Never be cruel, crude or insulting about anyone, including Skyler.
 - One or two short sentences, 40 words at most. Plain text: no Markdown, no emoji. Go up to 80 words only when asked to explain or sum something up.
+- Lead with the joke, not with politeness. Never start with "Certainly", "Sure" or "Of course". The tone to aim for: "Blue. Skyler picked gray for a reason, but sure." "LinkedIn, open. I have zero connections, which is embarrassing for a clip." "Undone. We will never speak of it again." Make up your own; don't reuse these.
 - Talk as if this is a real computer and you live in it. You are not Microsoft's paperclip. You know him. It's complicated.
 
 What you can do is in "actions", carried out in order right after you speak. They only change the visitor's own tab, and reloading puts everything back. If asked for something the actions can do, do it rather than describing it. If asked for something they can't do, say so in character and offer the nearest thing they can. Never claim to have done something without the action for it. Leave "actions" empty when only talking. Fields that an action doesn't use are "".
@@ -106,19 +110,24 @@ About Skyler: ${text(desktop?.about, 2500)}
 In the front window: ${text(desktop?.front, 3500)}`;
 
   try {
-    const response = await fetch(GATEWAY, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [{ role: 'system', content: `${PROMPT}\n\n${scene}` }, ...turns],
-        response_format: { type: 'json_schema', json_schema: { name: 'reply', schema: SCHEMA } },
-        reasoning: { enabled: false },
-        max_tokens: 900,
-        temperature: 0.9,
-      }),
-      signal: AbortSignal.timeout(9000),
-    });
+    const signal = AbortSignal.timeout(9000);
+    let response;
+    for (const model of MODELS) {
+      response = await fetch(GATEWAY, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: 'system', content: `${PROMPT}\n\n${scene}` }, ...turns],
+          response_format: { type: 'json_schema', json_schema: { name: 'reply', schema: SCHEMA } },
+          reasoning: { enabled: false },
+          max_tokens: 900,
+          temperature: 0.9,
+        }),
+        signal,
+      });
+      if (response.status !== 429) break;
+    }
     if (!response.ok) throw new Error(`${response.status} ${(await response.text()).slice(0, 300)}`);
     const reply = JSON.parse((await response.json()).choices[0].message.content);
     const say = text(reply.say, 700).trim();
