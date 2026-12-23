@@ -28,7 +28,7 @@ const peers = (cell: number) =>
     );
   });
 
-export function startSudoku(win: HTMLElement) {
+export function startSudoku(win: HTMLElement, saved?: unknown) {
   const grid = win.querySelector<HTMLElement>('.grid')!;
   const pad = win.querySelector<HTMLElement>('.pad')!;
   const status = win.querySelector<HTMLElement>('[role=status]')!;
@@ -126,5 +126,13 @@ export function startSudoku(win: HTMLElement) {
     deal();
     select(selected);
   });
-  deal();
+
+  const before = saved as { puzzle: string; values: string[] } | undefined;
+  if (before && PUZZLES.includes(before.puzzle) && before.values?.length === SIZE * SIZE && before.values.every((value) => /^[1-6]?$/.test(value))) {
+    ({ puzzle, values } = before);
+    selected = Math.max(0, values.indexOf(''));
+    draw();
+  } else deal();
+
+  return { state: () => ({ puzzle, values }), restart: deal };
 }

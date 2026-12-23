@@ -1,5 +1,8 @@
 import { readme, repoName, refreshProfile } from './github';
 import { linkLabel } from '../links';
+import { startAssistant } from '../assistant';
+import { startDoodle } from '../doodle';
+import { loadSession, markSwitch, saveSession, wasSwitch } from './session';
 import { startSudoku } from './sudoku';
 import { startTerminal } from './terminal';
 
@@ -23,6 +26,7 @@ document.addEventListener('click', (event) => {
   } catch {
     return;
   }
+  markSwitch();
   location.reload();
 });
 
@@ -71,6 +75,10 @@ function startDesktop() {
   const permanent = [...desk.querySelectorAll<HTMLElement>('.window')];
   /** The one open on the first visit. */
   const home = permanent[0];
+  /** How the windows are arranged on the first visit. */
+  const layout = permanent.map((win) => ({ style: win.getAttribute('style') ?? '', hidden: win.hidden }));
+  const saved = loadSession();
+  const switched = wasSwitch();
   let top = 10;
   let opened = 0;
   /** The page the address bar shows. */
@@ -87,8 +95,34 @@ function startDesktop() {
     for (const icon of desk.querySelectorAll('.window .icon')) icon.classList.toggle('on', icon.getAttribute('href') === win.dataset.name);
   }
 
+  /** Where a window is, and how far it can go with its title bar still in reach. Themes put the menu bar in different places, so this goes by the desk. */
+  function placeOf(win: HTMLElement) {
+    const box = win.getBoundingClientRect();
+    const area = desk.getBoundingClientRect();
+    const [x = 0, y = 0] = win.style.translate.split(' ').map((length) => parseFloat(length) || 0);
+    const limit = {
+      left: x + area.left - box.right + 80,
+      right: x + area.right - box.left - 80,
+      top: y + area.top - box.top,
+      bottom: y + area.bottom - box.top - 30,
+    };
+    const move = (toX: number, toY: number) => {
+      const newX = Math.min(limit.right, Math.max(limit.left, toX));
+      const newY = Math.min(limit.bottom, Math.max(limit.top, toY));
+      if (newX !== x || newY !== y || win.style.translate) win.style.translate = `${newX}px ${newY}px`;
+    };
+    return { x, y, move };
+  }
+
+  /** Brings a window back if it's out of reach, as after the browser got smaller. */
+  function keepInReach(win: HTMLElement) {
+    const { x, y, move } = placeOf(win);
+    move(x, y);
+  }
+
   function reveal(win: HTMLElement, hash = '') {
     win.hidden = false;
+    keepInReach(win);
     win.classList.remove('rolled');
     raise(win);
     win.focus({ preventScroll: true });
@@ -133,8 +167,6 @@ function startDesktop() {
 
   function setUp(win: HTMLElement) {
     const bar = win.querySelector<HTMLElement>('.bar')!;
-    let x = 0;
-    let y = 0;
     win.addEventListener('pointerdown', () => raise(win));
     win.addEventListener('focusin', () => raise(win));
     win.querySelector('.close')!.addEventListener('click', () => close(win));
@@ -148,19 +180,9 @@ function startDesktop() {
       if (event.button !== 0 || (event.target as Element).closest('.close')) return;
       event.preventDefault();
       bar.setPointerCapture(event.pointerId);
-      const box = win.getBoundingClientRect();
-      const from = { x: event.clientX - x, y: event.clientY - y };
-      const limit = {
-        left: x - box.left - box.width + 80,
-        right: x + innerWidth - box.left - 80,
-        top: y - box.top + 32,
-        bottom: y + innerHeight - box.top - 30,
-      };
-      const move = (event: PointerEvent) => {
-        x = Math.min(limit.right, Math.max(limit.left, event.clientX - from.x));
-        y = Math.min(limit.bottom, Math.max(limit.top, event.clientY - from.y));
-        win.style.translate = `${x}px ${y}px`;
-      };
+      const place = placeOf(win);
+      const from = { x: event.clientX - place.x, y: event.clientY - place.y };
+      const move = (event: PointerEvent) => place.move(event.clientX - from.x, event.clientY - from.y);
       bar.addEventListener('pointermove', move);
       bar.addEventListener('lostpointercapture', () => bar.removeEventListener('pointermove', move), { once: true });
     });
@@ -180,18 +202,22 @@ function startDesktop() {
     if (!win) {
       win = create(url.pathname, 'Loading...', element('p', 'Loading...'));
       reveal(win);
-      const body = win.querySelector('.body')!;
-      try {
-        const html = await (await fetch(url.pathname)).text();
-        fill(win, new DOMParser().parseFromString(html, 'text/html').querySelector('.page main')!);
-      } catch {
-        name(win, 'Error');
-        body.replaceChildren(element('p', "That page didn't load. Close this window and try again."));
-      }
+      await load(win);
       if (!win.isConnected) return; // Closed while it was loading.
     }
     address(url.pathname + url.hash, win.getAttribute('aria-label')!, how);
     reveal(win, url.hash);
+  }
+
+  /** Fetches the page that a window is for. */
+  async function load(win: HTMLElement) {
+    try {
+      const html = await (await fetch(win.dataset.name!)).text();
+      fill(win, new DOMParser().parseFromString(html, 'text/html').querySelector('.page main')!);
+    } catch {
+      name(win, 'Error');
+      win.querySelector('.body')!.replaceChildren(element('p', "That page didn't load. Close this window and try again."));
+    }
   }
 
   function name(win: HTMLElement, title: string) {
@@ -277,15 +303,88 @@ function startDesktop() {
 
   permanent.forEach(setUp);
   startTerminal(find('#terminal')!, desk);
-  startSudoku(find('#sudoku')!);
+  const sudoku = startSudoku(find('#sudoku')!, saved?.sudoku);
+  const doodle = startDoodle(find('#doodle')!, saved?.doodle);
+  const assistant = startAssistant({ desk, create, reveal, restart, doodle, saved: saved?.assistant, refreshed: Boolean(saved?.touched) && !switched });
   raise(home);
-  if (location.pathname !== '/') {
+  if (saved) restore();
+  if (location.pathname !== '/' && !(saved?.path === location.pathname && find(location.pathname))) {
     // Arrived on a page directly, so show it in a window over the desktop.
     const win = find(location.pathname) ?? create(location.pathname, '');
     if (!permanent.includes(win)) fill(win, document.querySelector('.page main')!.cloneNode(true) as Element);
     shown = location.pathname;
     reveal(win, location.hash);
   }
+
+  /** Opens the windows that were open before, where they were. */
+  function restore() {
+    permanent.forEach((win, index) => {
+      win.hidden = true;
+      win.setAttribute('style', saved!.places[win.dataset.name!] ?? layout[index].style);
+    });
+    for (const { name, style, rolled, scroll } of saved!.windows) {
+      let win = find(name);
+      if (!win && name.startsWith('/')) {
+        win = create(name, 'Loading...', element('p', 'Loading...'));
+        const page = win;
+        void load(page).then(() => {
+          page.querySelector('.body')!.scrollTop = scroll;
+          assistant.catchUp(page);
+        });
+      } else if (!win && name.startsWith('http')) {
+        openElsewhere(new URL(name));
+        win = find(name);
+      }
+      if (!win) continue;
+      win.setAttribute('style', style);
+      win.hidden = false;
+      keepInReach(win);
+      raise(win);
+      win.classList.toggle('rolled', rolled);
+      win.querySelector('.body')!.scrollTop = scroll;
+    }
+    shown = location.pathname;
+  }
+
+  /** Puts everything back as it was on the first visit. */
+  function restart() {
+    for (const win of desk.querySelectorAll<HTMLElement>('.window')) if (!permanent.includes(win)) win.remove();
+    permanent.forEach((win, index) => {
+      win.setAttribute('style', layout[index].style);
+      win.hidden = layout[index].hidden;
+      win.classList.remove('front', 'rolled');
+      win.querySelector('.body')!.scrollTop = 0;
+    });
+    opened = 0;
+    sudoku.restart();
+    doodle.restart();
+    raise(home);
+    address('/', siteTitle, 'replaceState');
+  }
+
+  // Remember the desktop for when this tab is refreshed or comes back from Paper.
+  addEventListener('pagehide', () => {
+    const open = [...desk.querySelectorAll<HTMLElement>('.window:not([hidden])')].sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex));
+    const place = (win: HTMLElement) => win.style.left + win.style.top + win.style.translate;
+    saveSession({
+      path: location.pathname,
+      windows: open.map((win) => ({
+        name: win.dataset.name!,
+        style: win.getAttribute('style') ?? '',
+        rolled: win.classList.contains('rolled'),
+        scroll: win.querySelector('.body')!.scrollTop,
+      })),
+      places: Object.fromEntries(permanent.map((win) => [win.dataset.name, win.getAttribute('style') ?? ''])),
+      touched:
+        assistant.changed() ||
+        doodle.changed() ||
+        open.some((win) => !permanent.includes(win)) ||
+        permanent.some((win, index) => win.hidden !== layout[index].hidden || Boolean(place(win))),
+      sudoku: sudoku.state(),
+      doodle: doodle.state(),
+      assistant: assistant.state(),
+    });
+  });
 
   const clock = document.getElementById('clock')!;
   const tick = () => {

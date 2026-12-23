@@ -1,0 +1,27 @@
+/* The drawing window */
+[data-name='#doodle'] .body { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 0.6rem; padding: 0.8rem; cursor: default; }
+.tools { display: grid; grid-template-columns: repeat(2, 36px); grid-auto-rows: 36px; align-content: start; }
+.tools button, .fills button { margin: 0 -2px -2px 0; padding: 0; border: var(--line); background: #fff; }
+.tools button { display: grid; place-items: center; width: 38px; height: 38px; }
+.tools svg { fill: #fff; stroke: #000; stroke-width: 1.5; }
+.tools svg .ink { fill: #000; stroke: none; }
+.tools [aria-pressed=true] { background: #000; }
+.tools [aria-pressed=true] svg { filter: invert(1); }
+.tools button:focus-visible, .fills button:focus-visible { z-index: 1; outline-offset: 1px; }
+.paper { box-sizing: content-box; display: block; width: 480px; height: 360px; border: var(--line); background: #fff; image-rendering: pixelated; touch-action: none; user-select: none; cursor: crosshair; }
+.paper:focus-visible { outline: 0; }
+.fills { grid-column: 2; display: flex; }
+.fills button { position: relative; width: 40px; height: 30px; overflow: hidden; }
+.fills canvas { display: block; width: 320px; height: 240px; image-rendering: pixelated; }
+.fills [aria-pressed=true]::after { content: ''; position: absolute; inset: 0; border: 3px solid #000; box-shadow: inset 0 0 0 2px #fff; }
+.doodle-row { grid-column: 2; display: flex; gap: 0.35rem; }
+.doodle-row .button { padding: 0.15rem 0.8rem; font-size: 0.8125rem; }
+.doodle-row .button:is(:hover, :focus-visible) { background: #000; color: #fff; }
+.doodle-row .save { margin-left: auto; }
+
+@media screen {
+  .window[data-name='#doodle'] { left: 150px; top: 40px; width: 610px; }
+}
+/* Drawings stay black on white, like the other pictures. */
+[data-theme=dark] :is(.paper, .fills canvas) { filter: invert(1); }
+[data-theme=windows-95] .doodle-row .button:is(:hover, :focus-visible) { background: #c0c0c0; color: #000; }

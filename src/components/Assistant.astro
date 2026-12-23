@@ -1,0 +1,17 @@
+---
+/** Lefty, the assistant on the desktop. `src/assistant/index.ts` brings it to life. */
+---
+
+<aside class="helper" aria-label="Lefty, the assistant" hidden>
+  <div class="balloon" hidden>
+    <button class="hush" type="button" aria-label="Close what Lefty says"></button>
+    <p class="words" aria-hidden="true"></p>
+    <p class="spoken" role="status"></p>
+    <div class="chips"></div>
+    <form>
+      <input type="text" aria-label="Ask Lefty" placeholder="Ask, or give orders" maxlength="400" autocomplete="off" enterkeyhint="send" />
+      <button type="submit">Ask</button>
+    </form>
+  </div>
+  <button class="mouse" type="button" aria-label="Talk to Lefty"><canvas></canvas></button>
+</aside>
