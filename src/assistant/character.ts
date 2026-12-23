@@ -29,8 +29,6 @@ const REST = {
   grin: 0,
   /** Above a half, the tongue sticks out. */
   tongue: 0,
-  /** How far each eye wanders off on its own: positive is outward and negative is cross-eyed. */
-  stray: 0.12,
   lean: 0,
   squash: 0,
 };
@@ -39,16 +37,16 @@ type Pose = typeof REST;
 const FACES: Record<Mood, Partial<Pose>> = {
   neutral: {},
   happy: { cord: 0, wave: 1.2, browLift: 3, grin: 1 },
-  goofy: { cord: 0.2, wave: 1.7, browLift: 2, browLeft: -1, mouth: 1, tongue: 1, stray: 0.7, lean: 2 },
-  dreamy: { cord: -0.7, curl: 0.27, wave: 0, browLift: 4, mouth: 0.6, stray: 0.2, lean: -1 },
+  goofy: { cord: 0.2, wave: 1.7, browLift: 2, browLeft: -1, mouth: 1, tongue: 1, lean: 2 },
+  dreamy: { cord: -0.7, curl: 0.27, wave: 0, browLift: 4, mouth: 0.6, lean: -1 },
   surprised: { cord: 0, wave: 0, browLift: 5, mouth: 0, squash: -2 },
   sad: { cord: 0.3, curl: 0.17, wave: 0, browLeft: -2, browRight: -2, browLift: 1, mouth: -0.5, squash: 1 },
 };
 
 type Activity = 'idle' | 'thinking' | 'working' | 'sleeping';
-type Gesture = 'wave' | 'flick' | 'glance' | 'stretch' | 'hop' | 'poke' | 'blep' | 'cross' | 'wiggle';
-const LENGTHS: Record<Gesture, number> = { wave: 1500, flick: 450, glance: 1800, stretch: 1300, hop: 500, poke: 500, blep: 1600, cross: 1500, wiggle: 1200 };
-const IDLE_GESTURES: Gesture[] = ['flick', 'glance', 'stretch', 'hop', 'blep', 'cross', 'wiggle'];
+type Gesture = 'wave' | 'flick' | 'glance' | 'stretch' | 'hop' | 'poke' | 'blep' | 'wiggle';
+const LENGTHS: Record<Gesture, number> = { wave: 1500, flick: 450, glance: 1800, stretch: 1300, hop: 500, poke: 500, blep: 1600, wiggle: 1200 };
+const IDLE_GESTURES: Gesture[] = ['flick', 'glance', 'stretch', 'hop', 'blep', 'wiggle'];
 
 export function createCharacter(canvas: HTMLCanvasElement) {
   canvas.width = WIDTH;
@@ -134,8 +132,7 @@ export function createCharacter(canvas: HTMLCanvasElement) {
     [middle - 10, middle + 10].forEach((eyeX, side) => {
       disc(eyeX, eyeY, 7, 1);
       disc(eyeX, eyeY, 6, 2);
-      const outward = side ? pose.stray : -pose.stray;
-      disc(eyeX + Math.round((eyes.x + outward) * 3), eyeY + Math.round((eyes.y + (side ? 0.5 : -0.5) * Math.max(0, pose.stray)) * 3), 2, 1);
+      disc(eyeX + Math.round(eyes.x * 3), eyeY + Math.round(eyes.y * 3), 2, 1);
       if (shut > 0.8) {
         // Shut eyes curve up, like a laugh.
         disc(eyeX, eyeY, 7, 2);
@@ -274,10 +271,6 @@ export function createCharacter(canvas: HTMLCanvasElement) {
             break;
           case 'blep':
             Object.assign(target, { tongue: 1, grin: 0, mouth: 1 });
-            break;
-          case 'cross':
-            Object.assign(target, { stray: -1, browLift: 3 });
-            look = { x: 0, y: 0.2 };
             break;
           case 'wiggle':
             target.lean = Math.sin(share * Math.PI * 8) * 4;
