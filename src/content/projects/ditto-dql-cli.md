@@ -1,6 +1,7 @@
 ---
 title: Ditto DQL CLI
 summary: A terminal sandbox for testing DQL queries.
+icon: terminal
 status: old
 started: 2025-10-02
 updated: 2026-01-29

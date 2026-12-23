@@ -165,7 +165,7 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 .body.doc { padding: 1.25rem clamp(1.1rem, 4vw, 2rem) 1.75rem; }
 .body > p:first-child { margin-top: 0; }
 .body > .button { margin-top: 0.5rem; }
-.rolled .body { display: none; }
+.rolled :is(.body, .source) { display: none; }
 .rolled .bar { border-bottom: 0; }
 [data-name='/about'] h1 { margin: 0 0 0.4rem; font-size: clamp(1.75rem, 8vw, 2.25rem); line-height: 1.1; }
 [data-name='/about'] p { margin: 0.7rem 0 0; }
@@ -176,8 +176,6 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 .rows li:last-child { border: 0; }
 .rows .meta { display: block; }
 .rows p { margin: 0; font-size: 0.8125rem; }
-.site .body { padding: 0; }
-iframe { display: block; width: 100%; height: 70vh; border: 0; }
 
 /* Terminal */
 [data-name='#terminal'] .body { height: 17rem; overflow: auto; background: #000; color: #fff; font: 0.8125rem/1.5 var(--mono); }
@@ -203,6 +201,19 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
 .pad button:last-child { flex: 2; }
 .pad button:hover, .pad button:focus-visible, .new:hover, .new:focus-visible { background: #000; color: #fff; }
 .pad .done { border-color: #aaa; color: #aaa; }
+
+/* Projects */
+.source { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; margin: 1rem 0; padding: 0.5rem 0.75rem; border: var(--line); font: 0.75rem/1.6 var(--mono); }
+.source .button { padding: 0.15rem 0.8rem; font: 0.8125rem/1.5 var(--ui); }
+.source .button:hover, .source .button:focus-visible { background: #000; }
+.window .source { margin: 0; padding: 0.4rem 1.1rem; border-width: 0 0 2px; }
+.doc .out { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0.25rem 0; }
+.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(192px, 1fr)); gap: 1rem; margin-top: 0.75rem; }
+.doc .steps img { box-sizing: content-box; max-width: none; margin: 0; image-rendering: pixelated; }
+.doc .steps h3 { margin: 0.6rem 0 0; }
+.steps p { margin: 0.1rem 0 0; font-size: 0.875rem; }
+[data-name='/projects'] .body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem 0.5rem; padding: 1.75rem 1rem; }
+[data-name='/projects'] .icon { width: auto; }
 
 /* LinkedIn and GitHub */
 :is([data-name^='https://www.linkedin.com'], [data-name='https://github.com/skylerjokiel']) .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; padding: 0.6rem; background: #ddd; }
@@ -247,11 +258,13 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
 .icons { display: flex; gap: 0.75rem 0.25rem; }
 .icon { width: 5.5rem; font: 0.75rem/1.4 var(--ui); text-align: center; text-decoration: none; }
 .icon:hover, .icon:focus-visible { background: none; outline: 0; }
-.icon svg { display: block; margin: 0 auto 3px; fill: #fff; stroke: #000; stroke-width: 1.5; filter: drop-shadow(2px 2px 0 #000); }
-.icon .ink { fill: #000; stroke: none; }
-.icon .light { fill: none; stroke: #fff; }
+.art { fill: #fff; stroke: #000; stroke-width: 1.5; }
+.art .ink { fill: #000; stroke: none; }
+.art .light { fill: none; stroke: #fff; }
+.icon .art { display: block; margin: 0 auto 3px; filter: drop-shadow(2px 2px 0 #000); }
+.icon.on .art { filter: invert(1); }
 .icon span { white-space: nowrap; padding: 1px 5px; background: #fff; color: #000; }
-.icon:hover span, .icon:focus-visible span { background: #000; color: #fff; }
+.icon:hover span, .icon:focus-visible span, .icon.on span { background: #000; color: #fff; }
 
 /* Desktop mode needs this much room; see `desktop.ts`. */
 @media (max-width: 999px) {
@@ -285,11 +298,11 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
   .body { overflow: auto; }
   .opened { left: calc(150px + var(--step) * 34px); top: calc(20px + var(--step) * 26px); width: 680px; max-height: min(calc(100vh - 13rem), 46rem); }
   .readme { height: 46rem; } /* The same size before and after the text loads. */
-  .site { width: 760px; }
   .dialog { width: 400px; }
   .icons { position: absolute; right: 12px; top: 24px; bottom: 8px; flex-flow: column wrap-reverse; }
   [data-name='/about'] { left: 30px; top: 28px; width: 460px; }
   [data-name='/blog'] { left: 510px; top: 60px; width: 390px; }
+  [data-name='/projects'] { left: 130px; top: 90px; width: 460px; }
   [data-name='#sudoku'] { left: 560px; top: 200px; width: 330px; }
   [data-name='#terminal'] { left: 300px; top: 300px; width: 540px; }
   [data-name='https://github.com/skylerjokiel'] { left: 130px; top: 24px; width: 780px; }
