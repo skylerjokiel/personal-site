@@ -1,0 +1,518 @@
+import type { Doodle } from '../doodle';
+import { EFFECTS, PARTS, PLACES, PROPERTIES, THEMES } from './vocabulary.js';
+
+/** One thing to do. What each field means depends on `do`; see `api/assistant.js`. */
+export interface Action {
+  do: string;
+  target?: string;
+  property?: string;
+  value?: string;
+}
+
+export interface Desktop {
+  desk: HTMLElement;
+  create(name: string, title: string, ...content: Node[]): HTMLElement;
+  reveal(win: HTMLElement): void;
+  /** The drawing window's paper. */
+  doodle: Doodle;
+  /** Puts the windows, the Sudoku and the drawing back as they were on the first visit. */
+  restart(): void;
+}
+
+type Undo = () => void;
+/** What a request did: how to undo it, and which parts to do again after a refresh. */
+interface Step {
+  undo: Undo[];
+  redo: Action[];
+}
+
+/** The only functions allowed in a style value. Notably, nothing that loads a file. */
+const FUNCTIONS =
+  /^(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix|(repeating-)?(linear|radial|conic)-gradient|blur|brightness|contrast|drop-shadow|grayscale|hue-rotate|invert|saturate|sepia)$/;
+/** The smallest and largest sizes that keep the page usable, in pixels unless the property has no unit. */
+const LIMITS: Record<string, [number, number]> = {
+  'font-size': [9, 40],
+  'letter-spacing': [-2, 12],
+  'line-height': [0.9, 40],
+  'border-width': [0, 16],
+  'border-radius': [0, 60],
+  opacity: [0.25, 1],
+  scale: [0.5, 1.6],
+  width: [240, 1100],
+  height: [120, 900],
+};
+const PIXELS: Record<string, number> = { px: 1, rem: 16, em: 16, pt: 4 / 3, '%': 0.16 };
+
+const root = document.documentElement;
+const slug = (text = '') => text.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Checks a style before it's used, and pulls extreme sizes back into range. */
+export function safeStyle(property: string, value: string) {
+  value = value.trim().replace(/\s*!important$/i, '').replace(/;$/, '');
+  if (property === 'rotate') value = value.replace(/^(-?[\d.]+)\s*(°|degrees?)?$/i, '$1deg');
+  // Mirrored, which is the only time that two sizes are fine.
+  if (property === 'scale' && /^(-1[ ,]+1|1[ ,]+-1|-1([ ,]+-1)?)$/.test(value)) return value.replace(/[ ,]+/, ' ');
+  if (!PROPERTIES.includes(property) || !value || value.length > 160 || /[;{}\\<>@!]|\/\*/.test(value)) return;
+  if ([...value.matchAll(/([\w-]*)\(/g)].some(([, name]) => !FUNCTIONS.test(name.toLowerCase()))) return;
+  const limit = LIMITS[property];
+  const size = limit && value.match(/^(-?[\d.]+)([a-z%]*)$/i);
+  if (size) {
+    const unit = size[2].toLowerCase();
+    const bare = ['opacity', 'scale', 'line-height'].includes(property) && !unit;
+    const share = ['opacity', 'scale'].includes(property) && unit === '%';
+    const pixels = Number(size[1]) * (bare ? 1 : share ? 0.01 : (PIXELS[unit] ?? 1));
+    const clamped = Math.min(limit[1], Math.max(limit[0], pixels));
+    value = bare || share ? String(clamped) : `${clamped}px`;
+  } else if (limit && !/^[a-z-]+$/i.test(value)) return; // Several sizes at once, or a calculation.
+  // A strong blur would hide everything.
+  if (property === 'filter') value = value.replace(/blur\([^)]*\)/gi, 'blur(1.5px)');
+  return CSS.supports(property, value) ? value : undefined;
+}
+
+/** Carries out actions on this tab's copy of the site. A refresh does the ones in `saved` again. */
+export function createActions({ desk, create, reveal, restart, doodle }: Desktop, saved: Action[][] = []) {
+  const sheet = document.head.appendChild(document.createElement('style'));
+  const styles = new Map<string, string>();
+  /** One entry for each request, so that "undo" takes back all of it. */
+  const history: Step[] = [];
+  let notes = 0;
+
+  const windows = () => [...desk.querySelectorAll<HTMLElement>('.window')];
+  const titleOf = (win: HTMLElement) => win.getAttribute('aria-label')!;
+  const openWindows = () =>
+    windows()
+      .filter((win) => !win.hidden)
+      .sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex));
+
+  /** Everything that can be opened: icons first, then posts and projects. */
+  function links() {
+    const found = new Map<string, HTMLAnchorElement>();
+    for (const link of desk.querySelectorAll<HTMLAnchorElement>('.icons .icon, [data-name="/projects"] .icon, [data-name="/blog"] .index a')) {
+      const name = link.textContent!.trim();
+      if (!found.has(name) && !link.closest('.helper') && link.getAttribute('href') !== '#assistant') found.set(name, link);
+    }
+    return found;
+  }
+
+  /** The closest match for a name: exact, then the start, then anywhere in it. */
+  function match<T>(items: [string, T][], wanted = '') {
+    const name = slug(wanted);
+    if (!name) return;
+    const tests = [(item: string) => item === name, (item: string) => item.startsWith(name), (item: string) => item.includes(name) || (item.length > 3 && name.includes(item))];
+    for (const test of tests) {
+      const hit = items.find(([item]) => test(slug(item)));
+      if (hit) return hit[1];
+    }
+  }
+
+  function findWindow(name = '') {
+    const open = openWindows();
+    if (/^(front|this|current|it)?$/.test(slug(name))) return open[0];
+    const link = match([...links()], name);
+    return match(open.map((win) => [titleOf(win), win]), name) ?? (link && open.find((win) => win.dataset.name === link.getAttribute('href')));
+  }
+
+  /** The name of a part of the desktop, forgiving a missing "s", as in "window" or "title bar". */
+  function findPart(name = '') {
+    const wanted = name.trim().toLowerCase();
+    return [wanted, `${wanted}s`].find((part) => Object.hasOwn(PARTS, part));
+  }
+
+  function render() {
+    sheet.textContent = [...styles].map(([key, value]) => {
+      const [selector, property] = key.split('|');
+      return `${selector} { ${property}: ${value} !important; }`;
+    }).join('\n');
+  }
+
+  function setTheme(name: string): Undo {
+    const before = root.dataset.theme;
+    // A theme is a whole look, so it replaces any one-off styles.
+    const old = [...styles];
+    styles.clear();
+    render();
+    if (name === 'original') delete root.dataset.theme;
+    else root.dataset.theme = slug(name);
+    return () => {
+      if (before) root.dataset.theme = before;
+      else delete root.dataset.theme;
+      styles.clear();
+      for (const [key, value] of old) styles.set(key, value);
+      render();
+    };
+  }
+
+  function style(target: string, property: string, value: string): Undo | undefined {
+    const named = findPart(target);
+    const part = PARTS[named as keyof typeof PARTS];
+    const win = part ? undefined : findWindow(target);
+    // After a refresh, windows go by the name they have in the code, open or not.
+    const code = /^(#|\/|https?:)/.test(target) ? target : win?.dataset.name;
+    let selector = part ?? (code && `.desk [data-name="${CSS.escape(code)}"]`);
+    const safe = safeStyle(property, value);
+    if (!selector || !safe) return;
+    // The page itself holds everything in place, so it only takes colors.
+    if (part === 'body' && !['background', 'color'].includes(property)) selector = '.desk';
+    // These add up when things are inside each other, so apply them once.
+    if (part === PARTS.everything && ['opacity', 'filter', 'rotate', 'scale'].includes(property)) selector = '.desk .window';
+    if (['width', 'height'].includes(property) && !code && named !== 'windows') return;
+    // The insides of some windows have a color of their own.
+    if (!part && ['background', 'color'].includes(property)) selector += `, ${selector} .body`;
+    if (part === PARTS.windows && property === 'color') selector += ', .desk .window .body a';
+    const key = `${selector}|${property}`;
+    const before = styles.get(key);
+    styles.delete(key); // The newest goes last, where it wins.
+    styles.set(key, safe);
+    render();
+    return () => {
+      if (before) styles.set(key, before);
+      else styles.delete(key);
+      render();
+    };
+  }
+
+  function move(win: HTMLElement, place: string): Undo {
+    const { left, top } = win.style;
+    const box = win.getBoundingClientRect();
+    const area = desk.getBoundingClientRect();
+    const gap = 16;
+    const x = place.includes('left') ? gap : place.includes('right') ? area.width - box.width - gap - 100 : (area.width - box.width) / 2;
+    const y = place.includes('top') ? gap : place.includes('bottom') ? area.height - box.height - gap : Math.max(gap, (area.height - box.height) / 2);
+    const now = getComputedStyle(win);
+    // Start from where it is, so that it slides.
+    Object.assign(win.style, { left: now.left, top: now.top });
+    win.offsetWidth;
+    win.classList.add('sliding');
+    setTimeout(() => win.classList.remove('sliding'), 600);
+    win.style.left = `${parseFloat(now.left) + area.left + x - box.left}px`;
+    win.style.top = `${parseFloat(now.top) + area.top + y - box.top}px`;
+    return () => Object.assign(win.style, { left, top });
+  }
+
+  /** Changes words on the page. Plain text only, so it can't add anything else. */
+  function rewrite(find: string, text: string, areas = [desk, document.querySelector('.menu')!]): Undo | undefined {
+    const wanted = find.trim();
+    if (wanted.length < 2) return;
+    const pattern = new RegExp(wanted.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'gi');
+    const changed: [Text, string][] = [];
+    for (const area of areas) {
+      const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode() && changed.length < 60) {
+        const node = walker.currentNode as Text;
+        if (node.parentElement!.closest('.helper, [role=log], .grid, time')) continue;
+        const next = node.data.replace(pattern, () => text.slice(0, 200));
+        if (next !== node.data) {
+          changed.push([node, node.data]);
+          node.data = next;
+        }
+      }
+    }
+    return changed.length ? () => changed.forEach(([node, before]) => (node.data = before)) : undefined;
+  }
+
+  function note(title: string, text: string, name = `#note-${notes + 1}`): Undo {
+    notes = Math.max(notes, Number(name.slice(6)) || 0);
+    const page = Object.assign(document.createElement('p'), { textContent: text.slice(0, 1500), className: 'note' });
+    const win = create(name, title.slice(0, 60) || 'Note', page);
+    win.classList.add('dialog');
+    reveal(win);
+    return () => win.querySelector<HTMLElement>('.close')?.click();
+  }
+
+  let snowing = 0;
+  function effect(name: string): Undo | undefined {
+    const stop = () => {
+      cancelAnimationFrame(snowing);
+      document.querySelector('.snow')?.remove();
+      document.querySelector('.blue-screen')?.remove();
+      root.classList.remove('scan-lines');
+    };
+    if (name === 'stop') return stop(), () => {};
+    if (name === 'scan lines') return root.classList.add('scan-lines'), stop;
+    if (name === 'blue screen') return blueScreen(), stop;
+    if (still()) return;
+    if (name === 'snow') return snow(), stop;
+    const moving = name === 'shake' ? [desk] : openWindows();
+    const frames =
+      name === 'shake'
+        ? ['0', '-8px 4px', '7px -5px', '-6px -3px', '5px 4px', '-3px 1px', '0'].map((translate) => ({ translate }))
+        : [{ rotate: '0deg' }, { rotate: '360deg' }];
+    // Rotating with the page's own `translate` keeps dragged windows where they are.
+    for (const item of moving) item.animate(frames, { duration: name === 'shake' ? 600 : 900, easing: 'steps(14)' });
+    return () => {};
+  }
+
+  function blueScreen() {
+    if (document.querySelector('.blue-screen')) return;
+    const screen = document.createElement('button');
+    screen.type = 'button';
+    screen.className = 'blue-screen';
+    screen.append(
+      Object.assign(document.createElement('b'), { textContent: 'Lefty' }),
+      'A fatal exception has occurred because this is not Windows 95.\nThe current assistant will be sarcastic about it.\n\n* Press any key to pretend this never happened.\n* No work was lost, because you were not doing any.\n\nPress any key to continue _',
+    );
+    const done = (event: Event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      screen.remove();
+      removeEventListener('keydown', done, true);
+    };
+    screen.addEventListener('click', done);
+    addEventListener('keydown', done, true);
+    document.body.append(screen);
+    screen.focus();
+  }
+
+  function snow() {
+    document.querySelector('.snow')?.remove();
+    const canvas = Object.assign(document.createElement('canvas'), { className: 'snow', width: innerWidth / 4, height: innerHeight / 4 });
+    document.body.append(canvas);
+    const context = canvas.getContext('2d')!;
+    const flakes = Array.from({ length: 130 }, () => ({ x: Math.random() * canvas.width, y: -Math.random() * canvas.height, speed: 0.15 + Math.random() * 0.35 }));
+    const end = performance.now() + 25_000;
+    const fall = (now: number) => {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      let left = 0;
+      for (const flake of flakes) {
+        flake.y += flake.speed;
+        if (flake.y > canvas.height) {
+          if (now > end) continue;
+          flake.y = 0;
+        }
+        left++;
+        const x = Math.round(flake.x + Math.sin(flake.y / 9) * 3);
+        context.fillStyle = '#000';
+        context.fillRect(x, Math.round(flake.y) + 1, 1, 1);
+        context.fillStyle = '#fff';
+        context.fillRect(x, Math.round(flake.y), 1, 1);
+      }
+      if (left) snowing = requestAnimationFrame(fall);
+      else canvas.remove();
+    };
+    snowing = requestAnimationFrame(fall);
+  }
+
+  /** Types a command into the terminal for everyone to see. */
+  async function terminal(command: string) {
+    const win = desk.querySelector<HTMLElement>('[data-name="#terminal"]')!;
+    const input = win.querySelector('input')!;
+    reveal(win);
+    input.value = '';
+    for (const letter of command.slice(0, 80)) {
+      input.value += letter;
+      await wait(still() ? 0 : 45);
+    }
+    await wait(150);
+    win.querySelector('form')!.requestSubmit();
+  }
+
+  /** Plays the puzzle, one cell at a time. Besides the words below, it takes numbers to fill the grid with, over and over. */
+  async function sudoku(what: string): Promise<boolean> {
+    const way = /wrong|incorrect|bad/.test(what) ? 'wrong' : (what.match(/^(new|hint|solve|random|clear|[1-6]{1,36})$/)?.[0] ?? '');
+    if (!way) return false;
+    const win = desk.querySelector<HTMLElement>('[data-name="#sudoku"]')!;
+    reveal(win);
+    // A solved puzzle is locked, so carry on with a fresh one.
+    if (way === 'new' || win.classList.contains('solved')) win.querySelector<HTMLElement>('.new')!.click();
+    if (way === 'new') return true;
+    const cells = [...win.querySelectorAll<HTMLElement>('.grid button')];
+    const keys = [...win.querySelectorAll<HTMLElement>('.pad button')];
+    const answer = solve(cells.map((cell) => (cell.classList.contains('given') ? Number(cell.textContent) : 0)));
+    const any = (count: number) => Math.floor(Math.random() * count);
+    let blanks = cells.flatMap((cell, index) => (cell.classList.contains('given') ? [] : [index]));
+    if (way === 'hint') {
+      blanks = blanks.filter((index) => Number(cells[index].textContent) !== answer[index]);
+      blanks = [blanks[any(blanks.length)]];
+    }
+    for (const [turn, index] of blanks.entries()) {
+      const digit =
+        way === 'clear' ? 0 : way === 'random' ? 1 + any(6) : way === 'wrong' ? 1 + ((answer[index] + any(5)) % 6) : /\d/.test(way) ? Number(way[turn % way.length]) : answer[index];
+      if (Number(cells[index].textContent) === digit) continue;
+      if (win.hidden || win.classList.contains('solved')) break;
+      cells[index].click();
+      await wait(still() ? 0 : 90);
+      keys[digit ? digit - 1 : 6].click(); // The last key erases.
+      await wait(still() ? 0 : 60);
+    }
+    return true;
+  }
+
+  /** Draws in the drawing window. The shapes are in `value`, unless the AI put them in another field. */
+  async function draw({ target = '', property = '', value = '' }: Action): Promise<Undo | undefined> {
+    const win = desk.querySelector<HTMLElement>('[data-name="#doodle"]')!;
+    reveal(win);
+    const fields = [value, target, property];
+    if (fields.some((field) => /^(clear|erase|empty)$/i.test(field.trim()))) return doodle.clear();
+    const add = fields.some((field) => /^add$/i.test(field.trim()));
+    for (const field of fields) {
+      const undo = await doodle.draw(field, add);
+      if (undo) return undo;
+    }
+  }
+
+  /** Does one thing. Returns how to undo it, or nothing if it couldn't be done. */
+  async function perform(action: Action): Promise<Undo | undefined> {
+    const target = action.target ?? '';
+    const value = action.value ?? '';
+    const plain = value.trim().toLowerCase();
+    switch (action.do) {
+      case 'open': {
+        const link = match([...links()], target);
+        if (!link) return;
+        // Opening something again brings it to the front.
+        link.click();
+        return () => {};
+      }
+      case 'close': {
+        const doomed = /^(all|everything|windows|all-windows)$/.test(slug(target)) ? openWindows() : [findWindow(target)];
+        if (!doomed[0]) return;
+        for (const win of doomed) win!.querySelector<HTMLElement>('.close')!.click();
+        const kept = doomed.filter((win) => win!.isConnected) as HTMLElement[];
+        return () => kept.reverse().forEach(reveal);
+      }
+      case 'move': {
+        const win = findWindow(target);
+        return win && PLACES.includes(plain) ? move(win, plain) : undefined;
+      }
+      case 'terminal':
+        if (!value.trim()) return;
+        await terminal(value.trim());
+        return () => {};
+      case 'sudoku':
+        return (await sudoku(plain || target.trim().toLowerCase())) ? () => {} : undefined;
+      case 'draw':
+        return draw(action);
+      default:
+        return change(action);
+    }
+  }
+
+  /** The changes that last, which can be done again after a refresh. */
+  function change(action: Action, name?: string): Undo | undefined {
+    const target = action.target ?? '';
+    const value = action.value ?? '';
+    // The AI sometimes puts the name in the wrong field.
+    const either = (names: string[], act: (name: string) => Undo | undefined) => {
+      const name = [value, target, action.property ?? ''].map((text) => text.trim().toLowerCase()).find((name) => names.includes(name));
+      return name ? act(name) : undefined;
+    };
+    switch (action.do) {
+      case 'style':
+        return style(target, (action.property ?? '').trim().toLowerCase(), value);
+      case 'theme':
+        return either(THEMES, setTheme);
+      case 'effect':
+        return either(EFFECTS, effect);
+      case 'rewrite':
+        return rewrite(target, value);
+      case 'note':
+        return value.trim() ? note(target, value, name) : undefined;
+    }
+  }
+
+  /** How to do an action again after a refresh, if it's one that lasts. */
+  function lasting(action: Action): Action[] {
+    if (action.do === 'style') return [{ ...action, target: findPart(action.target) ? action.target : findWindow(action.target)?.dataset.name }];
+    if (action.do === 'note') return [{ ...action, property: `#note-${notes}` }];
+    if (action.do === 'effect') return /snow|shake|spin|blue/i.test(`${action.value} ${action.target} ${action.property}`) ? [] : [action];
+    return ['theme', 'rewrite'].includes(action.do) ? [action] : [];
+  }
+
+  function undo() {
+    const step = history.pop();
+    step?.undo.reverse().forEach((undo) => undo());
+    return Boolean(step);
+  }
+
+  /** Puts everything back as it was on the first visit. */
+  function reset() {
+    while (undo());
+    setTheme('original');
+    effect('stop');
+    restart();
+  }
+
+  // Do what was done before the refresh.
+  for (const redo of saved) {
+    const undo = redo.map((action) => change(action, action.property)).filter((undo) => undo !== undefined);
+    if (undo.length) history.push({ undo, redo });
+  }
+
+  return {
+    findWindow,
+    undo,
+    reset,
+    /** Does each action in turn and says which ones didn't work. */
+    async run(actions: Action[], before: (action: Action) => void) {
+      const step: Step = { undo: [], redo: [] };
+      const failed: Action[] = [];
+      for (const action of actions.slice(0, 8)) {
+        before(action);
+        if (action.do === 'undo') undo();
+        else if (action.do === 'reset') reset();
+        else if (action.do !== 'leave') {
+          const undo = await perform(action);
+          if (undo) {
+            step.undo.push(undo);
+            step.redo.push(...lasting(action));
+          } else failed.push(action);
+        }
+        await wait(still() ? 0 : 220);
+      }
+      // Opening things needs no undoing, so only remember requests that changed something.
+      if (actions.some((action) => ['close', 'move', 'draw', 'style', 'theme', 'effect', 'rewrite', 'note'].includes(action.do)) && step.undo.length) history.push(step);
+      return failed;
+    },
+    /** Changes the words in a page that finished loading after the refresh. */
+    catchUp(win: HTMLElement) {
+      for (const { undo, redo } of history)
+        for (const action of redo) {
+          const back = action.do === 'rewrite' && rewrite(action.target ?? '', action.value ?? '', [win]);
+          if (back) undo.push(back);
+        }
+    },
+    /** What to do again after a refresh. Notes that were closed stay closed. */
+    lasting: () =>
+      history
+        .map(({ redo }) => redo.filter((action) => action.do !== 'note' || desk.querySelector(`[data-name="${action.property}"]`)))
+        .filter((redo) => redo.length),
+    /** What the AI needs to know about the desktop right now. */
+    describe() {
+      const open = openWindows();
+      const text = (win?: HTMLElement | null) => win?.querySelector('.body')?.textContent!.replace(/\s+/g, ' ').trim() ?? '';
+      const named = (name: string) => desk.querySelector<HTMLElement>(`[data-name^="${name}"]`);
+      return {
+        items: [...links().keys()].join(', '),
+        open: open.map(titleOf).join(', '),
+        front: open[0] ? `${titleOf(open[0])}: ${text(open[0])}`.slice(0, 3500) : '',
+        about: `${text(named('/about'))} ${text(named('https://www.linkedin.com'))}`.slice(0, 2500),
+        theme: root.dataset.theme ?? 'original',
+        drawing: doodle.describe().slice(-2500),
+      };
+    },
+  };
+}
+
+/** Solves a 6 by 6 puzzle by trying numbers in turn. 0 is an empty cell. */
+export function solve(cells: number[]): number[] {
+  const at = cells.indexOf(0);
+  if (at < 0) return cells;
+  const [row, column] = [Math.floor(at / 6), at % 6];
+  for (let digit = 1; digit <= 6; digit++) {
+    const clash = cells.some((value, other) => {
+      if (value !== digit) return false;
+      const [otherRow, otherColumn] = [Math.floor(other / 6), other % 6];
+      return (
+        otherRow === row ||
+        otherColumn === column ||
+        (Math.floor(otherRow / 2) === Math.floor(row / 2) && Math.floor(otherColumn / 3) === Math.floor(column / 3))
+      );
+    });
+    if (clash) continue;
+    const solved = solve(cells.with(at, digit));
+    if (solved.length) return solved;
+  }
+  return [];
+}
