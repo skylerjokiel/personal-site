@@ -187,9 +187,12 @@ export function createCharacter(canvas: HTMLCanvasElement) {
       line(x, y + size, x + size, y + size, 1);
     }
 
+    const shiny = document.documentElement.dataset.theme === 'windows-xp';
     for (let at = 0; at < pixels.length; at++) {
       const shade = pixels[at] === 2 ? 255 : 0;
-      image.data.set([shade, shade, shade, pixels[at] ? 255 : 0], at * 4);
+      // Blue plastic, lighter at the top, to match Windows XP.
+      const tint = shiny ? (shade ? [255 - at / 95, 255 - at / 190, 255] : [16, 42, 110]) : [shade, shade, shade];
+      image.data.set([...tint, pixels[at] ? 255 : 0], at * 4);
     }
     context.putImageData(image, 0, 0);
   }

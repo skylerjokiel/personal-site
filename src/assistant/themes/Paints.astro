@@ -1,0 +1,19 @@
+---
+/** Shiny fills for the desktop icons in the Windows XP theme. `windows-xp.css` refers to them by name. */
+const paints = {
+  white: ['#ffffff', '#c8d8f0'],
+  gray: ['#fbfaf5', '#b9b6a6'],
+  yellow: ['#fff3b0', '#efb52e'],
+  blue: ['#9cc8ff', '#1f5fd0'],
+  red: ['#ff9d7a', '#c23415'],
+  green: ['#b8e986', '#3f8f27'],
+};
+---
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <defs>
+    {Object.entries(paints).map(([name, [light, dark]]) => (
+      <linearGradient id={`xp-${name}`} x1="0" y1="0" x2="0.6" y2="1"><stop stop-color={light} /><stop offset="1" stop-color={dark} /></linearGradient>
+    ))}
+  </defs>
+</svg>

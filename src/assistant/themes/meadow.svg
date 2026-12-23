@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#2f6fd6"/><stop offset=".45" stop-color="#6fa8ee"/><stop offset=".72" stop-color="#cfe5fb"/></linearGradient>
+    <linearGradient id="far" x2="0" y2="1"><stop stop-color="#8fc46a"/><stop offset=".5" stop-color="#5e9e3e"/></linearGradient>
+    <linearGradient id="near" x1=".2" x2=".5" y2="1"><stop stop-color="#a6d64a"/><stop offset=".45" stop-color="#5fae2a"/><stop offset="1" stop-color="#2f7d1c"/></linearGradient>
+    <radialGradient id="shade"><stop stop-color="#1f5f18" stop-opacity=".5"/><stop offset="1" stop-color="#1f5f18" stop-opacity="0"/></radialGradient>
+    <filter id="soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="13"/></filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v1000H0z"/>
+  <g fill="#fff" filter="url(#soft)">
+    <path opacity=".9" d="M180 290c10-50 80-60 110-30 30-60 140-60 160 0 60-20 110 10 110 50-90 25-290 25-380-20z"/>
+    <path opacity=".85" d="M940 190c30-40 90-40 120-10 40-50 130-40 150 10 70-10 120 20 110 50-120 20-300 10-380-50z"/>
+    <path opacity=".6" d="M620 440c60-30 130-20 170 0 60-20 130-5 150 20-90 20-240 20-320-20zM1240 420c50-25 130-20 190 5 40 0 70 10 80 25-90 15-200 10-270-30z"/>
+    <path opacity=".5" d="M-40 500c80-30 180-20 260 10-80 25-190 25-260-10z"/>
+  </g>
+  <path fill="url(#far)" d="M0 690c250-70 470-60 720 0s560 30 880-50v360H0z"/>
+  <path fill="url(#near)" d="M0 880c280-20 480-210 840-215 330-5 520 90 760 125v210H0z"/>
+  <ellipse cx="420" cy="960" rx="520" ry="130" fill="url(#shade)"/>
+  <ellipse cx="1330" cy="930" rx="420" ry="110" fill="url(#shade)"/>
+</svg>

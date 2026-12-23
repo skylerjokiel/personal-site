@@ -18,7 +18,7 @@ const PARTS: [RegExp, string][] = [
   [/links?/, 'links'],
   [/headings?|titles?/, 'headings'],
   [/terminal/, 'terminal'],
-  [/windows?(?! ?95)/, 'windows'],
+  [/windows?(?! ?(95|xp))/, 'windows'],
   [/text|font|words|letters/, 'text'],
 ];
 const FONTS: [RegExp, string][] = [
@@ -45,6 +45,11 @@ export function answerOffline(message: string): Reply {
   const text = message.toLowerCase().replace(/[’]/g, "'").trim();
   const reply = (say: string, mood: Mood = 'goofy', ...actions: Action[]): Reply => ({ say, mood, actions });
   let found: RegExpMatchArray | null;
+
+  // Before "original", which on its own means the site's normal look.
+  if (/\bmacintosh\b|system (1|one)\b|\b(original|first|classic|old|vintage|1984) (apple )?mac\b|\bmac (theme|look|style|mode)|(like|into) an? (\w+ )?mac\b/.test(text))
+    return reply('The very first one. It has 128K, so please think small thoughts.', 'dreamy', { do: 'theme', value: 'macintosh' });
+  if (/\b(win(dows)? ?)?xp\b/.test(text)) return reply('So round. So blue. I want to roll down that hill.', 'happy', { do: 'theme', value: 'windows xp' });
 
   if (/\bundo\b|take (that|it) back/.test(text)) return reply('Undone. We will never speak of it again.', 'neutral', { do: 'undo' });
   if (/\b(reset|restore|put (it|everything|things) back|back to normal|original|start over)\b/.test(text))
@@ -117,4 +122,4 @@ export function answerOffline(message: string): Reply {
   return reply(`My thinking part is offline, so that one's beyond me. ${HELP}`, 'sad');
 }
 
-const HELP = 'Try "make the background blue", "open LinkedIn", "run ls in the terminal", "solve the Sudoku" or "make it look like Windows 95". "Reset" puts it all back.';
+const HELP = 'Try "make the background blue", "open LinkedIn", "run ls in the terminal", "solve the Sudoku" or "make it look like Windows XP". "Reset" puts it all back.';

@@ -1,7 +1,10 @@
 import './assistant.css';
+import './themes/macintosh.css';
+import './themes/windows-xp.css';
 import { createActions, type Action, type Desktop } from './actions';
 import { createCharacter, type Mood } from './character';
 import { answerOffline, type Reply } from './offline';
+import { startMenus } from './themes/menus';
 
 /** What Lefty says when a window comes to the front, once each, with things to tap in reply. */
 const NUDGES: Record<string, [say: string, mood: Mood, ...chips: string[]]> = {
@@ -60,6 +63,11 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
   let typing = 0;
   let quietSince = performance.now();
   let met = remember();
+
+  startMenus(desk, {
+    undo: () => void (actions.undo() || say('Nothing to undo. You must be very careful.', 'dreamy')),
+    reset: actions.reset,
+  });
 
   function remember(value?: string) {
     try {

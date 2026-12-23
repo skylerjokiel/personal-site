@@ -21,4 +21,4 @@ interface Props {
 }
 ---
 
-<svg class="art" viewBox="0 0 32 32" width="44" height="44" aria-hidden="true" set:html={art[Astro.props.kind]} />
+<svg class="art" data-kind={Astro.props.kind} viewBox="0 0 32 32" width="44" height="44" aria-hidden="true" set:html={art[Astro.props.kind]} />

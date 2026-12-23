@@ -1,0 +1,57 @@
+/* Theme: Macintosh. The 1984 original: sharper than the site's own look, with thin lines, a black-and-white desktop, a screen with round corners and menus that work. */
+.mac-menus { display: none; }
+
+[data-theme=macintosh][data-mode=windows] {
+  --text: Geneva, Verdana, sans-serif;
+  --mono: Monaco, 'Courier New', monospace;
+  --line: 1px solid #000;
+  --dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h2v2H0z'/%3E%3Cpath d='M0 0h1v1H0zM1 1h1v1H1z'/%3E%3C/svg%3E");
+
+  body { background: var(--dither); font-size: 0.8125rem; }
+  body::before { content: ''; position: fixed; inset: 0; z-index: 150000; border-radius: 12px; box-shadow: 0 0 0 20px #000; pointer-events: none; }
+
+  .menu { height: 1.375rem; padding: 0 0.9rem; font-size: 0.8125rem; }
+  .menu > button { display: none; }
+  .desk { inset: 1.375rem 0 0; }
+  .mac-menus, .mac-menus:hover { display: flex; background: none; color: #000; }
+  .mac-menus details { position: relative; }
+  .mac-menus summary { display: flex; align-items: center; height: 100%; padding: 0 0.6rem; list-style: none; cursor: inherit; }
+  .mac-menus summary::-webkit-details-marker { display: none; }
+  .mac-menus :hover { background: none; color: #000; }
+  .mac-menus :is(summary:hover, summary:focus-visible, [open] > summary) { background: #000; color: #fff; }
+  .mac-menus div { position: absolute; top: 100%; left: 0; padding: 2px 0; border: var(--line); background: #fff; box-shadow: 1px 1px 0 #000; }
+  .mac-menus div:hover { background: #fff; }
+  .mac-menus div button { width: 100%; padding: 0.1rem 1.5rem 0.1rem 1.3rem; cursor: inherit; white-space: nowrap; }
+  .mac-menus div button:is(:hover, :focus-visible) { background: #000; color: #fff; }
+  .mac-menus .checked::before { content: '\2713'; width: 0.9rem; margin-left: -0.9rem; font-family: sans-serif; }
+
+  .window { box-shadow: 1px 1px 0 #000; }
+  .bar { height: 1.25rem; padding: 3px 1px; }
+  .front .bar { background: repeating-linear-gradient(#000 0 1px, #fff 1px 2px) content-box; }
+  .title { padding: 0 0.45rem; font-size: 0.75rem; line-height: 1.125rem; }
+  .bar .close { left: 8px; width: 11px; height: 11px; box-shadow: 0 0 0 1px #fff; }
+  .window:not(.front) .close { visibility: hidden; }
+  .window .source { border-width: 0 0 1px; }
+
+  :is(.button, .pad button, .chips button, .balloon form button) { border-radius: 8px; }
+  .balloon { border-radius: 8px; box-shadow: 1px 1px 0 #000; font-size: 0.8125rem; }
+  .balloon::after { top: calc(100% - 1.5px); }
+  .below .balloon::after { bottom: calc(100% - 1.5px); }
+
+  .art { width: 36px; height: 36px; stroke-width: 1; }
+  /* A white edge, to stand out from the dots. */
+  .icon .art { filter: drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff) drop-shadow(0 -1px #fff); }
+  .icon.on .art { filter: invert(1); }
+  .icon { font: 0.6875rem/1.3 var(--text); }
+  .icon span { padding: 0 3px; }
+
+  .body::-webkit-scrollbar { width: 16px; height: 16px; }
+  .body::-webkit-scrollbar-track { border-left: var(--line); background: conic-gradient(#000 25%, #fff 0) 0 0 / 2px 2px; }
+  .body::-webkit-scrollbar-thumb { border: var(--line); background: #fff; }
+  .body::-webkit-scrollbar-button:single-button { height: 16px; border: var(--line); border-width: 0 0 1px 1px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15'%3E%3Cpath d='M7.5 2.5l5 5h-3v4h-4v-4h-3z' fill='none' stroke='%23000'/%3E%3C/svg%3E") center / 15px; }
+  .body::-webkit-scrollbar-button:single-button:increment { border-width: 1px 0 0 1px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15'%3E%3Cpath d='M7.5 12.5l5-5h-3v-4h-4v4h-3z' fill='none' stroke='%23000'/%3E%3C/svg%3E"); }
+}
+
+@media print {
+  [data-theme=macintosh] body::before { display: none; }
+}
