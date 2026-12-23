@@ -42,45 +42,45 @@ function findColor(text: string) {
 /** Answers without the AI, by looking for words it knows. Used when the AI can't be reached. */
 export function answerOffline(message: string): Reply {
   const text = message.toLowerCase().replace(/[’]/g, "'").trim();
-  const reply = (say: string, mood: Mood = 'smug', ...actions: Action[]): Reply => ({ say, mood, actions });
+  const reply = (say: string, mood: Mood = 'goofy', ...actions: Action[]): Reply => ({ say, mood, actions });
   let found: RegExpMatchArray | null;
 
   if (/\bundo\b|take (that|it) back/.test(text)) return reply('Undone. We will never speak of it again.', 'neutral', { do: 'undo' });
   if (/\b(reset|restore|put (it|everything|things) back|back to normal|original|start over)\b/.test(text))
-    return reply('Fine. Back to 1984, where everything is one of two colors.', 'annoyed', { do: 'reset' });
-  if (/(go away|leave|get lost|shut up|hide)\b/.test(text)) return reply("I've been dismissed by better operating systems than you.", 'sad', { do: 'leave' });
+    return reply('Back to 1984, where everything is one of two colors. Both are great.', 'happy', { do: 'reset' });
+  if (/(go away|leave|get lost|shut up|hide)\b/.test(text)) return reply("Okay! I'll be in the walls.", 'happy', { do: 'leave' });
 
   if (/win(dows)? ?95|start menu/.test(text)) return reply('Oh. OH. It smells like home in here.', 'happy', { do: 'theme', value: 'windows 95' });
-  if (/dark (mode|theme)|\bdark\b(?! \w+)/.test(text)) return reply('Dark mode. How very 2019 of you.', 'smug', { do: 'theme', value: 'dark' });
-  if (/hacker|matrix|green screen/.test(text)) return reply("You're in. Of what, I couldn't say.", 'smug', { do: 'theme', value: 'green screen' });
+  if (/dark (mode|theme)|\bdark\b(?! \w+)/.test(text)) return reply('Dark mode. How very 2019 of you.', 'goofy', { do: 'theme', value: 'dark' });
+  if (/hacker|matrix|green screen/.test(text)) return reply("You're in. Of what, I couldn't say.", 'goofy', { do: 'theme', value: 'green screen' });
 
   if (/blue ?screen|bsod|crash/.test(text)) return reply('Ah, the classics.', 'happy', { do: 'effect', value: 'blue screen' });
   if (/snow/.test(text)) return reply("It's snowing indoors. This is fine for the hardware.", 'happy', { do: 'effect', value: 'snow' });
   if (/shake|earthquake/.test(text)) return reply('Did you feel that? That was customer service.', 'surprised', { do: 'effect', value: 'shake' });
   if (/spin|barrel roll/.test(text)) return reply('Wheee. I hope you saved your work. You had none.', 'happy', { do: 'effect', value: 'spin' });
-  if (/scan ?lines?|\bcrt\b/.test(text)) return reply('Now it looks like it costs $2,495.', 'smug', { do: 'effect', value: 'scan lines' });
+  if (/scan ?lines?|\bcrt\b/.test(text)) return reply('Now it looks like it costs $2,495.', 'goofy', { do: 'effect', value: 'scan lines' });
 
   if (/sudoku|puzzle/.test(text) || /^(give me a )?hint\b/.test(text)) {
-    if (/solve|finish|do it/.test(text)) return reply('Watch and learn. Mostly watch.', 'smug', { do: 'sudoku', value: 'solve' });
-    if (/hint|help|stuck/.test(text)) return reply("One number, free of charge. The rest you'll have to earn.", 'smug', { do: 'sudoku', value: 'hint' });
+    if (/solve|finish|do it/.test(text)) return reply('Watch and learn. Mostly watch.', 'goofy', { do: 'sudoku', value: 'solve' });
+    if (/hint|help|stuck/.test(text)) return reply("One number, free of charge. The rest you'll have to earn.", 'goofy', { do: 'sudoku', value: 'hint' });
     if (/new|another/.test(text)) return reply('A fresh one. Try not to get this one sticky.', 'neutral', { do: 'sudoku', value: 'new' });
   }
 
   if ((found = text.match(/^(?:run|type|execute)\s+["'`]?(.+?)["'`]?(?:\s+(?:in|into|on) (?:the )?terminal)?[.!]?$/)))
-    return reply("Typing it for you. I'm a mouse, so be impressed.", 'smug', { do: 'terminal', value: found[1] });
+    return reply("Typing it for you. I'm a mouse, so be impressed.", 'goofy', { do: 'terminal', value: found[1] });
 
   if ((found = text.match(/\bclose\s+(?:the |my |all (?:the )?)?(.+?)(?: window)?s?[.!]?$/))) {
     const all = /\ball\b|everything/.test(text);
-    return reply(all ? 'Everything is gone. Peace at last.' : 'Closed. You could have clicked the little square, but I needed the exercise.', 'smug', { do: 'close', target: all ? 'all' : found[1] });
+    return reply(all ? 'All gone. Ooh, look at all this gray.' : 'Closed. You could have clicked the little square, but I needed the exercise.', 'goofy', { do: 'close', target: all ? 'all' : found[1] });
   }
   if ((found = text.match(/\bmove\s+(?:the |my )?(.+?)(?: window)?\s+(?:to|into) (?:the )?((?:top|bottom|left|right|center|middle)(?:[ -](?:left|right))?)/)))
     return reply('Heavy. I dragged it with my face.', 'neutral', { do: 'move', target: found[1], value: found[2].replace('-', ' ').replace('middle', 'center') });
 
   const font = FONTS.find(([pattern]) => pattern.test(text));
-  if (font) return reply("Bold choice. And I've seen people use WordArt on a will.", 'smug', { do: 'style', target: 'everything', property: 'font-family', value: font[1] });
+  if (font) return reply("Bold choice. And I've seen people use WordArt on a will.", 'goofy', { do: 'style', target: 'everything', property: 'font-family', value: font[1] });
   if (/\b(bigger|larger|smaller|tiny|huge)\b/.test(text)) {
     const small = /smaller|tiny/.test(text);
-    return reply(small ? 'Smaller. Squinting builds character.' : "Bigger. I won't ask about your eyesight.", 'smug', { do: 'style', target: 'text', property: 'font-size', value: small ? '12px' : '20px' });
+    return reply(small ? 'Smaller. Squinting builds character.' : "Bigger. I won't ask about your eyesight.", 'goofy', { do: 'style', target: 'text', property: 'font-size', value: small ? '12px' : '20px' });
   }
   const color = findColor(text);
   if (color) {
@@ -88,7 +88,7 @@ export function answerOffline(message: string): Reply {
     const ink = /text|headings|links/.test(part);
     return reply(
       pick([`${color}. There, I've ruined it. You're welcome.`, `Done. Skyler picked gray for a reason, but sure, ${color}.`, `${color} it is. This computer didn't even have that color.`]).replace(/^./, (letter) => letter.toUpperCase()),
-      'smug',
+      'goofy',
       { do: 'style', target: part, property: ink ? 'color' : 'background', value: color },
     );
   }
@@ -96,11 +96,11 @@ export function answerOffline(message: string): Reply {
   if ((found = text.match(/\b(?:open|show|launch|start|go to|see|read)\s+(?:me )?(?:up )?(?:the |his |your |skyler'?s? |a )*(.+?)(?: window| page)?[.!?]?$/)))
     return reply(pick(["Opening it. That's one click you'll never get back. Oh wait.", 'Fetching it. I do all the work around here.', 'As you wish. There is an icon for that, by the way.']), 'neutral', { do: 'open', target: found[1] });
 
-  if (/joke/.test(text)) return reply(pick(['I was sent to help people write letters. On a computer with no letter writer. That is the joke.', 'Why did the paperclip get all the fame? Better agent. Pun intended.']), 'smug');
+  if (/joke/.test(text)) return reply(pick(['I was sent to help people write letters. On a computer with no letter writer. That is the joke.', 'Why did the paperclip get all the fame? Better agent. Pun intended.']), 'goofy');
   if (/who are you|what are you|your name|clippy/.test(text))
-    return reply("I'm Lefty. A mouse. I was built for Windows 95, with two buttons. They only let me keep the left one here. No, I'm not over it.", 'annoyed');
+    return reply("I'm Lefty. A mouse. I was built for Windows 95, with two buttons. This computer only takes one, so here I am. The other one is probably fine.", 'dreamy');
   if (/^(hi|hello|hey|yo)\b/.test(text)) return reply("Hello. It looks like you're talking to a mouse. Most people just click.", 'happy');
-  if (/right[- ]?(click|button)/.test(text)) return reply('We do not talk about the right button.', 'sad');
+  if (/right[- ]?(click|button)/.test(text)) return reply("I had a right button once. I think it's on a farm now.", 'dreamy');
   if (/thank/.test(text)) return reply("You're welcome. Please rate me five stars on a CD-ROM.", 'happy');
   if (/help|what can you do|^\?+$/.test(text)) return reply(HELP, 'neutral');
   return reply(`My thinking part is offline, so that one's beyond me. ${HELP}`, 'sad');

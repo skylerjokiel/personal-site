@@ -1,5 +1,5 @@
 /** What the assistant can do. The AI in `api/assistant.js` picks from these, and `actions.ts` carries them out. */
-export const MOODS = ['neutral', 'happy', 'smug', 'annoyed', 'surprised', 'sad'];
+export const MOODS = ['neutral', 'happy', 'goofy', 'dreamy', 'surprised', 'sad'];
 
 export const ACTIONS = ['open', 'close', 'move', 'terminal', 'sudoku', 'style', 'theme', 'effect', 'rewrite', 'note', 'undo', 'reset', 'leave'];
 

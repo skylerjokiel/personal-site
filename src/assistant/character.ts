@@ -5,7 +5,7 @@ const CENTER = WIDTH / 2;
 const FLOOR = 79;
 const FRAME = 1000 / 14;
 
-export const MOODS = ['neutral', 'happy', 'smug', 'annoyed', 'surprised', 'sad'] as const;
+export const MOODS = ['neutral', 'happy', 'goofy', 'dreamy', 'surprised', 'sad'] as const;
 export type Mood = (typeof MOODS)[number];
 
 /** Everything that can move. The cord does the job that arms would. Angles are in radians from straight up; positive leans right. */
@@ -19,12 +19,18 @@ const REST = {
   /** 1 is the button held down. */
   button: 0,
   /** 0 is wide open and 1 is shut. */
-  lids: 0.1,
+  lids: 0,
   browLeft: 0,
   browRight: 0,
   browLift: 0,
   /** -1 is a frown and 1 is a smile. */
-  mouth: 0.5,
+  mouth: 0.8,
+  /** Above a half, the mouth is wide open. */
+  grin: 0,
+  /** Above a half, the tongue sticks out. */
+  tongue: 0,
+  /** How far each eye wanders off on its own: positive is outward and negative is cross-eyed. */
+  stray: 0.12,
   lean: 0,
   squash: 0,
 };
@@ -32,17 +38,17 @@ type Pose = typeof REST;
 
 const FACES: Record<Mood, Partial<Pose>> = {
   neutral: {},
-  happy: { cord: 0, curl: 0, wave: 1.2, browLift: 2, mouth: 1, lids: 0 },
-  smug: { cord: -0.7, curl: 0.27, wave: 0, lids: 0.42, browRight: -2, browLift: 1, mouth: 0.8, lean: 1 },
-  annoyed: { cord: 0.9, curl: -0.07, wave: 0.5, lids: 0.32, browLeft: 2, browRight: 2, mouth: -0.7 },
-  surprised: { cord: 0, curl: 0, wave: 0, lids: -0.1, browLift: 4, mouth: 0, squash: -2 },
-  sad: { cord: 0.3, curl: 0.17, wave: 0, lids: 0.32, browLeft: -2, browRight: -2, mouth: -1, squash: 2 },
+  happy: { cord: 0, wave: 1.2, browLift: 3, grin: 1 },
+  goofy: { cord: 0.2, wave: 1.7, browLift: 2, browLeft: -1, mouth: 1, tongue: 1, stray: 0.7, lean: 2 },
+  dreamy: { cord: -0.7, curl: 0.27, wave: 0, browLift: 4, mouth: 0.6, stray: 0.2, lean: -1 },
+  surprised: { cord: 0, wave: 0, browLift: 5, mouth: 0, squash: -2 },
+  sad: { cord: 0.3, curl: 0.17, wave: 0, browLeft: -2, browRight: -2, browLift: 1, mouth: -0.5, squash: 1 },
 };
 
 type Activity = 'idle' | 'thinking' | 'working' | 'sleeping';
-type Gesture = 'wave' | 'flick' | 'glance' | 'stretch' | 'hop' | 'poke';
-const LENGTHS: Record<Gesture, number> = { wave: 1500, flick: 450, glance: 1800, stretch: 1300, hop: 500, poke: 500 };
-const IDLE_GESTURES: Gesture[] = ['flick', 'glance', 'stretch', 'glance', 'flick'];
+type Gesture = 'wave' | 'flick' | 'glance' | 'stretch' | 'hop' | 'poke' | 'blep' | 'cross' | 'wiggle';
+const LENGTHS: Record<Gesture, number> = { wave: 1500, flick: 450, glance: 1800, stretch: 1300, hop: 500, poke: 500, blep: 1600, cross: 1500, wiggle: 1200 };
+const IDLE_GESTURES: Gesture[] = ['flick', 'glance', 'stretch', 'hop', 'blep', 'cross', 'wiggle'];
 
 export function createCharacter(canvas: HTMLCanvasElement) {
   canvas.width = WIDTH;
@@ -128,19 +134,38 @@ export function createCharacter(canvas: HTMLCanvasElement) {
     [middle - 10, middle + 10].forEach((eyeX, side) => {
       disc(eyeX, eyeY, 7, 1);
       disc(eyeX, eyeY, 6, 2);
-      disc(eyeX + Math.round(eyes.x * 3), eyeY + Math.round(eyes.y * 3), 2, 1);
-      const lid = eyeY - 6 + Math.round(shut * 13);
-      for (let y = eyeY - 6; y < lid; y++) for (let x = -6; x <= 6; x++) if (x * x + (y - eyeY) ** 2 <= 40) dot(eyeX + x, y, 1);
-      if (shut > 0.9) line(eyeX - 4, eyeY + 2, eyeX + 4, eyeY + 2, 2);
+      const outward = side ? pose.stray : -pose.stray;
+      disc(eyeX + Math.round((eyes.x + outward) * 3), eyeY + Math.round((eyes.y + (side ? 0.5 : -0.5) * Math.max(0, pose.stray)) * 3), 2, 1);
+      if (shut > 0.8) {
+        // Shut eyes curve up, like a laugh.
+        disc(eyeX, eyeY, 7, 2);
+        for (let x = -6; x <= 6; x++) for (let y = 0; y < 2; y++) dot(eyeX + x, eyeY - 1 + y + (x * x) / 9, 1);
+      } else if (shut > 0.1) {
+        const lid = eyeY - 6 + Math.round(shut * 13);
+        for (let y = eyeY - 6; y <= lid; y++) for (let x = -6; x <= 6; x++) if (x * x + (y - eyeY) ** 2 <= 40) dot(eyeX + x, y, y === lid ? 1 : 2);
+      }
 
+      // Short round eyebrows. Flat ones look cross.
       const tilt = side ? -pose.browRight : pose.browLeft;
-      const browY = eyeY - 13 - pose.browLift / 2;
-      line(eyeX - 5, browY - tilt, eyeX + 4, browY + tilt, 1, 2);
+      const browY = eyeY - 14 - pose.browLift / 2;
+      for (let x = -4; x <= 4; x++) for (let y = 0; y < 2; y++) dot(eyeX + x, browY + y + (x * x) / 8 + (x / 4) * tilt, 1);
     });
 
-    const mouthY = split + 24;
-    if (open || mood === 'surprised') disc(middle, mouthY, 2, 1);
-    else for (let x = -6; x <= 6; x++) dot(middle + x, mouthY - Math.round(pose.mouth * ((x * x) / 12 - 1)), 1);
+    const mouthY = split + 21;
+    if (mood === 'surprised' && !open) disc(middle, mouthY + 2, 2, 1);
+    else if (open || (pose.grin > 0.5 && !talking)) {
+      const [half, deep] = open ? [5, 5] : [8, 7];
+      for (let y = 0; y <= deep; y++)
+        for (let x = -half; x <= half; x++) if ((x / half) ** 2 + (y / deep) ** 2 <= 1.05) dot(middle + x, mouthY + y, !open && y > 0 && y < 4 && x && Math.abs(x) < 4 ? 2 : 1); // Two front teeth.
+    } else {
+      const curve = (x: number) => mouthY + 2 - pose.mouth * ((x * x) / 16 - 1.5);
+      if (pose.tongue > 0.5) {
+        const [x, y] = [middle + 3, Math.round(curve(3))];
+        for (let a = -3; a <= 3; a++) for (let b = 0; b <= 6; b++) if (Math.abs(a) + b < 9) dot(x + a, y + b, Math.abs(a) === 3 || b === 6 || Math.abs(a) + b === 8 ? 1 : 2);
+        line(x, y + 1, x, y + 3, 1);
+      }
+      for (let x = -7; x <= 7; x++) dot(middle + x, curve(x), 1);
+    }
 
     // A thin white edge keeps the black lines visible on any background.
     const edge: number[] = [];
@@ -194,19 +219,24 @@ export function createCharacter(canvas: HTMLCanvasElement) {
     if (activity === 'thinking') {
       look = { x: Math.sin(now / 700) * 0.7, y: -0.9 };
       target.browLift = 2;
-      target.browRight = -2;
-      target.mouth = 0;
+      target.mouth = 0.4;
+      target.grin = target.tongue = 0;
       // Roughly a question mark.
       Object.assign(target, { cord: -1.1, curl: 0.24, wave: 0 });
       target.button = Math.sin(now / 160) > 0.6 ? 1 : 0;
     } else if (activity === 'working') {
       target.cord = 0.4 + Math.sin(now / 80) * 0.4;
       target.button = Math.sin(now / 60) > 0 ? 1 : 0;
-      target.lids = 0.2;
+      target.tongue = 1;
+      target.grin = 0;
     } else if (activity === 'sleeping') {
-      Object.assign(target, { cord: 0.4, curl: 0.16, wave: 0, lids: 1, mouth: 0, squash: 2 + Math.sin(now / 900) });
+      Object.assign(target, { cord: 0.4, curl: 0.16, wave: 0, lids: 1, mouth: 0.6, grin: 0, tongue: 0, squash: 2 + Math.sin(now / 900) });
     } else {
-      target.squash += Math.sin(now / 700) > 0.3 ? 1 : 0;
+      // Sways as if there were music.
+      target.squash += Math.sin(now / 350) > 0.3 ? 1 : 0;
+      target.lean += Math.sin(now / 700) * 1.6;
+      target.cord += Math.sin(now / 700) * 0.25;
+      if (mood === 'dreamy') look = { x: 0.6 + Math.sin(now / 1100) * 0.3, y: -0.7 };
       if (now > nextGesture) {
         nextGesture = now + 6000 + Math.random() * 9000;
         if (!talking && !gesture) gesture = { kind: IDLE_GESTURES[Math.floor(Math.random() * IDLE_GESTURES.length)], start: now };
@@ -214,7 +244,7 @@ export function createCharacter(canvas: HTMLCanvasElement) {
     }
 
     if (talking) target.lean += Math.sin(now / 200) * 1.2;
-    if (held) Object.assign(target, { cord: 0, curl: 0, wave: 0, lids: -0.1, browLift: 4, mouth: -0.5, squash: -2 });
+    if (held) Object.assign(target, { cord: 0, curl: 0, wave: 0, browLift: 4, mouth: 1, grin: 1, tongue: 0, squash: -2 });
 
     if (gesture) {
       const share = (now - gesture.start) / LENGTHS[gesture.kind];
@@ -224,7 +254,8 @@ export function createCharacter(canvas: HTMLCanvasElement) {
         switch (gesture.kind) {
           case 'wave':
             Object.assign(target, { cord: Math.sin(share * Math.PI * 7) * 0.5, curl: 0, wave: 0.3 });
-            target.browLift = 2;
+            target.browLift = 3;
+            target.grin = 1;
             break;
           case 'flick':
             target.cord += swell * 0.8;
@@ -239,7 +270,19 @@ export function createCharacter(canvas: HTMLCanvasElement) {
             lift = swell * 9;
             break;
           case 'poke':
-            Object.assign(target, { button: 1, squash: swell * 3, lids: -0.1, browLift: 4, wave: 1.4 });
+            Object.assign(target, { button: 1, squash: swell * 3, lids: 1, grin: 1, wave: 1.4 });
+            break;
+          case 'blep':
+            Object.assign(target, { tongue: 1, grin: 0, mouth: 1 });
+            break;
+          case 'cross':
+            Object.assign(target, { stray: -1, browLift: 3 });
+            look = { x: 0, y: 0.2 };
+            break;
+          case 'wiggle':
+            target.lean = Math.sin(share * Math.PI * 8) * 4;
+            target.lids = 1;
+            target.grin = 1;
         }
       }
     }

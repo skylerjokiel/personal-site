@@ -5,10 +5,10 @@ import { answerOffline, type Reply } from './offline';
 
 /** What Lefty says when a window comes to the front, once each, with things to tap in reply. */
 const NUDGES: Record<string, [say: string, mood: Mood, ...chips: string[]]> = {
-  '/resume': ["It looks like you're reading a resume. Would you like help being impressed?", 'smug', 'Sum it up for me', 'Close the resume'],
-  '#terminal': ["It looks like you're about to type commands into a computer. On purpose. Want me to do it?", 'smug', 'Run ls in the terminal'],
-  '#sudoku': ["It looks like you're playing Sudoku. I already know the answer, but I'm being polite.", 'smug', 'Give me a hint', 'Solve the Sudoku'],
-  'https://www.linkedin.com/in/skylerjokiel/': ['Ah, LinkedIn. I have 0 connections, which is embarrassing for something with a cord.', 'sad', 'Close LinkedIn'],
+  '/resume': ["It looks like you're reading a resume. Would you like help being impressed?", 'happy', 'Sum it up for me', 'Close the resume'],
+  '#terminal': ["It looks like you're about to type commands into a computer. On purpose. Want me to do it?", 'goofy', 'Run ls in the terminal'],
+  '#sudoku': ["It looks like you're playing Sudoku. I already know the answer, but I'm being polite.", 'goofy', 'Give me a hint', 'Solve the Sudoku'],
+  'https://www.linkedin.com/in/skylerjokiel/': ['Ah, LinkedIn. I have 0 connections, which is embarrassing for something with a cord.', 'dreamy', 'Close LinkedIn'],
 };
 const STARTERS = ['What can you do?', 'Make the background blue', 'Make it look like Windows 95'];
 const STORE = 'assistant';
@@ -127,7 +127,7 @@ export function startAssistant(desktop: Desktop) {
         body: JSON.stringify({ turns: turns.slice(-10), desktop: actions.describe() }),
         signal: AbortSignal.timeout(12_000),
       });
-      if (response.status === 429) return { say: 'One at a time. I have one button, not twenty. Try me again in a minute.', mood: 'annoyed', actions: [] };
+      if (response.status === 429) return { say: 'Whoa, so many clicks. I only have the one button. Try me again in a minute.', mood: 'goofy', actions: [] };
       if (!response.ok) throw new Error(String(response.status));
       return (await response.json()) as Reply;
     } catch {
@@ -160,7 +160,7 @@ export function startAssistant(desktop: Desktop) {
     busy = false;
     form.classList.remove('busy');
     wake();
-    if (failed.length) say(`${reply.say} Except part of that didn't work. I blame the hardware.`, 'annoyed');
+    if (failed.length) say(`${reply.say} Except part of that didn't work. Huh. Neat.`, 'dreamy');
 
     const done = reply.actions.map((action) => `${failed.includes(action) ? 'FAILED ' : ''}${[action.do, action.target, action.property, action.value].filter(Boolean).join(' ')}`);
     turns.push({ role: 'assistant', text: reply.say + (done.length ? ` [did: ${done.join('; ')}]` : '') });
@@ -205,7 +205,7 @@ export function startAssistant(desktop: Desktop) {
     event.stopPropagation();
     if (home.hidden) {
       appear();
-      say("I knew you'd be back. They always come back.", 'smug', STARTERS);
+      say("Oh, hi! Was I gone? I was looking at a cloud.", 'happy', STARTERS);
     } else greet();
   });
 
