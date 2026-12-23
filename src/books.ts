@@ -13,6 +13,9 @@ export function bookLink({ title, author, link }: Book) {
 
 export const reading: Book[] = data.reading;
 
+/** The book finished most recently. `lastRead` in the file is its title. */
+export const lastRead = Object.values<Book[]>(data.read).flat().find(({ title }) => title === data.lastRead);
+
 /** Finished books by topic, in the file's order. */
 export const read = Object.entries<Book[]>(data.read).map(([topic, books]) => ({
   topic,

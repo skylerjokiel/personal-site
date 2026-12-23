@@ -1,8 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
-import About from '../components/About.astro';
+import { bookLink, lastRead, reading } from '../books';
 ---
 
-<Base title="About" description="Skyler Jokiel loves building products, learning, reading, new technology, rock climbing and family.">
-  <About>Have a look around. My <a href="/blog">writing</a> and <a href="/projects">projects</a> are good places to start, and the work history is in my <a href="/resume">resume</a>.</About>
+{/* The plain version of the board in `src/components/About.astro`, for Paper mode. Keep the wording of both in step. */}
+<Base title="About" description="Skyler Jokiel loves building products, learning, reading, new technology, rock climbing and more.">
+  <h1>Hi, I'm Skyler.</h1>
+  <p>Welcome to my small slice of this wonderfully vast internet. Here are a few things I love.</p>
+  <h2>Building products</h2>
+  <p>It's my job, at <a href="https://www.ditto.com" data-out>Ditto</a>. On my own time, it's <a href="/projects/simple-kitchen">Simple Kitchen</a>.</p>
+  <h2>New technology</h2>
+  <p>Currently on the AI-pilled train and trying to consume all things new. I recently <a href="https://github.com/skylerjokiel/learning-harness">built a harness</a>.</p>
+  <h2>Reading</h2>
+  <p>
+    Books, books, <a href="/books">books</a>.
+    {reading[0] && <><br />Currently: <a href={bookLink(reading[0])} data-out><cite>{reading[0].title}</cite></a></>}
+    {lastRead && <><br />Last read: <a href={bookLink(lastRead)} data-out><cite>{lastRead.title}</cite></a></>}
+  </p>
+  <h2>Dabbled in</h2>
+  <p>Hiking, rock climbing, hockey, woodworking and advanced DIY projects.</p>
 </Base>
