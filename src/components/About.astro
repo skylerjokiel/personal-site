@@ -1,7 +1,7 @@
 ---
 /** A bulletin board about me, shared by the About page and the About window. */
 import photo from '../images/profile.png';
-import { bookLink, reading } from '../books';
+import { bookLink, lastRead, reading } from '../books';
 import { getPosts } from '../content';
 
 interface Props {
@@ -48,7 +48,8 @@ const month = latest?.toLocaleString('en-US', { month: 'long', year: 'numeric', 
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5h6v22H4zM10 8h6v19h-6zM17.5 8.5l5.5-1.5 5 18.5-5.5 1.5zM1 27h30v3H1z"/><path class="ink" d="M4 9h6v3H4zM10 20h6v3h-6z"/></svg>
       <h2>Reading</h2>
       <p>Books, books, <a href="/books">books</a>.</p>
-      {reading[0] && <p>Currently reading <a href={bookLink(reading[0])} data-out><cite>{reading[0].title}</cite></a>.</p>}
+      {reading[0] && <p>Currently: <a href={bookLink(reading[0])} data-out><cite>{reading[0].title}</cite></a></p>}
+      {lastRead && <p>Last read: <a href={bookLink(lastRead)} data-out><cite>{lastRead.title}</cite></a></p>}
     </div>
     <div class="note">
       <div class="beside">
