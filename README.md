@@ -33,3 +33,9 @@ npm run dev
 - **LinkedIn window:** the text is in `src/components/LinkedIn.astro`. Update it along with the resume.
 - **Sudoku:** the puzzles are at the top of `src/scripts/sudoku.ts`. A new one needs exactly one solution.
 - **Post images:** `public/images/posts/`.
+
+## Publishing
+
+- **Pushing to `main` publishes the site.** Vercel builds it and puts it on [skylerjokiel.com](https://skylerjokiel.com). If the build fails, the version that's already live stays up.
+- **Any other branch gets its own preview address**, which Vercel adds to the pull request.
+- **GitHub builds every push too** (`.github/workflows/build.yml`), so a broken change shows a red mark before it's merged.
