@@ -263,7 +263,8 @@ export function createActions({ desk, reveal, restart, trouble, doodle, notepad 
     if (!text && !empty) return;
     reveal(desk.querySelector<HTMLElement>('[data-name="#notepad"]')!);
     if (empty) return notepad.clear();
-    const way = property.trim().toLowerCase().match(/^(add|replace)$/)?.[0] as 'add' | 'replace' | undefined;
+    // It doesn't always stick to the words it was given.
+    const way = /^(add|append|below|continue|insert)/i.test(property.trim()) ? 'add' : /^(replace|edit|change|update|rewrite|fix)/i.test(property.trim()) ? 'replace' : undefined;
     const title = target.trim().slice(0, 60);
     // The AI sometimes names the window here, or starts the text with the title too.
     const titled = title && !way && !/^(the )?note ?pad$/i.test(title) && !text.toLowerCase().startsWith(title.toLowerCase());

@@ -106,7 +106,9 @@ export function startNotepad(win: HTMLElement, saved?: unknown) {
       const keep = way === 'add' || (way ? now.text.length > SEEN : now.touched);
       const above = now.text.trimEnd();
       // More of a list goes right below it, and anything else after an empty line.
-      const list = /^[-*] /.test(text) && /^[-*] /.test(above.split('\n').at(-1)!);
+      const last = above.split('\n').at(-1)!;
+      const item = (line: string) => /^[-*] /.test(line) || (way === 'add' && line.length < 40 && /[^.!?,:;]$/.test(line));
+      const list = item(text.split('\n')[0]) && item(last);
       const start = keep && above ? above + (list ? '\n' : '\n\n') : '';
       remember();
       put({ text: start + text, touched: Boolean(start) && old.touched });
