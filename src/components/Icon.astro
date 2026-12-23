@@ -16,14 +16,12 @@ interface Props {
   label: string;
   href: string;
   kind: keyof typeof art;
-  /** Shown when the mouse rests on the icon. */
-  hint?: string;
 }
 
-const { label, href, kind, hint } = Astro.props;
+const { label, href, kind } = Astro.props;
 ---
 
-<a class="icon" href={href} title={hint}>
+<a class="icon" href={href}>
   <svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true" set:html={art[kind]} />
   <span>{label}</span>
 </a>

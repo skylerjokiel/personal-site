@@ -1,11 +1,22 @@
+/** Command + K on a Mac. Elsewhere Control + K, since the Windows key belongs to the system. */
+const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+const SHORTCUT = `${mac ? 'Command' : 'Control'} + K`;
+
 const HELP = `ls             see what's here
+open <name>    e.g. open resume, open linkedin
+clear          clear the screen
+exit           close the terminal
+help -full     show every command`;
+
+const FULL_HELP = `ls             see what's here
 open <name>    e.g. open resume, open linkedin
 open <url>     e.g. open https://example.com
 man <command>  read the manual, e.g. man open
 clear          clear the screen
 exit           close the terminal
+help           show the short list
 
-Control + \` opens and closes this window.`;
+${SHORTCUT} opens and closes this window.`;
 
 /** Manual pages: what the command does, how to type it, and any details. */
 const MANUAL: Record<string, [does: string, usage: string, details?: string]> = {
@@ -16,7 +27,7 @@ const MANUAL: Record<string, [does: string, usage: string, details?: string]> = 
     'Pages and posts open in a window. Other websites open in a new browser tab. The start of a name is enough if nothing else matches, and Tab fills in the rest.',
   ],
   man: ['read the manual', 'man <command>'],
-  help: ['list the commands', 'help'],
+  help: ['list the commands', 'help\n  help -full', 'Shows the main commands. Add -full to see all of them.'],
   clear: ['clear the screen', 'clear'],
   exit: ['close the terminal', 'exit'],
 };
@@ -82,7 +93,7 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
     const target = rest.join(' ');
     switch (command.toLowerCase()) {
       case 'help':
-        return print(HELP);
+        return print(/^-{0,2}full$/i.test(target) ? FULL_HELP : HELP);
       case 'man':
         return print(manual(target.toLowerCase()));
       case 'ls':
@@ -132,13 +143,16 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
     }
   });
 
-  // Control + ` opens the terminal, brings it to the front, or closes it if it already is. VS Code uses the same keys.
+  // The shortcut opens the terminal, brings it to the front, or closes it if it is already there.
+  const icon = desk.querySelector<HTMLElement>('.icon[href="#terminal"]')!;
+  icon.title = SHORTCUT;
   document.addEventListener('keydown', (event) => {
-    if (!event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
-    if (event.key !== '`' && event.code !== 'Backquote') return;
+    if (event.key.toLowerCase() !== 'k' || event.altKey || event.shiftKey) return;
+    if (mac ? !event.metaKey || event.ctrlKey : !event.ctrlKey || event.metaKey) return;
     event.preventDefault();
+    if (event.repeat) return;
     if (!win.hidden && win.classList.contains('front')) win.querySelector<HTMLElement>('.close')!.click();
-    else desk.querySelector<HTMLElement>('.icon[href="#terminal"]')!.click();
+    else icon.click();
   });
 
   // Opening the window or clicking in it puts the cursor on the command line.
