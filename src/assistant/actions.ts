@@ -46,6 +46,7 @@ const PIXELS: Record<string, number> = { px: 1, rem: 16, em: 16, pt: 4 / 3, '%':
 const root = document.documentElement;
 const slug = (text = '') => text.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
+const LABELS = PARTS['icon labels'];
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Checks a style before it's used, and pulls extreme sizes back into range. */
@@ -164,6 +165,8 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
     // These add up when things are inside each other, so apply them once.
     if (part === PARTS.everything && ['opacity', 'filter', 'rotate', 'scale'].includes(property)) selector = '.desk .window';
     if (['width', 'height'].includes(property) && !code && named !== 'windows') return;
+    // An icon turns together with its name.
+    if (part === PARTS.icons && ['rotate', 'scale'].includes(property)) selector += `, ${LABELS}`;
     // The insides of some windows have a color of their own.
     if (!part && ['background', 'color'].includes(property)) selector += `, ${selector} .body`;
     if (part === PARTS.windows && property === 'color') selector += ', .desk .window .body a';
@@ -172,7 +175,10 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
     const key = `${selector}|${property}`;
     // Flipping something again turns it back.
     const again = styles.get(key) === safe && { rotate: '0deg', scale: '1' }[property];
-    return put([[key, again || safe]]);
+    const entries: [string, string][] = [[key, again || safe]];
+    // Text that runs along a line can't be turned, only blocks can.
+    if (selector.includes(LABELS) && ['rotate', 'scale'].includes(property)) entries.unshift([`${LABELS}|display`, 'inline-block']);
+    return put(entries);
   }
 
   function put(entries: [key: string, value: string][]): Undo {
