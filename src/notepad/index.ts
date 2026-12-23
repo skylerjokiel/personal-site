@@ -104,7 +104,10 @@ export function startNotepad(win: HTMLElement, saved?: unknown) {
       const old = now;
       // Never replace more than the AI could see.
       const keep = way === 'add' || (way ? now.text.length > SEEN : now.touched);
-      const start = keep && now.text.trim() ? `${now.text.trimEnd()}\n\n` : '';
+      const above = now.text.trimEnd();
+      // More of a list goes right below it, and anything else after an empty line.
+      const list = /^[-*] /.test(text) && /^[-*] /.test(above.split('\n').at(-1)!);
+      const start = keep && above ? above + (list ? '\n' : '\n\n') : '';
       remember();
       put({ text: start + text, touched: Boolean(start) && old.touched });
       const mine = turn;

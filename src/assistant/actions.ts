@@ -253,7 +253,9 @@ export function createActions({ desk, reveal, restart, trouble, doodle, notepad 
 
   /** Writes in the notepad. The words are in `value`, a title in `target`, and whether to add or replace in `property`. */
   async function note({ target = '', property = '', value = '' }: Action): Promise<Undo | undefined> {
-    const text = value.trim();
+    let text = value.trim();
+    // The AI sometimes leaves out the line breaks in a list.
+    if (/^- /.test(text)) text = text.replace(/(?<=\w)- (?=\w)/g, '\n- ');
     const empty = [text, property, target].some((field) => /^(clear|erase|empty)$/i.test(field.trim()));
     if (!text && !empty) return;
     reveal(desk.querySelector<HTMLElement>('[data-name="#notepad"]')!);
