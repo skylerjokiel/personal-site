@@ -60,7 +60,7 @@ export function answerOffline(message: string): Reply {
 
   if (/win(dows)? ?95|start menu/.test(text)) return reply('Oh. OH. It smells like home in here.', 'happy', { do: 'theme', value: 'windows 95' });
   if (/dark (mode|theme)|\bdark\b(?! \w+)/.test(text)) return reply('Dark mode. How very 2019 of you.', 'goofy', { do: 'theme', value: 'dark' });
-  if (/hacker|matrix|green screen/.test(text)) return reply("You're in. Of what, I couldn't say.", 'goofy', { do: 'theme', value: 'green screen' });
+  if (/hacker|matrix|green screen/.test(text)) return reply('I took both pills. Now it is raining homework.', 'goofy', { do: 'theme', value: 'matrix' });
 
   if (/blue ?screen|bsod|crash/.test(text)) return reply('Ah, the classics.', 'happy', { do: 'effect', value: 'blue screen' });
   if (/snow/.test(text)) return reply("It's snowing indoors. This is fine for the hardware.", 'happy', { do: 'effect', value: 'snow' });

@@ -512,7 +512,8 @@ export function createActions({ desk, reveal, restart, trouble, doodle, notepad 
       case 'style':
         return style(target, (action.property ?? '').trim().toLowerCase(), value);
       case 'theme':
-        return either(THEMES, setTheme);
+        // The Matrix theme used to be "green screen", which the AI may still call it.
+        return either([...THEMES, 'green screen'], (name) => setTheme(name === 'green screen' ? 'matrix' : name));
       case 'effect':
         return findEffect(action);
       case 'rewrite':

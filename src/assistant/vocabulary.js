@@ -46,7 +46,7 @@ export const PROPERTIES = [
   'height',
 ];
 
-export const THEMES = ['original', 'windows 95', 'windows xp', 'macintosh', 'dark', 'green screen'];
+export const THEMES = ['original', 'windows 95', 'windows xp', 'macintosh', 'dark', 'matrix'];
 export const EFFECTS = [
   'shake',
   'spin',

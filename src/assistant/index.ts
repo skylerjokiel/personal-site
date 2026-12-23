@@ -1,11 +1,13 @@
 import './assistant.css';
 import './themes/macintosh.css';
+import './themes/matrix.css';
 import './themes/windows-95.css';
 import './themes/windows-xp.css';
 import { createActions, type Action, type Desktop } from './actions';
 import { createCharacter, type Mood } from './character';
 import { hadAccident } from './code';
 import { answerOffline, type Reply } from './offline';
+import { startMatrix } from './themes/matrix';
 import { startMenus } from './themes/menus';
 
 /** What Lefty says when a window comes to the front, once each, with things to tap in reply. */
@@ -83,6 +85,7 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
   let quietSince = performance.now();
   let met = remember();
 
+  startMatrix();
   startMenus(desk, {
     undo: () => void (actions.undo() || say('Nothing to undo. You must be very careful.', 'dreamy')),
     reset: actions.reset,

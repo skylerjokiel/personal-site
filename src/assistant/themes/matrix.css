@@ -1,0 +1,30 @@
+/* Theme: Matrix. A green screen, with the code from the film falling behind the windows. `matrix.ts` draws the code. */
+.code-rain { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+
+[data-theme=matrix][data-mode=windows] {
+  --ui: var(--mono);
+  --text: var(--mono);
+  /* White turns green and black stays black. */
+  --green: sepia(1) saturate(9) hue-rotate(65deg);
+
+  body { background: #000; }
+  :is(.menu, .window, .desk > .icons .icon, .balloon) { filter: invert(1) var(--green); }
+  :is(.helper .mouse, .show, .snow) { filter: var(--green); }
+
+  /* These are already light on dark, or are photos, so turn them back. */
+  :is([data-name='#terminal'] .body, .window img) { filter: invert(1); }
+
+  /* Shadows turn into a glow, and grays are lighter than usual so that they come out dark. */
+  .window { box-shadow: 0 0 14px #0006; }
+  .window.front { box-shadow: 0 0 22px #000b; }
+  .balloon { box-shadow: 0 0 14px #0008; }
+  .icon .art { filter: none; }
+  .icon.on .art { filter: invert(1); }
+  .board { background: #fff conic-gradient(#ddd 25%, #fff 0 50%, #ddd 0 75%, #fff 0) 0 0 / 4px 4px; }
+  .note { box-shadow: none; }
+  .window:is([data-name^='https://www.linkedin.com'], [data-name='https://github.com/skylerjokiel']) .body { background: #eee; }
+}
+
+@media print {
+  .code-rain { display: none; }
+}

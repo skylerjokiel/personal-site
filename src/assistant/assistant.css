@@ -47,12 +47,6 @@
 [data-theme=dark] :is(.menu, .window, .icon, .balloon) { filter: invert(1); }
 [data-theme=dark] .window img, [data-theme=dark] [data-name='#terminal'] .body { filter: invert(1); }
 
-/* Theme: green screen */
-[data-theme=green-screen] body { background: #000; }
-[data-theme=green-screen] :is(.menu, .window, .icon, .balloon) { filter: invert(1) sepia(1) saturate(9) hue-rotate(65deg); }
-[data-theme=green-screen] [data-name='#terminal'] .body { filter: invert(1); }
-[data-theme=green-screen] :is(.menu, .desk) :not(.helper, .helper *) { font-family: var(--mono); }
-
 /* Theme: Windows 95. Home at last. */
 :root[data-theme=windows-95] {
   --ui: 'MS Sans Serif', Tahoma, Geneva, Verdana, sans-serif;
