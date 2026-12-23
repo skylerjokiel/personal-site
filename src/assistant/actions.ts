@@ -478,8 +478,9 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
   function findEffect({ target = '', property = '', value = '' }: Action) {
     const fields = [value, target, property].map((text) => text.trim());
     const exact = fields.find((field) => EFFECTS.includes(field.toLowerCase()));
-    const name = exact?.toLowerCase() ?? fields.map(meaning).find(Boolean);
-    if (!name) return;
+    // Anything else is most likely something to rain, such as "tacos".
+    const name = exact?.toLowerCase() ?? fields.map(meaning).find(Boolean) ?? 'rain';
+    if (!fields.some(Boolean)) return;
     const rest = exact ? fields.filter((field) => field !== exact) : fields.map((field) => field.replace(/\b(rain(ing)?|falling)\b/gi, '').trim());
     return effect(name, rest.filter(Boolean).join(' '));
   }
