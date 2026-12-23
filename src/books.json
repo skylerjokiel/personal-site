@@ -1,5 +1,6 @@
 {
   "reading": [
+    { "title": "The Butcher's Masquerade", "author": "Matt Dinniman" },
     { "title": "Steve Jobs in Exile", "author": "Geoffrey Cain" }
   ],
   "lastRead": "The AGI Chronicles",
@@ -16,7 +17,8 @@
       { "title": "Creative Selection", "author": "Ken Kocienda" },
       { "title": "Ruined by Design", "author": "Mike Monteiro" },
       { "title": "Build", "author": "Tony Fadell" },
-      { "title": "Inspired", "author": "Marty Cagan" }
+      { "title": "Inspired", "author": "Marty Cagan" },
+      { "title": "Microinteractions", "author": "Dan Saffer" }
     ],
     "Business and leadership": [
       { "title": "Incorruptible", "author": "Eric Ries" },
@@ -54,7 +56,13 @@
       { "title": "Leaders Eat Last", "author": "Simon Sinek" },
       { "title": "Start with Why", "author": "Simon Sinek" },
       { "title": "Creativity, Inc.", "author": "Ed Catmull and Amy Wallace" },
-      { "title": "The 4-Hour Workweek", "author": "Tim Ferriss" }
+      { "title": "The 4-Hour Workweek", "author": "Tim Ferriss" },
+      { "title": "Measure What Matters", "author": "John Doerr" },
+      { "title": "The Making of a Manager", "author": "Julie Zhuo" },
+      { "title": "Crossing the Chasm", "author": "Geoffrey A. Moore" },
+      { "title": "Zero to One", "author": "Peter Thiel" },
+      { "title": "Get Backed", "author": "Evan Baehr" },
+      { "title": "The $100 Startup", "author": "Chris Guillebeau" }
     ],
     "Company stories": [
       { "title": "Let My People Go Surfing", "author": "Yvon Chouinard" },
@@ -80,7 +88,11 @@
       { "title": "Skunk Works", "author": "Ben R. Rich and Leo Janos" },
       { "title": "Shoe Dog", "author": "Phil Knight" },
       { "title": "The Airbnb Story", "author": "Leigh Gallagher" },
-      { "title": "The Upstarts", "author": "Brad Stone" }
+      { "title": "The Upstarts", "author": "Brad Stone" },
+      { "title": "Hit Refresh", "author": "Satya Nadella" },
+      { "title": "That Will Never Work", "author": "Marc Randolph" },
+      { "title": "Bad Blood", "author": "John Carreyrou" },
+      { "title": "The Everything Store", "author": "Brad Stone" }
     ],
     "Technology": [
       { "title": "The AGI Chronicles", "author": "Kevin Roose" },
@@ -99,7 +111,11 @@
       { "title": "Tools and Weapons", "author": "Brad Smith and Carol Ann Browne" },
       { "title": "The Victorian Internet", "author": "Tom Standage" },
       { "title": "The Grid", "author": "Gretchen Bakke" },
-      { "title": "The Innovators", "author": "Walter Isaacson" }
+      { "title": "The Innovators", "author": "Walter Isaacson" },
+      { "title": "AI Superpowers", "author": "Kai-Fu Lee" },
+      { "title": "Database Design and Relational Theory", "author": "C.J. Date" },
+      { "title": "Getting Started with hapi.js", "author": "John Brett" },
+      { "title": "The Clock of the Long Now", "author": "Stewart Brand" }
     ],
     "Money and economics": [
       { "title": "How They Get You", "author": "Chris Kohler" },
@@ -127,7 +143,13 @@
       { "title": "The Complete TurtleTrader", "author": "Michael W. Covel" },
       { "title": "The Internet of Money", "author": "Andreas M. Antonopoulos" },
       { "title": "What's Mine Is Yours", "author": "Roo Rogers and Rachel Botsman" },
-      { "title": "Blockchain Revolution", "author": "Don Tapscott and Alex Tapscott" }
+      { "title": "Blockchain Revolution", "author": "Don Tapscott and Alex Tapscott" },
+      { "title": "The Wealth of Nations", "author": "Adam Smith" },
+      { "title": "The Wisdom of Finance", "author": "Mihir Desai" },
+      { "title": "Radical Markets", "author": "Eric A. Posner" },
+      { "title": "The Bitcoin Standard", "author": "Saifedean Ammous" },
+      { "title": "Adaptive Markets", "author": "Andrew W. Lo" },
+      { "title": "The Ascent of Money", "author": "Niall Ferguson" }
     ],
     "Thinking and psychology": [
       { "title": "Fooled by Randomness", "author": "Nassim Nicholas Taleb" },
@@ -171,7 +193,11 @@
       { "title": "How to Fail at Almost Everything and Still Win Big", "author": "Scott Adams" },
       { "title": "The Art of Procrastination", "author": "John Perry" },
       { "title": "Making Habits, Breaking Habits", "author": "Jeremy Dean" },
-      { "title": "Unstuff Your Life", "author": "Andrew J. Mellen" }
+      { "title": "Unstuff Your Life", "author": "Andrew J. Mellen" },
+      { "title": "How to Fight a Hydra", "author": "Josh Kaufman" },
+      { "title": "The 4-Hour Body", "author": "Tim Ferriss" },
+      { "title": "Tools of Titans", "author": "Tim Ferriss" },
+      { "title": "Search Inside Yourself", "author": "Chade-Meng Tan" }
     ],
     "Philosophy": [
       { "title": "Zen and the Art of Motorcycle Maintenance", "author": "Robert M. Pirsig" },
@@ -186,7 +212,10 @@
       { "title": "The Enchiridion", "author": "Epictetus" },
       { "title": "The Obstacle Is the Way", "author": "Ryan Holiday" },
       { "title": "The Tao of Seneca, Volume 2", "author": "Seneca" },
-      { "title": "Meditations", "author": "Marcus Aurelius" }
+      { "title": "Meditations", "author": "Marcus Aurelius" },
+      { "title": "Letters from a Stoic", "author": "Seneca" },
+      { "title": "The Daily Stoic", "author": "Ryan Holiday" },
+      { "title": "A Guide to the Good Life", "author": "William B. Irvine" }
     ],
     "Science and nature": [
       { "title": "What If?", "author": "Randall Munroe" },
@@ -209,7 +238,8 @@
       { "title": "The Origin of Species", "author": "Charles Darwin" },
       { "title": "Astrophysics for People in a Hurry", "author": "Neil deGrasse Tyson" },
       { "title": "The Dyslexic Advantage", "author": "Brock L. Eide and Fernette L. Eide" },
-      { "title": "The Gene", "author": "Siddhartha Mukherjee" }
+      { "title": "The Gene", "author": "Siddhartha Mukherjee" },
+      { "title": "Genome", "author": "Matt Ridley" }
     ],
     "History": [
       { "title": "Blind Man's Bluff", "author": "Sherry Sontag and Christopher Drew" },
@@ -250,7 +280,9 @@
       { "title": "A Higher Loyalty", "author": "James Comey" },
       { "title": "The Coming Storm", "author": "Michael Lewis" },
       { "title": "Fear", "author": "Bob Woodward" },
-      { "title": "On Power", "author": "Robert A. Caro" }
+      { "title": "On Power", "author": "Robert A. Caro" },
+      { "title": "Trust", "author": "Pete Buttigieg" },
+      { "title": "Seeing Like a State", "author": "James C. Scott" }
     ],
     "Biography and memoir": [
       { "title": "The Business of Tomorrow", "author": "Dirk Smillie" },
@@ -278,21 +310,89 @@
       { "title": "Elon Musk: Tesla, SpaceX, and the Quest for a Fantastic Future", "author": "Ashlee Vance", "link": "https://www.goodreads.com/book/show/25541028" },
       { "title": "Steve Jobs", "author": "Walter Isaacson" }
     ],
+    "Fantasy and science fiction": [
+      { "title": "Dungeon Crawler Carl", "author": "Matt Dinniman" },
+      { "title": "Carl's Doomsday Scenario", "author": "Matt Dinniman" },
+      { "title": "The Dungeon Anarchist's Cookbook", "author": "Matt Dinniman" },
+      { "title": "The Gate of the Feral Gods", "author": "Matt Dinniman" },
+      { "title": "Valor", "author": "John Gwynne" },
+      { "title": "Ruin", "author": "John Gwynne" },
+      { "title": "Wrath", "author": "John Gwynne" },
+      { "title": "The Shadow of the Gods", "author": "John Gwynne" },
+      { "title": "The Rage of Dragons", "author": "Evan Winter" },
+      { "title": "Jade City", "author": "Fonda Lee" },
+      { "title": "The Way of Kings", "author": "Brandon Sanderson" },
+      { "title": "Words of Radiance", "author": "Brandon Sanderson" },
+      { "title": "Edgedancer", "author": "Brandon Sanderson" },
+      { "title": "Oathbringer", "author": "Brandon Sanderson" },
+      { "title": "Dawnshard", "author": "Brandon Sanderson" },
+      { "title": "Rhythm of War", "author": "Brandon Sanderson" },
+      { "title": "Wind and Truth", "author": "Brandon Sanderson" },
+      { "title": "Mistborn: The Final Empire", "author": "Brandon Sanderson" },
+      { "title": "The Well of Ascension", "author": "Brandon Sanderson" },
+      { "title": "The Hero of Ages", "author": "Brandon Sanderson" },
+      { "title": "Steelheart", "author": "Brandon Sanderson" },
+      { "title": "Firefight", "author": "Brandon Sanderson" },
+      { "title": "Calamity", "author": "Brandon Sanderson" },
+      { "title": "The Name of the Wind", "author": "Patrick Rothfuss" },
+      { "title": "The Wise Man's Fear", "author": "Patrick Rothfuss" },
+      { "title": "The Slow Regard of Silent Things", "author": "Patrick Rothfuss" },
+      { "title": "A Game of Thrones", "author": "George R.R. Martin" },
+      { "title": "A Clash of Kings", "author": "George R.R. Martin" },
+      { "title": "A Storm of Swords", "author": "George R.R. Martin" },
+      { "title": "A Feast for Crows", "author": "George R.R. Martin" },
+      { "title": "A Dance with Dragons", "author": "George R.R. Martin" },
+      { "title": "The Magicians", "author": "Lev Grossman" },
+      { "title": "The Magician King", "author": "Lev Grossman" },
+      { "title": "The Magician's Land", "author": "Lev Grossman" },
+      { "title": "Harry Potter and the Sorcerer's Stone", "author": "J.K. Rowling" },
+      { "title": "Harry Potter and the Chamber of Secrets", "author": "J.K. Rowling" },
+      { "title": "Harry Potter and the Prisoner of Azkaban", "author": "J.K. Rowling" },
+      { "title": "Harry Potter and the Goblet of Fire", "author": "J.K. Rowling" },
+      { "title": "Harry Potter and the Deathly Hallows", "author": "J.K. Rowling" },
+      { "title": "The Lord of the Rings", "author": "J.R.R. Tolkien", "link": "https://www.goodreads.com/book/show/33" },
+      { "title": "The Eye of the World", "author": "Robert Jordan" },
+      { "title": "American Gods", "author": "Neil Gaiman" },
+      { "title": "The Night Circus", "author": "Erin Morgenstern" },
+      { "title": "Dune", "author": "Frank Herbert" },
+      { "title": "Snow Crash", "author": "Neal Stephenson" },
+      { "title": "Jurassic Park", "author": "Michael Crichton" },
+      { "title": "The Hitchhiker's Guide to the Galaxy", "author": "Douglas Adams", "link": "https://www.goodreads.com/book/show/386162" },
+      { "title": "The Three-Body Problem", "author": "Cixin Liu" },
+      { "title": "2001: A Space Odyssey", "author": "Arthur C. Clarke" },
+      { "title": "Norse Mythology", "author": "Neil Gaiman" },
+      { "title": "The Graveyard Book", "author": "Neil Gaiman" }
+    ],
     "Fiction": [
       { "title": "The Iliad and The Odyssey", "author": "Homer" },
       { "title": "What Makes Sammy Run?", "author": "Budd Schulberg" },
-      { "title": "The Three-Body Problem", "author": "Cixin Liu" },
       { "title": "The Jungle", "author": "Upton Sinclair" },
-      { "title": "2001: A Space Odyssey", "author": "Arthur C. Clarke" },
       { "title": "Atlas Shrugged", "author": "Ayn Rand" },
       { "title": "Fear and Loathing in Las Vegas", "author": "Hunter S. Thompson" },
       { "title": "Lullaby", "author": "Jonathan Maberry" },
       { "title": "Emma", "author": "Jane Austen" },
       { "title": "Siddhartha", "author": "Hermann Hesse" },
-      { "title": "Norse Mythology", "author": "Neil Gaiman" },
-      { "title": "The Graveyard Book", "author": "Neil Gaiman" },
       { "title": "Brave New World", "author": "Aldous Huxley" },
-      { "title": "The Road", "author": "Cormac McCarthy" }
+      { "title": "The Road", "author": "Cormac McCarthy" },
+      { "title": "A Gentleman in Moscow", "author": "Amor Towles" },
+      { "title": "The Count of Monte Cristo", "author": "Alexandre Dumas" },
+      { "title": "The Great Gatsby", "author": "F. Scott Fitzgerald" },
+      { "title": "Shantaram", "author": "Gregory David Roberts" },
+      { "title": "Animal Farm", "author": "George Orwell" },
+      { "title": "1984", "author": "George Orwell" }
+    ],
+    "Photography": [
+      { "title": "Read This If You Want to Take Great Photographs", "author": "Henry Carroll" },
+      { "title": "Capturing Light", "author": "Michael Freeman" },
+      { "title": "Michael Freeman's Perfect Exposure", "author": "Michael Freeman" },
+      { "title": "The Fujifilm X-T2", "author": "Rico Pfirstinger" }
+    ],
+    "Comics and humor": [
+      { "title": "The Flash, Vol. 1: Move Forward", "author": "Francis Manapul" },
+      { "title": "Batman: The Dark Knight Returns", "author": "Frank Miller" },
+      { "title": "Batman, Volume 1: The Court of Owls", "author": "Scott Snyder" },
+      { "title": "How to Tell If Your Cat Is Plotting to Kill You", "author": "Matthew Inman" },
+      { "title": "I Could Pee on This", "author": "Francesco Marciuliano" }
     ]
   }
 }
