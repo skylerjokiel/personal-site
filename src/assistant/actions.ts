@@ -317,7 +317,7 @@ export function createActions({ desk, create, reveal }: Desktop) {
     const plain = value.trim().toLowerCase();
     // The AI sometimes puts the name in the wrong field.
     const either = (names: string[], act: (name: string) => Undo | undefined) => {
-      const name = [plain, target.trim().toLowerCase()].find((name) => names.includes(name));
+      const name = [value, target, action.property ?? ''].map((text) => text.trim().toLowerCase()).find((name) => names.includes(name));
       return name ? act(name) : undefined;
     };
     switch (action.do) {
