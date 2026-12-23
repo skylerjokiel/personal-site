@@ -1,5 +1,6 @@
 ---
 import About from './About.astro';
+import Assistant from './Assistant.astro';
 import GitHub from './GitHub.astro';
 import Icon from './Icon.astro';
 import LinkedIn from './LinkedIn.astro';
@@ -31,8 +32,10 @@ const url = Object.fromEntries(links);
       <Icon label="Resume" href="/resume" kind="page" />
       <Icon label="Terminal" href="#terminal" kind="terminal" />
       <Icon label="Sudoku" href="#sudoku" kind="sudoku" />
+      <Icon label="Doodle" href="#doodle" kind="easel" />
       <Icon label="GitHub" href={url.GitHub} kind="code" />
       <Icon label="LinkedIn" href={url.LinkedIn} kind="card" />
+      <Icon label="Lefty" href="#assistant" kind="mouse" />
     </nav>
     <Window title="About" name="/about">
       <About desktop />
@@ -56,11 +59,22 @@ const url = Object.fromEntries(links);
       <p role="status"></p>
       <button class="button new" type="button">New puzzle</button>
     </Window>
+    <Window title="Doodle" name="#doodle" hidden>
+      <div class="tools" role="group" aria-label="Tools"></div>
+      <canvas class="paper" tabindex="0" aria-label="Paper. Draw with a mouse, a pen or a finger, or ask Lefty to draw something."></canvas>
+      <div class="fills" role="group" aria-label="Patterns"></div>
+      <div class="doodle-row">
+        <button class="button undo" type="button">Undo</button>
+        <button class="button clear" type="button">Clear</button>
+        <button class="button save" type="button">Save picture</button>
+      </div>
+    </Window>
     <Window title="GitHub" name={url.GitHub} hidden>
       <GitHub url={url.GitHub} />
     </Window>
     <Window title="LinkedIn" name={url.LinkedIn} hidden>
       <LinkedIn url={url.LinkedIn} />
     </Window>
+    <Assistant />
   </main>
 </template>
