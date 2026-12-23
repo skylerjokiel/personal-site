@@ -1,18 +1,13 @@
 ---
 import ActiveProjects from './ActiveProjects.astro';
 import Icon from './Icon.astro';
+import LinkedIn from './LinkedIn.astro';
 import PostList from './PostList.astro';
 import Window from './Window.astro';
 import { getPosts } from '../content';
 import { links } from '../links';
 
 const url = Object.fromEntries(links);
-const roles = [
-  ['2026 to now', 'Director of Product, Edge Platform & Mission Fabric', 'Ditto'],
-  ['2023 to 2026', 'Director of Product, Edge SDK', 'Ditto'],
-  ['2020 to 2022', 'Principal Software Engineering Manager', 'Microsoft'],
-  ['2013 to 2020', 'Senior Software Engineer', 'Microsoft'],
-];
 ---
 
 {/* Window mode. `src/scripts/desktop.ts` puts this on the page; links open windows by matching `name`. */}
@@ -69,14 +64,7 @@ const roles = [
       <a class="button" href={url.GitHub} data-out>Open GitHub</a>
     </Window>
     <Window title="LinkedIn" name={url.LinkedIn} hidden>
-      <h3>Skyler Jokiel</h3>
-      <p>Director of Product at Ditto</p>
-      <ul class="rows">
-        {roles.map(([years, role, company]) => (
-          <li>{role}<span class="meta">{company} · {years}</span></li>
-        ))}
-      </ul>
-      <a class="button" href={url.LinkedIn} data-out>Open LinkedIn</a>
+      <LinkedIn url={url.LinkedIn} />
     </Window>
     <Window title="RSS" name={url.RSS} hidden>
       <p>Paste this address into a feed reader to get new posts:</p>

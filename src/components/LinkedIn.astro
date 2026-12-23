@@ -1,0 +1,98 @@
+---
+/** A small copy of my LinkedIn profile. The words come from `src/pages/resume.md`; update both together. */
+import banner from '../images/banner.png';
+import photo from '../images/profile.png';
+
+const { url } = Astro.props;
+
+const jobs = [
+  {
+    company: 'Ditto',
+    years: 'Jan 2023 – Present',
+    roles: [
+      {
+        title: 'Director of Product, Edge Platform & Mission Fabric',
+        years: 'Jun 2026 – Present',
+        text: "Own product for the Edge Platform, Ditto's core SDK and cloud offering, and Ditto Mission Fabric. Built and lead a team of 3 PMs, with design and developer experience also reporting in.",
+      },
+      {
+        title: 'Director of Product, Edge SDK',
+        years: 'Jan 2023 – Jun 2026',
+        text: 'Grew the Edge SDK from ~5 to 50+ production deployments, expanded it from 6 to 10 SDKs, and shipped SDK v5 across all of them.',
+      },
+    ],
+  },
+  {
+    company: 'Microsoft',
+    years: 'Jan 2013 – Dec 2022',
+    roles: [
+      {
+        title: 'Principal Software Engineering Manager',
+        years: 'Oct 2020 – Dec 2022',
+        text: 'Led Azure Fluid Relay, a real-time collaboration cloud service and SDK, from incubation through General Availability, managing up to 16 engineers.',
+      },
+      {
+        title: 'Senior Software Engineer',
+        years: 'Jan 2013 – Oct 2020',
+        text: 'Founding engineer on the real-time collaboration engine powering Microsoft Office, scaling the service from 0 to ~40M monthly users.',
+      },
+    ],
+  },
+];
+---
+
+<div class="card">
+  <img class="banner" src={banner.src} width={banner.width} height={banner.height} alt="" />
+  <img class="photo" src={photo.src} width={photo.width} height={photo.height} alt="Skyler Jokiel" />
+  <div class="intro">
+    <div>
+      <h3>Skyler Jokiel</h3>
+      <p>Director of Product at Ditto</p>
+    </div>
+    <ul>
+      <li><span class="tile" aria-hidden="true">D</span>Ditto</li>
+      <li><span class="tile" aria-hidden="true">W</span>University of Windsor</li>
+    </ul>
+  </div>
+  <a class="button" href={url} data-out>Open LinkedIn</a>
+  <a class="button" href="/resume">Resume</a>
+</div>
+
+<div class="card">
+  <h3>About</h3>
+  <p>Product leader with deep engineering roots who turns cutting-edge technology into successful products. Strongest at connecting what customers need with what new technology makes possible.</p>
+  <p>Previously founding engineer on Microsoft's real-time collaboration engine and engineering manager for Azure Fluid Relay.</p>
+</div>
+
+<div class="card">
+  <h3>Experience</h3>
+  {jobs.map(({ company, years, roles }) => (
+    <div class="job">
+      <span class="tile" aria-hidden="true">{company[0]}</span>
+      <div>
+        <h4>{company}</h4>
+        <span class="meta">{years}</span>
+        <ol>
+          {roles.map((role) => (
+            <li>
+              <h5>{role.title}</h5>
+              <span class="meta">{role.years}</span>
+              <p>{role.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  ))}
+</div>
+
+<div class="card">
+  <h3>Education</h3>
+  <div class="job">
+    <span class="tile" aria-hidden="true">W</span>
+    <div>
+      <h4>University of Windsor</h4>
+      <p>Bachelor of Science, Electrical and Computer Engineering</p>
+    </div>
+  </div>
+</div>
