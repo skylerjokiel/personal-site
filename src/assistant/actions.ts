@@ -165,6 +165,8 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
     // These add up when things are inside each other, so apply them once.
     if (part === PARTS.everything && ['opacity', 'filter', 'rotate', 'scale'].includes(property)) selector = '.desk .window';
     if (['width', 'height'].includes(property) && !code && named !== 'windows') return;
+    // Icons have no text inside to line up, so this means the icons themselves.
+    if (part === PARTS.icons && property === 'text-align') return arrange(safe);
     // An icon turns together with its name.
     if (part === PARTS.icons && ['rotate', 'scale'].includes(property)) selector += `, ${LABELS}`;
     // The insides of some windows have a color of their own.
