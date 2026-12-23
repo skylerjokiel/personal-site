@@ -3,9 +3,50 @@ import { bookLink, type Book } from '../books';
 
 interface Props {
   books: Book[];
+  /** `spines` stand side by side and wrap onto more shelves. `covers` face out. `row` is spines on one shelf, as many as fit; the Tab key skips them, since some are out of sight. */
+  look?: 'spines' | 'covers' | 'row';
 }
+
+const { books, look = 'spines' } = Astro.props;
+const bindings = 8;
+
+/** A number that stays the same for a title, so each book always looks the same. */
+const hash = (text: string) => [...text].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) >>> 0, 7);
+
+/** What fits on a spine: the first author's last name, or an organization's whole name if it's short enough. */
+function shortAuthor(author: string) {
+  const first = author.split(/, | and /)[0].replace(/ Jr\.$/, '');
+  if (/(Foundation|Review)$/.test(first)) return first.length > 21 ? '' : first;
+  return first.match(/(\b(van|von|de|der|la|le) )*\S+$/i)![0];
+}
+
+/** Tall enough for the title's longest word beside the author, and taller for long titles so they don't get too thick. */
+function spineHeight(title: string, author: string, seed: number) {
+  const word = Math.max(...title.split(' ').map((part) => part.length));
+  const least = 36 + word * 7.8 + author.length * 5.2;
+  return Math.round(Math.min(Math.max(least, 138 + seed % 5 * 8 + Math.min(title.length, 40) / 2), 186));
+}
+
+let last = -1;
+const shelved = books.map((book) => {
+  const seed = hash(book.title);
+  // Neighbors never get the same binding.
+  let binding = seed % bindings;
+  if (binding === last) binding = (binding + 1) % bindings;
+  last = binding;
+  const short = shortAuthor(book.author);
+  return { ...book, binding, short, height: spineHeight(book.title, short, seed >> 4), font: (seed >> 8) % 3 };
+});
 ---
 
-<ul class="rows">
-  {Astro.props.books.map((book) => <li><a href={bookLink(book)} data-out><cite>{book.title}</cite></a> by {book.author}</li>)}
+<ul class={`shelf ${look}`}>
+  {shelved.map(({ binding, short, height, font, ...book }) => (
+    <li>
+      <a class={`book binding-${binding} font-${font}`} style={look === 'covers' ? undefined : `--tall: ${height}px`} href={bookLink(book)} title={`${book.title} by ${book.author}`} data-out tabindex={look === 'row' ? -1 : undefined}>
+        <cite>{book.title}</cite>{' '}
+        <span class="by">by {book.author}</span>
+        {look !== 'covers' && <span class="short" aria-hidden="true">{short}</span>}
+      </a>
+    </li>
+  ))}
 </ul>

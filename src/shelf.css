@@ -1,0 +1,106 @@
+/* Bookshelves: books by their spines, or facing out like the first iPhone bookshelf, in one-bit wood.
+   Loaded on every page, because any page can open Books in a window. */
+.shelf {
+  --row: 208px;
+  --board: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0.75rem 0 0;
+  padding: 0 12px;
+  border: var(--line);
+  list-style: none;
+  /* Each row stands on a board with a little wood grain, in front of a shaded back wall. */
+  background:
+    linear-gradient(#000 0 2px, #fff 0 5px, #000 0 6px, #fff 0 9px, #aaa 0 10px, #fff 0 12px, #000 0 14px, #888 0 17px, transparent 0) 0 calc(var(--row) - var(--board)) / 100% var(--row) repeat-y,
+    conic-gradient(#ccc 25%, #e4e4e4 0 50%, #ccc 0 75%, #e4e4e4 0) 0 0 / 4px 4px;
+}
+.shelf li { display: flex; align-items: flex-end; height: var(--row); padding-bottom: var(--board); }
+
+.book {
+  position: relative;
+  display: flex;
+  border: 1.5px solid #000;
+  background: var(--cloth, #fff);
+  color: var(--ink, #000);
+  line-height: 1.15;
+  overflow-wrap: normal;
+  text-decoration: none;
+  transition: translate 0.12s steps(3);
+}
+.book:hover, .book:focus-visible { z-index: 1; background: var(--cloth, #fff); color: var(--ink, #000); translate: 0 -10px; }
+.book cite { font-style: normal; }
+.font-0 { font-family: var(--ui); }
+.font-1 { font-weight: bold; }
+.font-2 { font-family: Georgia, 'Times New Roman', serif; }
+
+/* Spines */
+:is(.spines, .row) .book {
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  height: var(--tall);
+  min-width: 24px;
+  margin-right: -1.5px;
+  padding: 14px 5px;
+  font-size: 0.6875rem;
+  writing-mode: vertical-rl;
+}
+:is(.spines, .row) cite { flex: 1; min-height: 0; }
+.short { flex: none; font: 0.5625rem/1.1 var(--text); }
+:is(.spines, .row) .by { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.row { height: calc(var(--row) + 4px); overflow: clip; }
+
+/* Covers */
+.covers { --row: 216px; justify-content: space-evenly; gap: 0 1rem; }
+.covers .book {
+  flex-direction: column;
+  justify-content: space-between;
+  width: 136px;
+  height: 186px;
+  padding: 24px 8px 22px 16px;
+  box-shadow: inset 5px 0 0 -1.5px var(--ink, #000), 3px 0 0 #000;
+  font-size: 0.9375rem;
+}
+.covers .by { font: 0.6875rem/1.25 var(--text); }
+
+/* Bindings: cloth, and bands at both ends */
+.binding-1 { --cloth: #000; --ink: #fff; }
+.binding-3 { --cloth: #bbb; }
+.binding-5 { --cloth: #555; --ink: #fff; }
+.binding-6 { --cloth: #ddd; }
+.book::before, .book::after { content: ''; position: absolute; left: 0; right: 0; height: 8px; }
+.book::before { top: 0; }
+.book::after { bottom: 0; }
+.binding-0::before, .binding-0::after { background: #000; }
+.binding-1::before, .binding-1::after { border-block: 1.5px solid #fff; height: 4px; margin-block: 5px; }
+.binding-2::before, .binding-2::after { background: conic-gradient(#000 25%, #fff 0 50%, #000 0 75%, #fff 0) 0 0 / 4px 4px; }
+.binding-3::before, .binding-3::after { border-block: 1.5px solid #000; height: 4px; margin-block: 5px; }
+.binding-4::before, .binding-4::after { background: repeating-linear-gradient(#000 0 1.5px, #fff 0 4px); }
+.binding-5::before { background: #fff; }
+.binding-6::after { background: #000; }
+.binding-7::before, .binding-7::after { background: repeating-linear-gradient(135deg, #000 0 2px, #fff 0 5px); }
+
+/* "Show as a list" turns the same books into plain lines */
+.as-list { display: flex; align-items: center; gap: 0.4rem; width: fit-content; font: 0.8125rem/1.5 var(--ui); }
+.as-list input { appearance: none; width: 13px; height: 13px; margin: 0; border: 1.5px solid #000; background: #fff; }
+.as-list input:checked { background: linear-gradient(45deg, transparent 46%, #000 0 54%, transparent 0), linear-gradient(-45deg, transparent 46%, #000 0 54%, transparent 0), #fff; }
+.doc:has(.as-list :checked) .spines {
+  display: block;
+  margin: 0.4rem 0 0;
+  padding: 0 0 0 1.25rem;
+  border: 0;
+  background: none;
+  list-style: disc;
+}
+.doc:has(.as-list :checked) .spines {
+  & li { display: list-item; height: auto; padding: 0; }
+  & .book { display: inline; padding: 0; margin: 0; border: 0; background: none; color: #000; font: inherit; writing-mode: initial; translate: none; }
+  & .book:is(:hover, :focus-visible) { background: #000; color: #fff; }
+  & .book::before, & .book::after, & .short { display: none; }
+  & cite { font-style: italic; text-decoration: underline; }
+  & .by { position: static; clip-path: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book { transition: none; }
+}

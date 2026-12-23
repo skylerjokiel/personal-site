@@ -10,6 +10,7 @@ import { read } from '../../books';
   <ul>
     {read.map(({ topic, id }) => <li><a href={`/books/read#${id}`}>{topic}</a></li>)}
   </ul>
+  <label class="as-list"><input type="checkbox" /> Show as a list</label>
   {read.map(({ topic, id, books }) => (<>
     <h2 id={id}>{topic}</h2>
     <BookList books={books} />
