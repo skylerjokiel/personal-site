@@ -13,7 +13,7 @@ const grade = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'
 const month = latest?.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
-{grade && <p class="nudge">Last post: {month}. It's old enough to be in {grade} grade now. I really should write more.</p>}
+{grade && <p class="nudge">Last post: {month}. <small>It's old enough to be in {grade} grade now. I really should write more.</small></p>}
 <ul class="index">
   {Astro.props.posts.map((post) => (
     <li>
