@@ -1,6 +1,5 @@
 ---
 import About from './About.astro';
-import ActiveProjects from './ActiveProjects.astro';
 import GitHub from './GitHub.astro';
 import Icon from './Icon.astro';
 import LinkedIn from './LinkedIn.astro';
@@ -39,11 +38,8 @@ const url = Object.fromEntries(links);
     <Window title="About" name="/about">
       <About>Have a look around. You can drag the windows, play some <a href="#sudoku">Sudoku</a>, or press Command + K (Control + K on Windows) if you know what a <a href="#terminal">terminal</a> is for.</About>
     </Window>
-    <Window title="Writing" name="/blog">
+    <Window title="Writing" name="/blog" hidden>
       <PostList posts={await getPosts()} />
-    </Window>
-    <Window title="Active projects" name="#active">
-      <ActiveProjects direct />
     </Window>
     <Window title="Projects" name="/projects" hidden>
       {projects.map(({ id, data }) => <Icon label={data.title} href={data.page ?? data.link ?? `/projects#${id}`} kind={data.icon} />)}

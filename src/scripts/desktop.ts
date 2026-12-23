@@ -69,8 +69,8 @@ function startDesktop() {
   document.body.append(document.querySelector<HTMLTemplateElement>('#desktop')!.content.cloneNode(true));
   const desk = document.querySelector<HTMLElement>('.desk')!;
   const permanent = [...desk.querySelectorAll<HTMLElement>('.window')];
-  /** The ones open on the first visit. */
-  const home = permanent.slice(0, 3);
+  /** The one open on the first visit. */
+  const home = permanent[0];
   let top = 10;
   let opened = 0;
   /** The page the address bar shows. */
@@ -257,9 +257,9 @@ function startDesktop() {
     } else void openPage(url);
   });
 
-  /** Puts the windows from the first visit back, on top. */
+  /** Puts the window from the first visit back, on top. */
   function showHome() {
-    for (const win of [...home].reverse()) reveal(win);
+    reveal(home);
     address('/', siteTitle, 'pushState');
   }
 
@@ -269,7 +269,7 @@ function startDesktop() {
       return void matchPage();
     }
     const last = find(shown);
-    if (location.pathname !== shown && last && !home.includes(last)) close(last);
+    if (location.pathname !== shown && last && last !== home) close(last);
     shown = location.pathname;
     if (location.pathname === '/') document.title = siteTitle;
     else void openPage(new URL(location.href), 'none');
@@ -278,7 +278,7 @@ function startDesktop() {
   permanent.forEach(setUp);
   startTerminal(find('#terminal')!, desk);
   startSudoku(find('#sudoku')!);
-  raise(permanent[0]);
+  raise(home);
   if (location.pathname !== '/') {
     // Arrived on a page directly, so show it in a window over the desktop.
     const win = find(location.pathname) ?? create(location.pathname, '');
