@@ -76,6 +76,13 @@ left ear: oval 60 32 9 9 gray
 right ear: oval 100 32 9 9 gray
 head: oval 80 52 28 22 gray
 behind sun: oval 24 22 12 12 white
+And a lion, whose mane goes all the way around behind the head:
+use cat
+body: oval 80 90 27 23 light
+head: oval 80 52 28 22 light
+left ear: oval 58 34 7 7 light
+right ear: oval 102 34 7 7 light
+behind mane: oval 80 50 42 38 dark
 To take a part away, name it with no shape, such as "whisker:".
 - For everything else, build it from a few big plain shapes.
 When adding to a drawing, use the numbers in "On the paper" to put new parts in the right place, and write only the new shapes. To change or remove a part, draw the whole picture again with "new". Real people are fine as a friendly stick figure, never as an insult.
