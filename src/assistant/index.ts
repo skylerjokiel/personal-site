@@ -194,6 +194,7 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
   /** The thing an action is about, for looking at. */
   function subject(action: Action) {
     if (action.do === 'draw') return desk.querySelector('[data-name="#doodle"]') ?? undefined;
+    if (action.do === 'code') return desk.querySelector('[data-name="#terminal"]') ?? undefined;
     if (action.do === 'terminal' || action.do === 'sudoku') return desk.querySelector(`[data-name="#${action.do}"]`) ?? undefined;
     return action.target ? actions.findWindow(action.target) : undefined;
   }

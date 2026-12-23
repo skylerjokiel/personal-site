@@ -1,10 +1,7 @@
 /**
  * The terminal's JavaScript console, like the one in a browser's developer tools. What is typed runs in this tab, on
- * the real page. `terminal.ts` only passes on code that the visitor typed or pasted themselves.
+ * the real page. `terminal.ts` only passes on code when the visitor presses Enter.
  */
-
-/** Stands for a new line, since the command line is a single one. */
-export const NEW_LINE = '↵';
 
 const METHODS = ['log', 'info', 'debug', 'warn', 'error', 'dir', 'table', 'assert', 'trace', 'clear'] as const;
 const AsyncFunction = (async () => {}).constructor as new (code: string) => () => Promise<unknown>;
@@ -70,7 +67,7 @@ export function createConsole(print: (text: string) => void, clear: () => void) 
 
   async function run(line: string) {
     try {
-      const result = await evaluate(line.replaceAll(NEW_LINE, '\n'));
+      const result = await evaluate(line);
       if (!stop) return; // Left before it finished.
       if (result.value !== undefined) scope.$_ = result.value;
       print(`< ${inspect(result.value)}`);

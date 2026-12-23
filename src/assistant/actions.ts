@@ -296,16 +296,29 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
 
   /** Types a command into the terminal for everyone to see. */
   async function terminal(command: string) {
+    const form = await write(command.slice(0, 80));
+    await wait(150);
+    form.requestSubmit();
+  }
+
+  /** Writes JavaScript in the terminal's console. It's up to the visitor to press Enter, and nothing runs without that. */
+  async function code(script: string) {
+    if (!desk.querySelector('[data-name="#terminal"] textarea[aria-label=JavaScript]')) await terminal('js');
+    await write(script, script.length); // All at once, so that Enter can't run half of it.
+  }
+
+  /** Types on the terminal's command line, some letters at a time. */
+  async function write(text: string, step = 1) {
     const win = desk.querySelector<HTMLElement>('[data-name="#terminal"]')!;
-    const input = win.querySelector('input')!;
+    const input = win.querySelector('textarea')!;
     reveal(win);
-    input.value = '';
-    for (const letter of command.slice(0, 80)) {
-      input.value += letter;
+    for (let end = 0; end < text.length; ) {
+      end += step;
+      input.value = text.slice(0, end);
+      input.dispatchEvent(new Event('input')); // Makes room for it.
       await wait(still() ? 0 : 45);
     }
-    await wait(150);
-    win.querySelector('form')!.requestSubmit();
+    return win.querySelector('form')!;
   }
 
   /** Plays the puzzle, one cell at a time. Besides the words below, it takes numbers to fill the grid with, over and over. */
@@ -379,6 +392,10 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
       case 'terminal':
         if (!value.trim()) return;
         await terminal(value.trim());
+        return () => {};
+      case 'code':
+        if (!value.trim()) return;
+        await code(value.trim());
         return () => {};
       case 'sudoku':
         return (await sudoku(plain || target.trim().toLowerCase())) ? () => {} : undefined;
