@@ -73,7 +73,7 @@ export async function readme(name: string) {
     body.querySelectorAll('p, td, th, tr, table').forEach((node) => node.textContent!.trim() || node.remove());
     text.append(...body.childNodes);
   } catch {
-    text.textContent = 'No README to show here. The button below opens the repository.';
+    text.textContent = 'No README to show here. The button above opens the repository.';
   }
   return text;
 }

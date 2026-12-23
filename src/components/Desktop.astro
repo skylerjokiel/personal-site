@@ -46,7 +46,7 @@ const url = Object.fromEntries(links);
       <ActiveProjects direct />
     </Window>
     <Window title="Projects" name="/projects" hidden>
-      {projects.map(({ id, data }) => <Icon label={data.title} href={data.link ?? `/projects#${id}`} kind={data.icon} />)}
+      {projects.map(({ id, data }) => <Icon label={data.title} href={data.page ?? data.link ?? `/projects#${id}`} kind={data.icon} />)}
     </Window>
     <Window title="Terminal" name="#terminal" hidden>
       <div role="log">Type help to see what you can do.{'\n'}</div>

@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { getProjects, isoDate } from '../content';
+import { linkLabel } from '../links';
 
 const projects = await Promise.all(
   (await getProjects()).map(async (project) => ({ ...project, Content: (await render(project)).Content })),
@@ -25,6 +26,10 @@ const groups = [
           <h3>{data.link ? <a href={data.link}>{data.title}</a> : data.title}</h3>
           <p class="meta">started {isoDate(data.started)} · updated {isoDate(data.updated)}</p>
           <Content />
+          <p class="out">
+            {data.page && <a href={data.page}>More about {data.title}</a>}
+            {data.link && <a href={data.link}>{linkLabel(data.link)}</a>}
+          </p>
         </article>
       ))}
     </section>

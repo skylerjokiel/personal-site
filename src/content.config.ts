@@ -24,7 +24,10 @@ const projects = defineCollection({
     status: z.enum(['active', 'paused', 'old']),
     started: z.coerce.date(),
     updated: z.coerce.date(),
+    /** Its official home. */
     link: z.string().optional(),
+    /** A page about it here. Without one, a GitHub link shows its README in Desktop mode. */
+    page: z.string().optional(),
   }),
 });
 

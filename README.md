@@ -25,7 +25,7 @@ npm run dev
   ---
   ```
 
-- **Projects:** one file each in `src/content/projects/`. `summary` is the line on the home page. `status` is `active`, `paused` or `old`. Active ones also show on the home page. `icon` is for Desktop mode, where a project's icon opens its `link`: a GitHub repository shows its README in a window. New icons go in `src/components/Art.astro`. Bump `updated` when you make progress.
+- **Projects:** one file each in `src/content/projects/`. `summary` is the line on the home page. `status` is `active`, `paused` or `old`. Active ones also show on the home page. `icon` is for Desktop mode, where a project's icon opens its `link`: a GitHub repository shows its README in a window. To give a project its own page instead, add one in `src/pages/projects/` and set `page`. New icons go in `src/components/Art.astro`. Bump `updated` when you make progress.
 - **Resume:** the page is `src/pages/resume.md` and the download is `public/skyler-jokiel-resume.pdf`. Update both together, along with `date` at the top of the page.
 - **Look:** `src/style.css`. Window behavior is in `src/scripts/desktop.ts`, and the desktop's icons and first windows are in `src/components/Desktop.astro`.
 - **Terminal:** its few commands are in `src/scripts/terminal.ts`. `ls` lists the desktop's icons. Posts can be opened by name too.

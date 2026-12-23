@@ -2,7 +2,7 @@
 import { getProjects } from '../content';
 
 interface Props {
-  /** Link to the project itself instead of its entry on the Projects page. */
+  /** Link to the project's own page or home instead of its entry on the Projects page. */
   direct?: boolean;
 }
 
@@ -12,7 +12,7 @@ const active = (await getProjects()).filter((project) => project.data.status ===
 
 {active.map((project) => (
   <div class="project">
-    <a href={(direct && project.data.link) || `/projects#${project.id}`}>{project.data.title}</a>
+    <a href={(direct && (project.data.page ?? project.data.link)) || `/projects#${project.id}`}>{project.data.title}</a>
     <p>{project.data.summary}</p>
   </div>
 ))}

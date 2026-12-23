@@ -1,4 +1,5 @@
 import { readme, repoName, refreshProfile } from './github';
+import { linkLabel } from '../links';
 import { startSudoku } from './sudoku';
 import { startTerminal } from './terminal';
 
@@ -204,6 +205,8 @@ function startDesktop() {
     name(win, heading?.dataset.title ?? heading?.textContent ?? siteTitle);
     const body = win.querySelector('.body')!;
     body.classList.add('doc');
+    const source = main.querySelector('.source');
+    if (source) win.querySelector('.bar')!.after(source);
     body.replaceChildren(...main.childNodes);
   }
 
@@ -220,7 +223,11 @@ function startDesktop() {
       win = create(url.href, repo, text);
       win.classList.add('readme');
       win.querySelector('.body')!.classList.add('doc');
-      void readme(repo).then((content) => text.replaceWith(content, outButton(url, 'Open on GitHub')));
+      void readme(repo).then((content) => text.replaceWith(content));
+      // The same markup as in `Source.astro`.
+      const source = element('p', '', 'source');
+      source.append(element('span', url.host + url.pathname), outButton(url, linkLabel(url.href)));
+      win.querySelector('.bar')!.after(source);
     } else {
       win = create(url.href, host, element('p', `${host} is another site and opens in a new tab.`), outButton(url, `Open ${host}`));
       win.classList.add('dialog');

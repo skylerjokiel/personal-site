@@ -1,0 +1,12 @@
+---
+/** A project's official home and a button to it. In Desktop mode, `desktop.ts` pins it under the window's title. */
+import { linkLabel } from '../links';
+
+interface Props {
+  link: string;
+}
+
+const { link } = Astro.props;
+---
+
+<p class="source"><span>{link.replace(/^https:\/\/(www\.)?/, '')}</span><a class="button" href={link} data-out>{linkLabel(link)}</a></p>
