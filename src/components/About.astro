@@ -17,6 +17,13 @@ const tabs = [
     : [['Books', '/books'], ['Resume', '/resume']]),
 ];
 
+const hobbies = [
+  ['Hiking', '<path d="M7 3h11v11l8 4c2 1 3 3 3 7H7z"/><path d="M18 7h-5M18 11h-5"/><path fill="#000" d="M7 25h22v4H7z"/>'],
+  ['Rock climbing', '<path d="M2 29L14 10l5 8 3-4 8 15zM14 10V2"/><path fill="#000" d="M14 2h8l-2 2.5 2 2.5h-8z"/>'],
+  ['Hockey', '<path d="M21 2l-9 19H3v6h12L26 4z"/><path fill="#000" d="M20 24h9v4h-9z"/>'],
+  ['Having a toddler', '<path d="M3 17h12v12H3zM17 17h12v12H17zM10 4h12v12H10z"/><path d="M13.5 13l2.5-6 2.5 6M14.5 11h3M7 20v6h3l1-1.5-1-1.5 1-1.5-1-1.5zM7 23h3M25 20h-4v6h4"/>'],
+];
+
 // The flyer looks for new posts until I write one.
 const latest = (await getPosts()).find(({ data }) => !data.draft)?.data.date;
 const missing = latest && Date.now() - latest.getTime() > 365 * 24 * 60 * 60 * 1000;
@@ -50,9 +57,11 @@ const month = latest?.toLocaleString('en-US', { month: 'long', year: 'numeric', 
       <p>Books, books, <a href="/books">books</a>.</p>
       {reading[0] && <p>Currently reading <a href={bookLink(reading[0])} data-out><cite>{reading[0].title}</cite></a>.</p>}
     </div>
-    <div class="note picture">
-      <svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 39l18-19 6 4L42 7l20 32zM42 7V0"/><path d="M36 13.5l3 4 3-3 4 4 2-1M14 33l5-5 4 3M44 30l5-4 4 4"/><path class="ink" d="M42 0h9l-2.5 2.5 2.5 2.5h-9z"/><circle class="ink" cx="27" cy="9" r="2.5"/><path d="M28 12v6M28 13.5l7-2M28 18l4-1M28 18l-1 4.5"/></svg>
-      <h2>Rock climbing</h2>
+    <div class="note">
+      <h2>Keeps me interesting</h2>
+      <ul class="hobbies">
+        {hobbies.map(([label, art]) => <li><svg viewBox="0 0 32 32" aria-hidden="true" set:html={art} />{label}</li>)}
+      </ul>
     </div>
     <div class="note">
       <div class="beside">
@@ -101,8 +110,9 @@ const month = latest?.toLocaleString('en-US', { month: 'long', year: 'numeric', 
   .polaroid::before { top: -11px; left: calc(50% - 28px); width: 56px; height: 18px; border: 1px solid #000; border-radius: 0; background: #ddd; box-shadow: none; rotate: -4deg; }
   .polaroid img { width: 100%; max-width: 128px; height: auto; margin: 0 auto; border: 2px solid #000; image-rendering: pixelated; }
   .note.polaroid p { margin: 0.1rem 0 0; font-family: var(--ui); }
-  .picture { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  .picture svg { width: 100%; height: auto; max-width: 128px; }
+  .hobbies { display: grid; gap: 0.25rem; margin: 0.4rem 0 0; padding: 0; list-style: none; font-size: 0.8125rem; line-height: 1.2; }
+  .hobbies li { display: flex; align-items: center; gap: 0.5rem; }
+  .hobbies svg { flex: none; width: 24px; height: 24px; margin: 0; }
   .beside { display: flex; align-items: center; gap: 0.5rem; }
   .beside svg { width: 32px; height: 32px; margin: 0; }
   .checks { margin: 0.4rem 0 0; padding: 0; list-style: none; font-size: 0.8125rem; line-height: 1.45; }
