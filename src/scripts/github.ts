@@ -35,6 +35,7 @@ export async function showProfile(win: HTMLElement) {
   if (facts.children.length || status.textContent === 'Loading...') return;
   status.hidden = false;
   status.textContent = 'Loading...';
+  void refreshCalendar(win.querySelector<HTMLElement>('.contributions')!);
   try {
     const [person, all]: [Person, Repo[]] = await Promise.all([
       get(`/users/${user}`).then((response) => response.json()),
@@ -52,6 +53,18 @@ export async function showProfile(win: HTMLElement) {
     status.hidden = true;
   } catch {
     status.textContent = "Couldn't reach GitHub just now. The Open GitHub button still works.";
+  }
+}
+
+/** Swaps the calendar from the last publish for today's. It stays as it was if that fails, or in the local view, which has no `/api`. */
+async function refreshCalendar(card: HTMLElement) {
+  try {
+    const response = await fetch('/api/contributions', { signal: AbortSignal.timeout(12000) });
+    if (!response.ok) return;
+    card.innerHTML = await response.text();
+    card.hidden = false;
+  } catch {
+    // Keep the published one.
   }
 }
 
