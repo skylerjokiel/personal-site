@@ -35,11 +35,11 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <script is:inline>
-      // Pick the mode before anything is drawn. Small screens start in traditional mode.
+      // Pick the mode before anything is drawn. Small screens always get traditional mode. `desktop.ts` applies the same rule when the window is resized.
       (function () {
         var mode;
         try { mode = localStorage.getItem('mode'); } catch (e) {}
-        if (mode !== 'windows' && mode !== 'pages') mode = matchMedia('(min-width: 1000px)').matches ? 'windows' : 'pages';
+        mode = mode !== 'pages' && matchMedia('(min-width: 1000px)').matches ? 'windows' : 'pages';
         document.documentElement.classList.add('has-js');
         document.documentElement.dataset.mode = mode;
       })();

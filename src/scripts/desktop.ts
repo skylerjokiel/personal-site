@@ -4,9 +4,15 @@ import { startTerminal } from './terminal';
 
 /** Sites of mine that can run inside a window. Most sites, GitHub and LinkedIn included, refuse to. */
 const embeddable = ['www.simplekitchen.app'];
-/** Below this width windows stack in the page, so there is nothing to drag. */
+/** Window mode needs at least this much room. Below it, everyone gets traditional mode. */
 const wide = matchMedia('(min-width: 1000px)');
 const siteTitle = 'Skyler Jokiel';
+const root = document.documentElement;
+/** The address that the traditional page in this document belongs to. */
+let pagePath = location.pathname;
+let started = false;
+/** Whether Back or Forward was used while the windows were hidden. */
+let moved = false;
 
 document.addEventListener('click', (event) => {
   const button = (event.target as Element).closest<HTMLElement>('[data-mode-to]');
@@ -19,11 +25,46 @@ document.addEventListener('click', (event) => {
   location.reload();
 });
 
-if (document.documentElement.dataset.mode === 'windows') startDesktop();
+applyMode();
+wide.addEventListener('change', applyMode);
+
+/** Shows windows or pages. Narrowing the browser only hides the windows, so widening it brings them back as they were. */
+function applyMode() {
+  if (matchMedia('print').matches) return; // Paper is narrow too.
+  let choice: string | null = null;
+  try {
+    choice = localStorage.getItem('mode');
+  } catch {
+    // No saved choice.
+  }
+  root.dataset.mode = wide.matches && choice !== 'pages' ? 'windows' : 'pages';
+  if (root.dataset.mode === 'pages') void matchPage();
+  else if (!started) startDesktop();
+  else if (moved) {
+    moved = false;
+    dispatchEvent(new PopStateEvent('popstate')); // Catch the windows up.
+  }
+}
+
+/** Windows change the address without loading its page, so fetch the page if it isn't the one here. */
+async function matchPage() {
+  const path = location.pathname;
+  if (path === pagePath) return;
+  try {
+    const html = await (await fetch(path)).text();
+    const next = new DOMParser().parseFromString(html, 'text/html');
+    const page = next.querySelector('.page')!;
+    if (path !== location.pathname) return;
+    document.querySelector('.page')!.replaceWith(page);
+    document.title = next.title;
+    pagePath = path;
+  } catch {
+    location.reload();
+  }
+}
 
 function startDesktop() {
-  const page = document.querySelector<HTMLElement>('.page')!;
-  const landed = document.querySelector<HTMLElement>('.page main')!;
+  started = true;
   document.body.append(document.querySelector<HTMLTemplateElement>('#desktop')!.content.cloneNode(true));
   const desk = document.querySelector<HTMLElement>('.desk')!;
   const permanent = [...desk.querySelectorAll<HTMLElement>('.window')];
@@ -49,9 +90,7 @@ function startDesktop() {
     win.focus({ preventScroll: true });
     const body = win.querySelector<HTMLElement>('.body')!;
     const target = hash.length > 1 ? body.querySelector(`#${CSS.escape(decodeURIComponent(hash.slice(1)))}`) : null;
-    if (wide.matches) {
-      if (target) body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
-    } else (target ?? win).scrollIntoView({ block: 'start' });
+    if (target) body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
   }
 
   function close(win: HTMLElement) {
@@ -102,7 +141,7 @@ function startDesktop() {
     });
 
     bar.addEventListener('pointerdown', (event) => {
-      if (!wide.matches || event.button !== 0 || (event.target as Element).closest('.close')) return;
+      if (event.button !== 0 || (event.target as Element).closest('.close')) return;
       event.preventDefault();
       bar.setPointerCapture(event.pointerId);
       const box = win.getBoundingClientRect();
@@ -190,6 +229,7 @@ function startDesktop() {
   }
 
   document.addEventListener('click', (event) => {
+    if (root.dataset.mode !== 'windows') return;
     const link = (event.target as Element).closest('a');
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (link.hasAttribute('download')) return;
@@ -217,6 +257,10 @@ function startDesktop() {
   }
 
   addEventListener('popstate', () => {
+    if (root.dataset.mode !== 'windows') {
+      moved = true;
+      return void matchPage();
+    }
     const last = find(shown);
     if (location.pathname !== shown && last && !permanent.includes(last)) close(last);
     shown = location.pathname;
@@ -231,11 +275,10 @@ function startDesktop() {
   if (location.pathname !== '/') {
     // Arrived on a page directly, so show it in a window over the desktop.
     const win = find(location.pathname) ?? create(location.pathname, '');
-    if (!permanent.includes(win)) fill(win, landed);
+    if (!permanent.includes(win)) fill(win, document.querySelector('.page main')!.cloneNode(true) as Element);
     shown = location.pathname;
     reveal(win, location.hash);
   }
-  page.remove();
 
   const clock = document.getElementById('clock')!;
   const tick = () => {

@@ -17,7 +17,7 @@
 }
 
 * { box-sizing: border-box; }
-[hidden], html:not(.has-js) .js, [data-mode=windows] .page { display: none !important; }
+[hidden], html:not(.has-js) .js, [data-mode=windows] .page, [data-mode=pages] :is(.menu, .desk) { display: none !important; }
 
 body {
   margin: 0;
@@ -120,8 +120,7 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 #clock { margin-left: auto; font: inherit; align-self: center; white-space: nowrap; }
 
 /* Windows */
-.desk { display: flex; flex-direction: column; gap: 1.25rem; padding: 1.25rem 1rem 2rem; }
-.window { position: relative; background: #fff; border: var(--line); box-shadow: 3px 3px 0 #000; scroll-margin-top: 3rem; outline: 0; }
+.window { position: relative; background: #fff; border: var(--line); box-shadow: 3px 3px 0 #000; outline: 0; }
 .bar {
   position: relative;
   display: flex;
@@ -240,7 +239,7 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
 .calendar .day { fill: none; stroke: #bbb; }
 
 /* Icons */
-.icons { display: flex; flex-wrap: wrap; gap: 0.75rem 0.25rem; }
+.icons { display: flex; gap: 0.75rem 0.25rem; }
 .icon { width: 5.5rem; font: 0.75rem/1.4 var(--ui); text-align: center; text-decoration: none; }
 .icon:hover, .icon:focus-visible { background: none; outline: 0; }
 .icon svg { display: block; margin: 0 auto 3px; fill: #fff; stroke: #000; stroke-width: 1.5; filter: drop-shadow(2px 2px 0 #000); }
@@ -248,6 +247,11 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
 .icon .light { fill: none; stroke: #fff; }
 .icon span { white-space: nowrap; padding: 1px 5px; background: #fff; color: #000; }
 .icon:hover span, .icon:focus-visible span { background: #000; color: #fff; }
+
+/* Window mode needs this much room; see `desktop.ts`. */
+@media (max-width: 999px) {
+  .page header button { display: none; }
+}
 
 @media (max-width: 48rem) {
   .page { margin: 0.75rem; }
@@ -260,9 +264,10 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
   .resume .links span { display: none; }
 }
 
-@media (min-width: 1000px) {
+/* Where things sit on the desktop, but not on paper */
+@media screen {
   .bar { touch-action: none; }
-  .desk { --x: max(0px, (100vw - 1180px) / 4); position: fixed; inset: 2rem 0 0; display: block; padding: 0; overflow: hidden; }
+  .desk { --x: max(0px, (100vw - 1180px) / 4); position: fixed; inset: 2rem 0 0; overflow: hidden; }
   .window { position: absolute; display: flex; flex-direction: column; width: 420px; max-height: calc(100vh - 4rem); margin-left: var(--x); }
   .body { overflow: auto; }
   .opened { left: calc(150px + var(--step) * 34px); top: calc(20px + var(--step) * 26px); width: 680px; max-height: min(calc(100vh - 13rem), 46rem); }
@@ -280,16 +285,10 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
   [data-name='/rss.xml'] { left: 260px; top: 150px; }
 }
 
-@media (max-width: 999px) {
-  [data-name='#terminal'] form { font-size: 16px; } /* iOS zooms in on smaller inputs. */
-  .window { translate: none !important; }
-}
-
 @media print {
   body { background: none; }
   .page { margin: 0; border: 0; box-shadow: none; }
   .page header, .page footer, .menu, .bar, .back, .icons, .window:not(.front) { display: none !important; }
-  .desk { position: static; overflow: visible; }
   .window { position: static; width: auto; max-height: none; margin: 0; border: 0; box-shadow: none; translate: none !important; }
   .body { overflow: visible; }
 }

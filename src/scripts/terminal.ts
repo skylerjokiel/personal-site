@@ -147,6 +147,7 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
   const icon = desk.querySelector<HTMLElement>('.icon[href="#terminal"]')!;
   icon.title = SHORTCUT;
   document.addEventListener('keydown', (event) => {
+    if (document.documentElement.dataset.mode !== 'windows') return;
     if (event.key.toLowerCase() !== 'k' || event.altKey || event.shiftKey) return;
     if (mac ? !event.metaKey || event.ctrlKey : !event.ctrlKey || event.metaKey) return;
     event.preventDefault();
