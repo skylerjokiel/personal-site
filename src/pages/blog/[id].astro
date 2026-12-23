@@ -9,7 +9,7 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
-const { title, date, description, medium } = post.data;
+const { title, date, description, medium, books } = post.data;
 ---
 
 <Base title={title} description={description}>
@@ -21,5 +21,5 @@ const { title, date, description, medium } = post.data;
     </p>
     <Content />
   </article>
-  <p class="back"><a href="/blog">&larr; all posts</a></p>
+  <p class="back"><a href="/blog">&larr; all posts</a>{books && <>{' · '}<a href="/books">more books</a></>}</p>
 </Base>

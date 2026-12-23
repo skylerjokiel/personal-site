@@ -9,6 +9,8 @@ const blog = defineCollection({
     date: z.coerce.date(),
     description: z.string().optional(),
     medium: z.string().optional(),
+    /** A list of book recommendations, which the Books page links to. */
+    books: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
 });
