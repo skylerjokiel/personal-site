@@ -5,6 +5,8 @@ import { EXAMPLES } from '../doodle/examples.js';
 export interface Reply {
   say: string;
   mood: Mood;
+  /** Whether the visitor asked for something to be done, rather than said. */
+  wants?: boolean;
   actions: Action[];
 }
 
@@ -89,6 +91,8 @@ export function answerOffline(message: string): Reply {
     const all = /\ball\b|everything/.test(text);
     return reply(all ? 'All gone. Ooh, look at all this gray.' : 'Closed. You could have clicked the little square, but I needed the exercise.', 'goofy', { do: 'close', target: all ? 'all' : found[1] });
   }
+  if ((found = text.match(/\b(?:flip|rotate|turn)\s+(?:over )?(?:the |my |all )*(.+?)(?: over| around| upside down)*[.!]?$/)))
+    return reply('Upside down is just up, with a sense of humor.', 'goofy', { do: 'style', target: found[1], property: 'rotate', value: '180deg' });
   if ((found = text.match(/\bmove\s+(?:the |my )?(.+?)(?: window)?\s+(?:to|into) (?:the )?((?:top|bottom|left|right|center|middle)(?:[ -](?:left|right))?)/)))
     return reply('Heavy. I dragged it with my face.', 'neutral', { do: 'move', target: found[1], value: found[2].replace('-', ' ').replace('middle', 'center') });
 
