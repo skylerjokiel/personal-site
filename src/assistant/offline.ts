@@ -42,6 +42,13 @@ function findColor(text: string) {
   }
 }
 
+/** What to blow up, if that's all a message asks for: "blow up the terminal", "blow this window up please". */
+export function findBomb(message: string) {
+  const text = message.toLowerCase().replace(/[.!?\s]+$|[\s,]*\b(please|lefty)\b,?/g, '').replace(/\b(all|both|every)( of)?( the| my| these)? windows?\b/, 'everything').trim();
+  const asked = /^(?:ok(?:ay)?,? |now |please |can you |could you |go )*(?:blow up|explode|bomb|detonate)\b(.*)$/.exec(text) ?? /^(?:ok(?:ay)?,? |now |please |can you |could you |go )*blow (.*) up$/.exec(text);
+  return asked?.[1].trim().replace(/^((the|my|this|that|an?|one of) )+/, '').replace(/(?<=\w) windows?$/, '');
+}
+
 /** Answers without the AI, by looking for words it knows. Used when the AI can't be reached. */
 export function answerOffline(message: string): Reply {
   const text = message.toLowerCase().replace(/[’]/g, "'").trim();
@@ -65,8 +72,8 @@ export function answerOffline(message: string): Reply {
   if (/blue ?screen|bsod|crash/.test(text)) return reply('Ah, the classics.', 'happy', { do: 'effect', value: 'blue screen' });
   if (/snow/.test(text)) return reply("It's snowing indoors. This is fine for the hardware.", 'happy', { do: 'effect', value: 'snow' });
   const show = (say: string, value: string, target = '') => reply(say, 'happy', { do: 'effect', target, value });
-  if ((found = text.match(/\b(?:blow(?: up)?|explode|bomb|detonate|destroy)\s+(?:up )?(?:the |my |this |that |an? )*(.*?)(?: up)?(?: windows?)?[.!]?$/)))
-    return show('I only have one button. I always wondered what it did.', 'explode', found[1]);
+  const doomed = findBomb(message) ?? text.match(/\bdestroy (?:the |my |this |that )*(.*?)(?: windows?)?[.!]?$/)?.[1];
+  if (doomed !== undefined) return show('I only have one button. I always wondered what it did.', 'explode', doomed);
   if (/confetti|celebrat|party(?! lights)/.test(text)) return show("Hooray! What are we celebrating? Don't tell me.", 'rain', 'confetti');
   if (/firework/.test(text)) return show('Ooh. Aah. I practiced that.', 'fireworks');
   if ((found = text.match(/\brain(?:ing)?\b(?: down)?(?: some| a few| with)?\s*([^.!?]*)/u)) || (found = text.match(/(?:make it|drop|let it) (?!rain|snow)(.+?) (?:rain|fall)\b/)))
