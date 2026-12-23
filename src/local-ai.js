@@ -1,7 +1,7 @@
 import { loadEnv } from 'vite';
 
 /** Where the AI is running. Change it to https://skylerjokiel.com once the assistant is published. */
-const ONLINE = 'https://personal-site-git-claude-project-f42cd6-skylerjokiels-projects.vercel.app';
+const ONLINE = 'https://personal-site-git-claude-project-f809ce-skylerjokiels-projects.vercel.app';
 
 /** Runs `api/assistant.js` in the local view, where Vercel isn't there to do it. Without a key in `.env`, it passes the messages on to `ONLINE`, or to the address in `ASSISTANT_URL`. */
 export function localApi() {
