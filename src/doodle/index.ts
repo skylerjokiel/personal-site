@@ -1,4 +1,5 @@
 import './doodle.css';
+import { EXAMPLES } from './examples.js';
 import { ovalPoints, Picture, readShapes } from './picture';
 import { FILLS, HEIGHT, WIDTH } from './vocabulary.js';
 
@@ -28,6 +29,9 @@ const TOOLS: Record<string, [label: string, art: string]> = {
   eraser: ['Eraser', '<path d="M7 5h11l-5 10H2z"/><path d="M4 11h11"/>'],
 };
 const KEPT = 40;
+/** Swaps a line such as `use cat` for the shapes of that picture. */
+const expand = (script: string) =>
+  script.replace(/^\s*use:? +(?:the |an? )?(\w+).*$/gim, (_, name: string) => (Object.hasOwn(EXAMPLES, name.toLowerCase()) ? EXAMPLES[name.toLowerCase() as keyof typeof EXAMPLES] : ''));
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** A small drawing program, for people and for Lefty. */
@@ -185,6 +189,7 @@ export function startDoodle(win: HTMLElement, saved?: unknown) {
 
   return {
     async draw(next: string, add: boolean) {
+      next = expand(next);
       const shapes = readShapes(next);
       if (!shapes.length) return;
       const old = state();
