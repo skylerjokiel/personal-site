@@ -21,7 +21,7 @@
 
 body {
   margin: 0;
-  background: #ddd conic-gradient(#cdcdcd 25%, #ddd 0 50%, #cdcdcd 0 75%, #ddd 0) 0 0 / 4px 4px;
+  background: #c4c4c4 conic-gradient(#b3b3b3 25%, #c4c4c4 0 50%, #b3b3b3 0 75%, #c4c4c4 0) 0 0 / 4px 4px;
   color: #000;
   font: 0.9375rem/1.5 var(--text);
   overflow-wrap: break-word;
