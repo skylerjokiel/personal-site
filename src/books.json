@@ -18,7 +18,20 @@
       { "title": "Ruined by Design", "author": "Mike Monteiro" },
       { "title": "Build", "author": "Tony Fadell" },
       { "title": "Inspired", "author": "Marty Cagan" },
-      { "title": "Microinteractions", "author": "Dan Saffer" }
+      { "title": "Microinteractions", "author": "Dan Saffer" },
+      { "title": "The Product is Docs", "author": "Christopher Gales" },
+      { "title": "Just Enough Research", "author": "Erika Hall" },
+      { "title": "The Design of Everyday Things", "author": "Don Norman" },
+      { "title": "Cracking the PM Interview", "author": "Gayle Laakmann McDowell and Jackie Bavaro" },
+      { "title": "Effective Platform Product Management", "author": "Tabassum Memon" },
+      { "title": "Product Leadership", "author": "Richard Banfield, Martin Eriksson and Nate Walkingshaw" },
+      { "title": "Strong Product People", "author": "Petra Wille" },
+      { "title": "Value Proposition Design", "author": "Alexander Osterwalder" },
+      { "title": "Testing Business Ideas", "author": "David J. Bland" },
+      { "title": "How to Make Sense of Any Mess", "author": "Abby Covert" },
+      { "title": "Stuck? Diagrams Help.", "author": "Abby Covert" },
+      { "title": "Storytelling with Data", "author": "Cole Nussbaumer Knaflic" },
+      { "title": "Data Points", "author": "Nathan Yau" }
     ],
     "Business and leadership": [
       { "title": "Incorruptible", "author": "Eric Ries" },
@@ -62,7 +75,27 @@
       { "title": "Crossing the Chasm", "author": "Geoffrey A. Moore" },
       { "title": "Zero to One", "author": "Peter Thiel" },
       { "title": "Get Backed", "author": "Evan Baehr" },
-      { "title": "The $100 Startup", "author": "Chris Guillebeau" }
+      { "title": "The $100 Startup", "author": "Chris Guillebeau" },
+      { "title": "The Coaching Habit", "author": "Michael Bungay Stanier" },
+      { "title": "Your Next Five Moves", "author": "Patrick Bet-David" },
+      { "title": "The Risk-Driven Business Model", "author": "Karan Girotra and Serguei Netessine" },
+      { "title": "The Cold Start Problem", "author": "Andrew Chen" },
+      { "title": "Managing to Learn", "author": "John Shook" },
+      { "title": "Getting to Yes", "author": "Roger Fisher, William Ury and Bruce Patton" },
+      { "title": "The Revenue Acceleration Playbook", "author": "Brent Keltner" },
+      { "title": "The Ten-Day MBA", "author": "Steven Silbiger" },
+      { "title": "The 22 Immutable Laws of Marketing", "author": "Al Ries and Jack Trout" },
+      { "title": "The Invincible Company", "author": "Alexander Osterwalder" },
+      { "title": "Business Model Generation", "author": "Alexander Osterwalder and Yves Pigneur" },
+      { "title": "How to Become CEO", "author": "Jeffrey J. Fox" },
+      { "title": "Why Business People Speak Like Idiots", "author": "Brian Fugere, Chelsea Hardaway and Jon Warshawsky" },
+      { "title": "An Elegant Puzzle", "author": "Will Larson" },
+      { "title": "We-Commerce", "author": "Billee Howard" },
+      { "title": "How to Measure Anything", "author": "Douglas W. Hubbard" },
+      { "title": "101 Things I Learned in Business School", "author": "Michael W. Preis" },
+      { "title": "The Challenger Customer", "author": "Brent Adamson, Matthew Dixon, Pat Spenner and Nick Toman" },
+      { "title": "Corporate Defense Strategies", "author": "Q.R. Mackey" },
+      { "title": "Strategic Clarity", "author": "Nathan E. Steele" }
     ],
     "Company stories": [
       { "title": "Let My People Go Surfing", "author": "Yvon Chouinard" },
@@ -92,7 +125,10 @@
       { "title": "Hit Refresh", "author": "Satya Nadella" },
       { "title": "That Will Never Work", "author": "Marc Randolph" },
       { "title": "Bad Blood", "author": "John Carreyrou" },
-      { "title": "The Everything Store", "author": "Brad Stone" }
+      { "title": "The Everything Store", "author": "Brad Stone" },
+      { "title": "Working Backwards", "author": "Colin Bryar and Bill Carr" },
+      { "title": "Lost and Founder", "author": "Rand Fishkin" },
+      { "title": "Tape Sucks", "author": "Frank Slootman" }
     ],
     "Technology": [
       { "title": "The AGI Chronicles", "author": "Kevin Roose" },
@@ -115,7 +151,11 @@
       { "title": "AI Superpowers", "author": "Kai-Fu Lee" },
       { "title": "Database Design and Relational Theory", "author": "C.J. Date" },
       { "title": "Getting Started with hapi.js", "author": "John Brett" },
-      { "title": "The Clock of the Long Now", "author": "Stewart Brand" }
+      { "title": "The Clock of the Long Now", "author": "Stewart Brand" },
+      { "title": "Designing Web APIs", "author": "Brenda Jin, Saurabh Sahni and Amir Shevat" },
+      { "title": "Algorithms in a Nutshell", "author": "George T. Heineman, Gary Pollice and Stanley Selkow" },
+      { "title": "Database Internals", "author": "Alex Petrov" },
+      { "title": "The Reverse Centaur's Guide to Life After AI", "author": "Cory Doctorow" }
     ],
     "Money and economics": [
       { "title": "How They Get You", "author": "Chris Kohler" },
@@ -149,7 +189,10 @@
       { "title": "Radical Markets", "author": "Eric A. Posner" },
       { "title": "The Bitcoin Standard", "author": "Saifedean Ammous" },
       { "title": "Adaptive Markets", "author": "Andrew W. Lo" },
-      { "title": "The Ascent of Money", "author": "Niall Ferguson" }
+      { "title": "The Ascent of Money", "author": "Niall Ferguson" },
+      { "title": "The Value of Everything", "author": "Mariana Mazzucato" },
+      { "title": "Hamilton's Blessing", "author": "John Steele Gordon" },
+      { "title": "Poor Charlie's Almanack", "author": "Peter D. Kaufman" }
     ],
     "Thinking and psychology": [
       { "title": "Fooled by Randomness", "author": "Nassim Nicholas Taleb" },
@@ -166,7 +209,9 @@
       { "title": "The Art of Strategy", "author": "Barry J. Nalebuff and Avinash K. Dixit" },
       { "title": "David and Goliath", "author": "Malcolm Gladwell" },
       { "title": "The Five Elements of Effective Thinking", "author": "Edward B. Burger and Michael Starbird" },
-      { "title": "Smart Thinking", "author": "Art Markman" }
+      { "title": "Smart Thinking", "author": "Art Markman" },
+      { "title": "How to Lie with Statistics", "author": "Darrell Huff" },
+      { "title": "Pavlov's Dog", "author": "Adam Hart-Davis" }
     ],
     "Work and habits": [
       { "title": "How We Change", "author": "Ross Ellenhorn" },
@@ -197,7 +242,14 @@
       { "title": "How to Fight a Hydra", "author": "Josh Kaufman" },
       { "title": "The 4-Hour Body", "author": "Tim Ferriss" },
       { "title": "Tools of Titans", "author": "Tim Ferriss" },
-      { "title": "Search Inside Yourself", "author": "Chade-Meng Tan" }
+      { "title": "Search Inside Yourself", "author": "Chade-Meng Tan" },
+      { "title": "Tribe of Mentors", "author": "Tim Ferriss" },
+      { "title": "The Almanack of Naval Ravikant", "author": "Eric Jorgenson" },
+      { "title": "Mindful Listening", "author": "Harvard Business Review" },
+      { "title": "Radical Acceptance", "author": "Tara Brach" },
+      { "title": "Mindfulness", "author": "Wendy Hobson" },
+      { "title": "It's Not How Good You Are, It's How Good You Want to Be", "author": "Paul Arden" },
+      { "title": "Whatever You Think, Think the Opposite", "author": "Paul Arden" }
     ],
     "Philosophy": [
       { "title": "Zen and the Art of Motorcycle Maintenance", "author": "Robert M. Pirsig" },
@@ -215,7 +267,12 @@
       { "title": "Meditations", "author": "Marcus Aurelius" },
       { "title": "Letters from a Stoic", "author": "Seneca" },
       { "title": "The Daily Stoic", "author": "Ryan Holiday" },
-      { "title": "A Guide to the Good Life", "author": "William B. Irvine" }
+      { "title": "A Guide to the Good Life", "author": "William B. Irvine" },
+      { "title": "Walden", "author": "Henry David Thoreau", "link": "https://www.goodreads.com/book/show/16902" },
+      { "title": "A New Earth", "author": "Eckhart Tolle" },
+      { "title": "The Republic", "author": "Plato" },
+      { "title": "Discipline Is Destiny", "author": "Ryan Holiday" },
+      { "title": "The Good Fortune Handbook", "author": "Matthew Van Natta" }
     ],
     "Science and nature": [
       { "title": "What If?", "author": "Randall Munroe" },
@@ -239,7 +296,10 @@
       { "title": "Astrophysics for People in a Hurry", "author": "Neil deGrasse Tyson" },
       { "title": "The Dyslexic Advantage", "author": "Brock L. Eide and Fernette L. Eide" },
       { "title": "The Gene", "author": "Siddhartha Mukherjee" },
-      { "title": "Genome", "author": "Matt Ridley" }
+      { "title": "Genome", "author": "Matt Ridley" },
+      { "title": "The Order of Time", "author": "Carlo Rovelli" },
+      { "title": "The Tree", "author": "Steve Marsh" },
+      { "title": "The Story of Trees", "author": "Kevin Hobbs and David West" }
     ],
     "History": [
       { "title": "Blind Man's Bluff", "author": "Sherry Sontag and Christopher Drew" },
@@ -255,7 +315,9 @@
       { "title": "Masters of War", "author": "Andrew R. Wilson" },
       { "title": "Folsom Untold", "author": "Danny Robins" },
       { "title": "Homo Deus", "author": "Yuval Noah Harari" },
-      { "title": "Sapiens", "author": "Yuval Noah Harari" }
+      { "title": "Sapiens", "author": "Yuval Noah Harari" },
+      { "title": "Medieval Technology and Social Change", "author": "Lynn White Jr." },
+      { "title": "The Last Seven Months of Anne Frank", "author": "Willy Lindwer" }
     ],
     "Politics and society": [
       { "title": "Plastic Inc.", "author": "Beth Gardiner" },
@@ -308,7 +370,22 @@
       { "title": "The Snowball", "author": "Alice Schroeder" },
       { "title": "When Breath Becomes Air", "author": "Paul Kalanithi" },
       { "title": "Elon Musk: Tesla, SpaceX, and the Quest for a Fantastic Future", "author": "Ashlee Vance", "link": "https://www.goodreads.com/book/show/25541028" },
-      { "title": "Steve Jobs", "author": "Walter Isaacson" }
+      { "title": "Steve Jobs", "author": "Walter Isaacson" },
+      { "title": "Anne Frank: Dreaming, Thinking, Writing", "author": "Anne Frank Foundation" }
+    ],
+    "Hobbies and home": [
+      { "title": "Craft Coffee", "author": "Jessica Easto" },
+      { "title": "Brew", "author": "Brian W. Jones" },
+      { "title": "How to Make the Best Coffee at Home", "author": "James Hoffmann" },
+      { "title": "Leavenworth Bouldering", "author": "Kelly Sheridan" },
+      { "title": "50 Hikes with Kids: Oregon and Washington", "author": "Wendy Gorton" },
+      { "title": "The Complete Guide to Old English Sheepdogs", "author": "Malcolm Lee" },
+      { "title": "Punishment-Free Parenting", "author": "Jon Fogel" },
+      { "title": "Learn to Play Chess Like a Boss", "author": "Patrick Wolff" },
+      { "title": "Stat Shot", "author": "Rob Vollman" },
+      { "title": "The Green Witch", "author": "Arin Murphy-Hiscock" },
+      { "title": "The Art of Frozen II", "author": "Jessica Julius", "link": "https://www.goodreads.com/book/show/45731284" },
+      { "title": "Rick Steves French Phrase Book and Dictionary", "author": "Rick Steves" }
     ],
     "Fantasy and science fiction": [
       { "title": "Dungeon Crawler Carl", "author": "Matt Dinniman" },
