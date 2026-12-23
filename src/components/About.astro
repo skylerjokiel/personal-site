@@ -55,8 +55,10 @@ const month = latest?.toLocaleString('en-US', { month: 'long', year: 'numeric', 
       <h2>Rock climbing</h2>
     </div>
     <div class="note">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path class="ink" d="M16 29L3 16V8l5-5h4l4 4 4-4h4l5 5v8z"/><path class="light" d="M7 13V9.5l2.5-2.5H11"/></svg>
-      <h2>My family</h2>
+      <div class="beside">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path class="ink" d="M16 29L3 16V8l5-5h4l4 4 4-4h4l5 5v8z"/><path class="light" d="M7 13V9.5l2.5-2.5H11"/></svg>
+        <h2>Family</h2>
+      </div>
       <ul class="checks">
         {['Partner', 'Kid', '2 dogs', 'Cat'].map((member) => <li>{member}</li>)}
       </ul>
@@ -101,6 +103,8 @@ const month = latest?.toLocaleString('en-US', { month: 'long', year: 'numeric', 
   .note.polaroid p { margin: 0.1rem 0 0; font-family: var(--ui); }
   .picture { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .picture svg { width: 100%; height: auto; max-width: 128px; }
+  .beside { display: flex; align-items: center; gap: 0.5rem; }
+  .beside svg { width: 32px; height: 32px; margin: 0; }
   .checks { margin: 0.4rem 0 0; padding: 0; list-style: none; font-size: 0.8125rem; line-height: 1.45; }
   .checks li { display: flex; align-items: center; gap: 0.5rem; }
   /* An old Mac checkbox: a square with a cross through it. */
