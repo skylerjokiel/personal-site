@@ -1,0 +1,108 @@
+import { forgetSession } from '../scripts/session';
+
+/**
+ * Runs the JavaScript that Lefty writes when no other action fits. It comes from the AI's answer to what the visitor
+ * asked in this tab, never from a link or the page. Nothing here is saved, so a refresh never runs it again.
+ */
+
+/** How long a loop may hold up the page, in milliseconds, before it's stopped. */
+const LONGEST = 1500;
+/** More parts than this and the page is too full to use. */
+const MOST_PARTS = 20_000;
+/** How many late errors, such as one on every frame, before giving up on the page. */
+const MOST_ERRORS = 5;
+const KEY = 'oops';
+
+const AsyncFunction = (async () => {}).constructor as new (...code: string[]) => (tick: () => void) => Promise<unknown>;
+const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
+
+/** `helper` is Lefty, and `trouble` is called if the code goes wrong later on. */
+export function createRunner(helper: HTMLElement, trouble: () => void) {
+  const vital = [helper, ...document.querySelectorAll('.desk, .menu, .icons')];
+  let ran = false;
+  let errors = 0;
+
+  function broken() {
+    const seen = helper.hidden || helper.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    return !seen || !vital.every((part) => part.isConnected) || document.getElementsByTagName('*').length > MOST_PARTS;
+  }
+
+  function check() {
+    if (broken()) startOver(true);
+  }
+
+  function late() {
+    errors++;
+    if (errors >= MOST_ERRORS || broken()) startOver(true);
+    else if (errors === 1) trouble();
+  }
+
+  return {
+    ran: () => ran,
+    /** Returns whether it worked, as far as can be told right away. */
+    async run(script: string) {
+      if (!ran) {
+        ran = true;
+        addEventListener('error', late);
+        addEventListener('unhandledrejection', late);
+        setInterval(check, 1000);
+      }
+      errors = 0;
+      let waiting = true;
+      try {
+        const work = new AsyncFunction('$tick', guard(script))(tick);
+        work.catch((error) => {
+          if (waiting) return;
+          console.error("Lefty's code:", error);
+          late();
+        });
+        await Promise.race([work, wait(400)]);
+        return true;
+      } catch (error) {
+        console.error("Lefty's code:", error);
+        return false;
+      } finally {
+        waiting = false;
+        check();
+      }
+    },
+  };
+}
+
+/** Loads the page again as it was on the first visit. After an accident, Lefty has something to say about it. */
+export function startOver(accident = false) {
+  forgetSession();
+  try {
+    if (accident) sessionStorage.setItem(KEY, 'yes');
+  } catch {
+    // Then it goes without saying.
+  }
+  location.reload();
+}
+
+/** Whether the page was just loaded again because of an accident. */
+export function hadAccident() {
+  try {
+    const accident = sessionStorage.getItem(KEY) === 'yes';
+    sessionStorage.removeItem(KEY);
+    return accident;
+  } catch {
+    return false;
+  }
+}
+
+/** Makes every loop check the time, since an endless one would freeze the tab. */
+export function guard(script: string) {
+  return script
+    .replace(/\bwhile\s*\(/g, '$&$tick(), ')
+    .replace(/\bfor\s*\((?:[^;()]|\((?:[^()]|\([^()]*\))*\))*;(\s*;)?/g, (start, empty) => (empty ? `${start.slice(0, -1)} !$tick();` : `${start} $tick(), `));
+}
+
+let since = 0;
+/** Timers can't run during a loop, so the clock only starts over once the page gets a turn. */
+function tick() {
+  if (!since) {
+    since = performance.now();
+    setTimeout(() => (since = 0));
+  } else if (performance.now() - since > LONGEST) throw new Error('A loop went on for too long.');
+}

@@ -362,19 +362,26 @@ function startDesktop() {
     address('/', siteTitle, 'replaceState');
   }
 
+  /** Where a window is, and nothing else that JavaScript did to it, so that a refresh clears that up. */
+  const placing = ({ style }: HTMLElement) =>
+    ['left', 'top', 'width', 'height', 'translate', 'z-index', '--step']
+      .filter((name) => style.getPropertyValue(name))
+      .map((name) => `${name}: ${style.getPropertyValue(name)};`)
+      .join(' ');
+
   // Remember the desktop for when this tab is refreshed or comes back from Paper.
   addEventListener('pagehide', () => {
-    const open = [...desk.querySelectorAll<HTMLElement>('.window:not([hidden])')].sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex));
+    const open = [...desk.querySelectorAll<HTMLElement>('.window[data-name]:not([hidden])')].sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex));
     const place = (win: HTMLElement) => win.style.left + win.style.top + win.style.translate;
     saveSession({
       path: location.pathname,
       windows: open.map((win) => ({
         name: win.dataset.name!,
-        style: win.getAttribute('style') ?? '',
+        style: placing(win),
         rolled: win.classList.contains('rolled'),
         scroll: win.querySelector('.body')!.scrollTop,
       })),
-      places: Object.fromEntries(permanent.map((win) => [win.dataset.name, win.getAttribute('style') ?? ''])),
+      places: Object.fromEntries(permanent.map((win) => [win.dataset.name, placing(win)])),
       touched:
         assistant.changed() ||
         doodle.changed() ||
