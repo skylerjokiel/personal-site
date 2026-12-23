@@ -1,8 +1,30 @@
 const HELP = `ls             see what's here
 open <name>    e.g. open resume, open linkedin
 open <url>     e.g. open https://example.com
+man <command>  read the manual, e.g. man open
 clear          clear the screen
 exit           close the terminal`;
+
+/** Manual pages: what the command does, how to type it, and any details. */
+const MANUAL: Record<string, [does: string, usage: string, details?: string]> = {
+  ls: ['list what is on the desktop', 'ls', 'Shows the icons, then the blog posts. Anything listed can be opened by name.'],
+  open: [
+    'open pages, posts and web addresses',
+    'open <name>\n  open <url>',
+    'Pages and posts open in a window. Other websites open in a new browser tab. The start of a name is enough if nothing else matches, and Tab fills in the rest.',
+  ],
+  man: ['read the manual', 'man <command>'],
+  help: ['list the commands', 'help'],
+  clear: ['clear the screen', 'clear'],
+  exit: ['close the terminal', 'exit'],
+};
+
+function manual(command: string) {
+  if (!command) return "What manual page do you want?\nFor example, try 'man man'.";
+  if (!Object.hasOwn(MANUAL, command)) return `No manual entry for ${command}`;
+  const [does, usage, details] = MANUAL[command];
+  return `NAME\n  ${command} - ${does}\n\nUSAGE\n  ${usage}${details ? `\n\nDESCRIPTION\n  ${details}` : ''}`;
+}
 
 /** A small command line for getting around the desktop. It opens the same links as the icons and lists. */
 export function startTerminal(win: HTMLElement, desk: HTMLElement) {
@@ -59,6 +81,8 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
     switch (command.toLowerCase()) {
       case 'help':
         return print(HELP);
+      case 'man':
+        return print(manual(target.toLowerCase()));
       case 'ls':
         return print(`${[...items.keys()].join('  ')}\n\nPosts:\n${[...posts.keys()].map((post) => `  ${post}`).join('\n')}`);
       case 'open': {
