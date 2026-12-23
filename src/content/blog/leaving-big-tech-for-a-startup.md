@@ -7,7 +7,7 @@ source:
   link: https://findthefirststep.substack.com/p/learning-the-whole-product-making
 ---
 
-Joyce Lin is a career coach, and we were both at Microsoft for years. She interviewed me about leaving after ten years to join Ditto, back when it was a seed-stage startup.
+Joyce Lin is a career coach, and we were both at Microsoft for years. Joyce interviewed me about leaving after ten years to join Ditto, back when it was a seed-stage startup.
 
 A few things we talked about:
 
