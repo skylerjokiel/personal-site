@@ -29,9 +29,36 @@ const TOOLS: Record<string, [label: string, art: string]> = {
   eraser: ['Eraser', '<path d="M7 5h11l-5 10H2z"/><path d="M4 11h11"/>'],
 };
 const KEPT = 40;
-/** Swaps a line such as `use cat` for the shapes of that picture. */
-const expand = (script: string) =>
-  script.replace(/^\s*use:? +(?:the |an? )?(\w+).*$/gim, (_, name: string) => (Object.hasOwn(EXAMPLES, name.toLowerCase()) ? EXAMPLES[name.toLowerCase() as keyof typeof EXAMPLES] : ''));
+/**
+ * Turns `use cat` into the shapes of that picture. Lines after it that name one of its parts replace that part,
+ * lines that start with `behind` go to the back, and the rest go on top.
+ */
+export function expand(script: string) {
+  const lines: string[] = [];
+  const part = (line: string) => line.match(/^\s*([^:]+?)\s*:/)?.[1].toLowerCase();
+  const replaced = new Set<string>();
+  let used = false;
+  let behind = 0;
+  for (const line of script.split(/[;\n]/)) {
+    const name = line.match(/^\s*use:?\s+(?:the |an? )?(\w+)/i)?.[1].toLowerCase();
+    if (name) {
+      if (!Object.hasOwn(EXAMPLES, name)) continue;
+      lines.push(...EXAMPLES[name as keyof typeof EXAMPLES].split('\n'));
+      used = true;
+      continue;
+    }
+    const at = used && part(line) ? lines.findIndex((other) => part(other) === part(line)) : -1;
+    if (/^\s*behind\b/i.test(line)) lines.splice(behind++, 0, line);
+    else if (at >= 0 && !replaced.has(part(line)!)) {
+      // The first one takes the place of every part with that name.
+      const name = part(line)!;
+      replaced.add(name);
+      lines.splice(0, lines.length, ...lines.flatMap((other, index) => (index === at ? [line] : part(other) === name ? [] : [other])));
+    } else if (at >= 0) lines.splice(lines.findLastIndex((other) => part(other) === part(line)) + 1, 0, line);
+    else lines.push(line);
+  }
+  return lines.join('\n');
+}
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** A small drawing program, for people and for Lefty. */
