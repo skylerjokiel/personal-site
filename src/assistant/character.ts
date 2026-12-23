@@ -154,9 +154,9 @@ export function createCharacter(canvas: HTMLCanvasElement) {
     const mouthY = split + 21;
     if (mood === 'surprised' && !open) disc(middle, mouthY + 2, 2, 1);
     else if (open || (pose.grin > 0.5 && !talking)) {
-      const [half, deep] = open ? [5, 5] : [8, 7];
+      const [half, deep] = open ? [5, 5] : [8, 6];
       for (let y = 0; y <= deep; y++)
-        for (let x = -half; x <= half; x++) if ((x / half) ** 2 + (y / deep) ** 2 <= 1.05) dot(middle + x, mouthY + y, !open && y > 0 && y < 4 && x && Math.abs(x) < 4 ? 2 : 1); // Two front teeth.
+        for (let x = -half; x <= half; x++) if ((x / half) ** 2 + (y / deep) ** 2 <= 1.05) dot(middle + x, mouthY + y, 1);
     } else {
       const curve = (x: number) => mouthY + 2 - pose.mouth * ((x * x) / 16 - 1.5);
       if (pose.tongue > 0.5) {
