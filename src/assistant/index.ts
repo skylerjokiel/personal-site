@@ -146,7 +146,7 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ turns: turns.slice(-10), desktop: actions.describe() }),
-        signal: AbortSignal.timeout(12_000),
+        signal: AbortSignal.timeout(28_000),
       });
       if (response.status === 429) return { say: 'Whoa, so many clicks. I only have the one button. Try me again in a minute.', mood: 'goofy', actions: [] };
       if (!response.ok) throw new Error(String(response.status));

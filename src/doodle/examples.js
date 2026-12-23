@@ -1,34 +1,50 @@
 /**
- * Drawings in the format that `picture.ts` reads. The AI learns the format from the first few,
+ * Drawings in the format that `picture.ts` reads. The AI learns the format from the first three,
  * and Lefty falls back on all of them when the AI can't be reached.
  */
 export const EXAMPLES = {
-  cat: `curve 104 98 126 96 130 78 122 66
-oval 80 90 27 23 gray
-poly 58 50 60 22 76 37 gray
-poly 102 50 100 22 84 37 gray
-oval 80 52 26 21 gray
-oval 70 49 5 6 white
-oval 90 49 5 6 white
-oval 71 50 2 4 black
-oval 91 50 2 4 black
-poly 77 57 83 57 80 61 black
-curve 80 61 76 66 71 63
-curve 80 61 84 66 89 63
-line 62 58 42 54
-line 62 61 42 63
-line 98 58 118 54
-line 98 61 118 63
-oval 68 110 9 5 white
-oval 92 110 9 5 white`,
-  boat: `box 0 86 160 34 light
-oval 132 22 11 11 white
-line 76 20 76 84 thick
-poly 80 24 80 74 118 74 white
-poly 72 32 72 74 44 74 stripes
-poly 36 82 124 82 110 100 50 100 dark
-curve 4 100 14 96 24 100 34 96
-curve 122 108 132 104 142 108 152 104`,
+  cat: `tail: curve 104 98 126 96 130 78 122 66 thick
+body: oval 80 90 27 23 gray
+left ear: poly 58 50 60 20 78 36 gray
+right ear: poly 102 50 100 20 82 36 gray
+head: oval 80 52 28 22 white
+left eye: oval 69 49 4 6 black
+right eye: oval 91 49 4 6 black
+left glint: oval 70 47 1 1 white
+right glint: oval 92 47 1 1 white
+nose: poly 77 57 83 57 80 61 black
+mouth: curve 80 61 76 66 71 63
+mouth: curve 80 61 84 66 89 63
+whisker: line 60 58 40 54
+whisker: line 60 61 40 63
+whisker: line 100 58 120 54
+whisker: line 100 61 120 63
+left paw: oval 68 110 9 5 white
+right paw: oval 92 110 9 5 white`,
+  horse: `ground: line 0 112 159 112
+tail: blob 42 58 28 64 24 88 32 92 38 72 46 66 black
+far back leg: box 56 74 7 34 dark
+far front leg: box 94 74 7 34 dark
+body: oval 74 66 34 18 light
+near back leg: box 46 72 8 40 light
+near front leg: box 100 72 8 40 light
+neck: poly 88 58 108 24 122 34 108 72 light
+mane: blob 106 18 94 34 86 52 92 56 104 36 112 24 black
+ear: poly 110 20 113 8 119 20 light
+head: blob 106 22 118 18 134 32 142 42 136 50 124 44 110 38 light
+eye: oval 119 28 2 2 black
+nostril: oval 136 43 1 1 black
+mouth: line 128 47 136 45
+hoof: box 46 107 9 5 black
+hoof: box 100 107 9 5 black`,
+  boat: `sea: box 0 86 160 34 light
+sun: oval 132 22 11 11 white
+mast: line 76 20 76 84 thick
+big sail: poly 80 24 80 74 118 74 white
+small sail: poly 72 32 72 74 44 74 stripes
+hull: poly 36 82 124 82 110 100 50 100 dark
+wave: curve 4 100 14 96 24 100 34 96
+wave: curve 122 108 132 104 142 108 152 104`,
   house: `line 0 104 159 104
 box 44 56 72 48 white
 poly 36 56 80 22 124 56 bricks

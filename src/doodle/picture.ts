@@ -141,12 +141,14 @@ function smooth(points: Point[], closed: boolean): Point[] {
 }
 
 /**
- * Reads a drawing: one shape per line, or separated by semicolons, as in `oval 80 60 30 20 gray`.
+ * Reads a drawing: one shape per line, or separated by semicolons, as in `head: oval 80 60 30 20 gray`.
+ * The name in front only helps the AI keep track of the parts.
  * Anything that isn't a known shape with enough numbers is skipped.
  */
 export function readShapes(script: string): ((picture: Picture) => void)[] {
   const shapes: ((picture: Picture) => void)[] = [];
-  for (const row of script.toLowerCase().split(/[;\n]|(?=\b(?:oval|circle|box|rect|poly|line|curve|blob)\b)/)) {
+  for (const line of script.toLowerCase().split(/[;\n]/)) {
+    const row = line.replace(/^.*:/, '');
     const [, kind] = row.match(/^\s*(oval|circle|box|rect|poly|line|curve|blob)\b/) ?? [];
     if (!kind || shapes.length >= MOST_SHAPES) continue;
     const numbers = (row.match(/-?\d+(\.\d+)?/g) ?? []).slice(0, MOST_POINTS * 2).map((number) => Math.min(400, Math.max(-400, Number(number))));
