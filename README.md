@@ -33,7 +33,7 @@ npm run dev
 - **LinkedIn window:** the text is in `src/components/LinkedIn.astro`. Update it along with the resume.
 - **Sudoku:** the puzzles are at the top of `src/scripts/sudoku.ts`. A new one needs exactly one solution.
 - **Lefty, the assistant:** a one-button mouse who lives on the desktop. The code is in `src/assistant/`: `character.ts` draws and animates, `index.ts` runs the balloon, `actions.ts` does things to the desktop, and `offline.ts` has the answers for when the AI can't be reached. The personality is the `PROMPT` in `api/assistant.js`, a Vercel function that asks an AI model through [Vercel's AI Gateway](https://vercel.com/docs/ai-gateway). What Lefty may do is the list in `vocabulary.js`. Every change is checked, and it only affects the visitor's own tab.
-  - On Vercel it needs no key. The local view passes messages on to the live site's AI, so it needs no key either. To use a preview's AI instead, put its address in a file called `.env`, as `ASSISTANT_URL=https://...`. To test changes to the AI itself, put `AI_GATEWAY_API_KEY=...` there. That file stays out of git.
+  - On Vercel it needs no key. The local view passes messages on to the address at the top of `src/local-ai.js`, so it needs no key either. To test changes to the AI itself, put `AI_GATEWAY_API_KEY=...` in a file called `.env`, which stays out of git, and restart.
   - The free credit is $5 a month, and a budget of the same size in Vercel's AI Gateway settings stops requests there. After that, Lefty uses the built-in answers until the next month.
   - `ASSISTANT_MODEL` picks a different model.
 - **Post images:** `public/images/posts/`.

@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { localApi } from './src/local-api.js';
+import { localApi } from './src/local-ai.js';
 
 export default defineConfig({
   site: 'https://skylerjokiel.com',

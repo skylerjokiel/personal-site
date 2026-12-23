@@ -1,12 +1,15 @@
 import { loadEnv } from 'vite';
 
-/** Runs `api/assistant.js` in the local view, where Vercel isn't there to do it. Without a key in `.env`, it passes the messages on to the site online, or to the address in `ASSISTANT_URL`. */
+/** Where the AI is running. Change it to https://skylerjokiel.com once the assistant is published. */
+const ONLINE = 'https://personal-site-git-claude-project-f42cd6-skylerjokiels-projects.vercel.app';
+
+/** Runs `api/assistant.js` in the local view, where Vercel isn't there to do it. Without a key in `.env`, it passes the messages on to `ONLINE`, or to the address in `ASSISTANT_URL`. */
 export function localApi() {
   return {
     name: 'local-api',
     apply: 'serve',
     configureServer(server) {
-      const { AI_GATEWAY_API_KEY, ASSISTANT_MODEL, ASSISTANT_URL = 'https://skylerjokiel.com' } = loadEnv('development', process.cwd(), ['AI_GATEWAY', 'ASSISTANT']);
+      const { AI_GATEWAY_API_KEY, ASSISTANT_MODEL, ASSISTANT_URL = ONLINE } = loadEnv('development', process.cwd(), ['AI_GATEWAY', 'ASSISTANT']);
       if (AI_GATEWAY_API_KEY) process.env.AI_GATEWAY_API_KEY ??= AI_GATEWAY_API_KEY;
       if (ASSISTANT_MODEL) process.env.ASSISTANT_MODEL ??= ASSISTANT_MODEL;
       server.middlewares.use('/api/assistant', async (incoming, outgoing) => {
