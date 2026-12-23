@@ -41,6 +41,9 @@ const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Checks a style before it's used, and pulls extreme sizes back into range. */
 export function safeStyle(property: string, value: string) {
   value = value.trim().replace(/\s*!important$/i, '').replace(/;$/, '');
+  if (property === 'rotate') value = value.replace(/^(-?[\d.]+)\s*(°|degrees?)?$/i, '$1deg');
+  // Mirrored, which is the only time that two sizes are fine.
+  if (property === 'scale' && /^(-1[ ,]+1|1[ ,]+-1|-1([ ,]+-1)?)$/.test(value)) return value.replace(/[ ,]+/, ' ');
   if (!PROPERTIES.includes(property) || !value || value.length > 160 || /[;{}\\<>@!]|\/\*/.test(value)) return;
   if ([...value.matchAll(/([\w-]*)\(/g)].some(([, name]) => !FUNCTIONS.test(name.toLowerCase()))) return;
   const limit = LIMITS[property];
