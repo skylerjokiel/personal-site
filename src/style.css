@@ -176,8 +176,6 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 .rows li:last-child { border: 0; }
 .rows .meta { display: block; }
 .rows p { margin: 0; font-size: 0.8125rem; }
-.site .body { padding: 0; }
-iframe { display: block; width: 100%; height: 70vh; border: 0; }
 
 /* Terminal */
 [data-name='#terminal'] .body { height: 17rem; overflow: auto; background: #000; color: #fff; font: 0.8125rem/1.5 var(--mono); }
@@ -204,17 +202,9 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
 .pad button:hover, .pad button:focus-visible, .new:hover, .new:focus-visible { background: #000; color: #fff; }
 .pad .done { border-color: #aaa; color: #aaa; }
 
-/* Projects, and each one's Get Info window */
+/* Projects */
 [data-name='/projects'] .body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem 0.5rem; padding: 1.75rem 1rem; }
 [data-name='/projects'] .icon { width: auto; }
-[data-name^='/projects#'] h3 { display: flex; align-items: center; gap: 0.75rem; }
-[data-name^='/projects#'] dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 0.6rem; margin: 0.75rem 0; font-size: 0.875rem; }
-[data-name^='/projects#'] dt { font: 0.8125rem/1.6 var(--ui); text-align: right; }
-[data-name^='/projects#'] dd { margin: 0; }
-[data-name^='/projects#'] p { margin: 0 0 0.75rem; font-size: 0.875rem; }
-[data-name^='/projects#'] .locked { display: flex; align-items: center; gap: 0.5rem; margin: 0; font: 0.8125rem var(--ui); }
-.locked::before { content: ''; width: 14px; height: 14px; border: var(--line); }
-.locked.on::before { background: linear-gradient(45deg, #0000 43%, #000 43% 57%, #0000 57%), linear-gradient(-45deg, #0000 43%, #000 43% 57%, #0000 57%); }
 
 /* LinkedIn and GitHub */
 :is([data-name^='https://www.linkedin.com'], [data-name='https://github.com/skylerjokiel']) .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; padding: 0.6rem; background: #ddd; }
@@ -291,14 +281,12 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
   .body { overflow: auto; }
   .opened { left: calc(150px + var(--step) * 34px); top: calc(20px + var(--step) * 26px); width: 680px; max-height: min(calc(100vh - 13rem), 46rem); }
   .readme { height: 46rem; } /* The same size before and after the text loads. */
-  .site { width: 760px; }
   .dialog { width: 400px; }
   .icons { position: absolute; right: 12px; top: 24px; bottom: 8px; flex-flow: column wrap-reverse; }
   [data-name='#about'] { left: 30px; top: 28px; width: 460px; }
   [data-name='/blog'] { left: 60px; top: 195px; width: 500px; }
   [data-name='#active'] { left: 490px; top: 60px; width: 350px; }
   [data-name='/projects'] { left: 130px; top: 90px; width: 460px; }
-  [data-name^='/projects#'] { left: calc(420px + var(--step) * 28px); top: calc(228px + var(--step) * 28px); width: 400px; }
   [data-name='#sudoku'] { left: 560px; top: 200px; width: 330px; }
   [data-name='#terminal'] { left: 300px; top: 300px; width: 540px; }
   [data-name='https://github.com/skylerjokiel'] { left: 130px; top: 24px; width: 780px; }

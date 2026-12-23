@@ -2,8 +2,8 @@ import { readme, repoName, refreshProfile } from './github';
 import { startSudoku } from './sudoku';
 import { startTerminal } from './terminal';
 
-/** Sites of mine that can run inside a window. Most sites, GitHub and LinkedIn included, refuse to. */
-const embeddable = ['www.simplekitchen.app'];
+/** Sites of mine that open in a new tab right away. */
+const direct = ['www.simplekitchen.app'];
 /** Desktop mode needs at least this much room. Below it, everyone gets Paper mode. */
 const wide = matchMedia('(min-width: 1000px)');
 const siteTitle = 'Skyler Jokiel';
@@ -191,8 +191,6 @@ function startDesktop() {
     }
     address(url.pathname + url.hash, win.getAttribute('aria-label')!, how);
     reveal(win, url.hash);
-    const info = url.hash && find(url.pathname + url.hash);
-    if (info) reveal(info);
   }
 
   function name(win: HTMLElement, title: string) {
@@ -223,10 +221,6 @@ function startDesktop() {
       win.classList.add('readme');
       win.querySelector('.body')!.classList.add('doc');
       void readme(repo).then((content) => text.replaceWith(content, outButton(url, 'Open on GitHub')));
-    } else if (embeddable.includes(url.hostname)) {
-      const frame = Object.assign(document.createElement('iframe'), { src: url.href, title: host });
-      win = create(url.href, host, frame);
-      win.classList.add('site');
     } else {
       win = create(url.href, host, element('p', `${host} is another site and opens in a new tab.`), outButton(url, `Open ${host}`));
       win.classList.add('dialog');
@@ -239,7 +233,7 @@ function startDesktop() {
     const link = (event.target as Element).closest('a');
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (link.hasAttribute('download')) return;
-    if (link.dataset.out !== undefined) {
+    if (link.dataset.out !== undefined || direct.includes(link.hostname)) {
       link.target = '_blank';
       link.rel = 'noopener';
       return;
@@ -251,7 +245,7 @@ function startDesktop() {
     if (url.origin !== location.origin) openElsewhere(url);
     else if (raw === '/') showHome();
     else if (find(raw)) {
-      if (raw.startsWith('/') && raw !== '/rss.xml' && !raw.includes('#')) void openPage(url);
+      if (raw.startsWith('/') && raw !== '/rss.xml') void openPage(url);
       else reveal(find(raw)!);
     } else void openPage(url);
   });
@@ -284,8 +278,6 @@ function startDesktop() {
     if (!permanent.includes(win)) fill(win, document.querySelector('.page main')!.cloneNode(true) as Element);
     shown = location.pathname;
     reveal(win, location.hash);
-    const info = location.hash && find(location.pathname + location.hash);
-    if (info) reveal(info);
   }
 
   const clock = document.getElementById('clock')!;

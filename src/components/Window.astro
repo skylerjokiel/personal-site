@@ -4,14 +4,12 @@ interface Props {
   /** What this window is, e.g. `#about` or the page it stands in for, `/blog`. */
   name: string;
   hidden?: boolean;
-  /** Its place in a cascade of similar windows. */
-  step?: number;
 }
 
-const { title, name, hidden, step } = Astro.props;
+const { title, name, hidden } = Astro.props;
 ---
 
-<section class="window" data-name={name} aria-label={title} tabindex="-1" hidden={hidden} style={step === undefined ? undefined : `--step: ${step}`}>
+<section class="window" data-name={name} aria-label={title} tabindex="-1" hidden={hidden}>
   <div class="bar">
     <button class="close" type="button" aria-label={`Close ${title}`}></button>
     <h2 class="title">{title}</h2>
