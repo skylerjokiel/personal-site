@@ -1,16 +1,16 @@
 ---
-layout: ../layouts/Page.astro
+layout: ../layouts/Resume.astro
 title: Resume
 description: "Skyler Jokiel's resume: Director of Product at Ditto, previously engineering at Microsoft."
 pdf: /skyler-jokiel-resume.pdf
 date: '2026-12-22'
 ---
 
+## Professional summary
+
 Product leader with deep engineering roots who turns cutting-edge technology into successful products. Current Director of Product at Ditto, reporting to the CEO: owns the Edge Platform (SDK and cloud) and a new 0 to 1 product line, leads a team of PMs, design and developer experience, and stays close to customers and hands-on with the hardest product problems.
 
 Previously founding engineer on Microsoft's real-time collaboration engine and engineering manager for Azure Fluid Relay. Strongest at connecting what customers need with what new technology makes possible.
-
-[LinkedIn](https://www.linkedin.com/in/skylerjokiel/) · [GitHub](https://github.com/skylerjokiel)
 
 ## Experience
 

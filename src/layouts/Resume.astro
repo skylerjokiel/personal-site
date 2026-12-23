@@ -1,0 +1,26 @@
+---
+/** The resume page, laid out like the PDF: name and links on top, then a line above each section. */
+import Base from './Base.astro';
+import { links } from '../links';
+
+const { title, description, pdf, date } = Astro.props.frontmatter;
+const url = Object.fromEntries(links);
+---
+
+<Base title={title} description={description}>
+  <div class="resume">
+    <header>
+      {/* data-title names the window, which would otherwise repeat the heading. */}
+      <h1 data-title={title}>Skyler Jokiel</h1>
+      <p class="links">
+        <a href="/">skylerjokiel.com</a> <span aria-hidden="true">|</span>
+        <a href={url.LinkedIn}>linkedin.com/in/skylerjokiel</a> <span aria-hidden="true">|</span>
+        <a href={url.GitHub}>github.com/skylerjokiel</a>
+      </p>
+      <p class="meta">
+        <a href={pdf} download={pdf.replace('/', '').replace('.pdf', `-${date}.pdf`)}>Download PDF</a> · last edited {date}
+      </p>
+    </header>
+    <slot />
+  </div>
+</Base>

@@ -81,6 +81,14 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
   text-decoration: none;
 }
 
+/* Resume */
+.page .resume header, .resume header { display: block; border: 0; font-family: var(--text); text-align: center; }
+.resume header h1 { font-size: 2rem; }
+.resume header p { margin: 0; }
+.resume .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.6rem; }
+.resume header .meta { margin-top: 0.35rem; }
+.resume h2 { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #000; text-transform: uppercase; }
+
 /* Traditional mode */
 .page { max-width: 46rem; margin: 2rem auto; background: #fff; border: var(--line); box-shadow: 3px 3px 0 #000; }
 .page header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; border-bottom: 4px double #000; }
@@ -235,6 +243,8 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
 @media (max-width: 40rem) {
   .index li { display: block; }
   .index time { display: block; }
+  .resume .links { flex-direction: column; align-items: center; }
+  .resume .links span { display: none; }
 }
 
 @media (min-width: 1000px) {

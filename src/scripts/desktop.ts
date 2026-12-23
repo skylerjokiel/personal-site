@@ -158,7 +158,8 @@ function startDesktop() {
   }
 
   function fill(win: HTMLElement, main: Element) {
-    name(win, main.querySelector('h1')?.textContent ?? siteTitle);
+    const heading = main.querySelector<HTMLElement>('h1');
+    name(win, heading?.dataset.title ?? heading?.textContent ?? siteTitle);
     const body = win.querySelector('.body')!;
     body.classList.add('doc');
     body.replaceChildren(...main.childNodes);
