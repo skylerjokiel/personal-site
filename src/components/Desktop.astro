@@ -35,7 +35,7 @@ const url = Object.fromEntries(links);
       <Icon label="LinkedIn" href={url.LinkedIn} kind="card" />
     </nav>
     <Window title="About" name="/about">
-      <About>Have a look around. You can drag the windows, play some <a href="#sudoku">Sudoku</a>, or press Command + K (Control + K on Windows) if you know what a <a href="#terminal">terminal</a> is for.</About>
+      <About desktop />
     </Window>
     <Window title="Writing" name="/blog" hidden>
       <PostList posts={await getPosts()} />
