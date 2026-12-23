@@ -1,13 +1,13 @@
 ---
 title: 'Interview: leaving big tech for a startup'
 date: 2026-04-14
-description: My friend Joyce Lin interviewed me about going from Microsoft to Ditto, a seed-stage startup.
+description: Career coach Joyce Lin interviewed me about going from Microsoft to Ditto, a seed-stage startup.
 source:
   name: Find the First Step
   link: https://findthefirststep.substack.com/p/learning-the-whole-product-making
 ---
 
-My friend Joyce Lin is a career coach, and we were both at Microsoft for years. She interviewed me about leaving after ten years to join Ditto, back when it was a seed-stage startup.
+Joyce Lin is a career coach, and we were both at Microsoft for years. She interviewed me about leaving after ten years to join Ditto, back when it was a seed-stage startup.
 
 A few things we talked about:
 
