@@ -304,6 +304,7 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
   /** Writes JavaScript in the terminal's console. It's up to the visitor to press Enter, and nothing runs without that. */
   async function code(script: string) {
     if (!desk.querySelector('[data-name="#terminal"] textarea[aria-label=JavaScript]')) await terminal('js');
+    desk.querySelector('[data-name="#terminal"] [role=log]')!.append('Press Enter to run what Lefty wrote.\n');
     await write(script, script.length); // All at once, so that Enter can't run half of it.
   }
 
