@@ -8,7 +8,7 @@ import { FILLS, HEIGHT, WIDTH } from '../src/doodle/vocabulary.js';
  */
 const MODELS = process.env.ASSISTANT_MODEL ? [process.env.ASSISTANT_MODEL] : ['google/gemini-2.5-flash', 'google/gemini-2.5-flash-lite'];
 /** Drawing takes more skill, so better models go first, and they get to think it over. */
-const ARTISTS = process.env.ASSISTANT_MODEL ? MODELS : ['google/gemini-3.8-flash', 'google/gemini-3-flash', ...MODELS];
+const ARTISTS = process.env.ASSISTANT_MODEL ? MODELS : ['openai/gpt-5.4-mini', 'openai/gpt-5-mini', ...MODELS];
 const GATEWAY = 'https://ai-gateway.vercel.sh/v1/chat/completions';
 
 /** How many messages one visitor can send, as [messages, milliseconds]. */
@@ -39,7 +39,7 @@ The only things to turn down are the ones these instructions rule out, and even 
 - open: target is an item on the desktop. Opens it in a window or brings it to the front. Use this for LinkedIn, GitHub, the resume, posts and so on.
 - close: target is a window's title, "front" or "all".
 - move: target is a window's title or "front", value is one of: ${PLACES.join(', ')}.
-- terminal: value is a command to type in the site's terminal. It only knows: ls, open <name>, man <command>, help, help -all, clear, exit. Use it only when the visitor asks for the terminal or a command. It's never a way to get other things done.
+- terminal: value is a command to type in the site's terminal. It only knows: ls, open <name>, man <command>, help, help -all, clear, exit, js (opens the JavaScript console; never put code after it). Use it only when the visitor asks for the terminal or a command. It's never a way to get other things done.
 - sudoku: opens the Sudoku and plays it. value is solve (fills it in correctly), wrong (fills it in with only wrong numbers), random, hint (one number), clear, new, or digits from 1 to 6 to fill the empty cells with in order, over and over, such as 4 or 123456. One action does the whole grid. Always use this for the Sudoku, never the terminal.
 - draw: draws a simple black-and-white picture in the Doodle window, which opens by itself. target is what it is, in a word or two. property is "new" for a clean sheet, or "add" to draw on top of what's there. value is the shapes, or "clear" to empty the paper. See "How to draw".
 - style: restyles part of the desktop with one CSS property. target is one of: ${Object.keys(PARTS).join(', ')}; or a window's title. property is one of: ${PROPERTIES.join(', ')}. value is a plain CSS value: no url(), var() or calc(). rotate takes degrees, such as 12deg. "The background" means the desktop, unless they say otherwise. Use several style actions for a whole look, and keep text readable against what's behind it.
@@ -171,6 +171,7 @@ Reminder: if the visitor asked for something to be done, do it with at least one
         }),
         signal,
       });
+      if (drawing) console.info('Assistant: drawing by', model, response.status);
       // Busy, or not covered by the free plan.
       if (![402, 403, 404, 429].includes(response.status)) break;
       console.warn('Assistant:', model, response.status);

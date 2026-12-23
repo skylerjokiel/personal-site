@@ -25,6 +25,7 @@ npm run dev
   ---
   ```
 
+- **Books:** what I'm reading and have read are in `src/books.json`, one line per book. Finished books are grouped by topic, and a new topic there gets its own heading. Each title links to its Goodreads page by title and author. If one goes to the wrong place, add the right address as `link`. A recommendation list is a normal post with `books: true` at the top, so it shows on both the Blog and Books pages. The starter lists are drafts: fill one in, then remove `draft: true`.
 - **Projects:** one file each in `src/content/projects/`. `summary` is the line on the home page. `status` is `active`, `paused` or `old`. Active ones also show on the home page. `icon` is for Desktop mode, where a project's icon opens its `link`: a GitHub repository shows its README in a window. To give a project its own page instead, add one in `src/pages/projects/` and set `page`. New icons go in `src/components/Art.astro`. Bump `updated` when you make progress.
 - **Resume:** the page is `src/pages/resume.md` and the download is `public/skyler-jokiel-resume.pdf`. Update both together, along with `date` at the top of the page.
 - **Look:** `src/style.css`. Window behavior is in `src/scripts/desktop.ts`, and the desktop's icons and first windows are in `src/components/Desktop.astro`.
