@@ -344,7 +344,9 @@ export function createActions({ desk, create, reveal, restart, trouble, doodle }
     const form = await type(script);
     form.reset();
     form.querySelector('textarea')!.dispatchEvent(new Event('input'));
-    form.parentElement!.querySelector('[role=log]')!.append(`js> ${script.replaceAll('\n', '\n    ')}\n`);
+    const body = form.parentElement!;
+    body.querySelector('[role=log]')!.append(`js> ${script.replaceAll('\n', '\n    ')}\n`);
+    body.scrollTop = body.scrollHeight;
     return runner.run(script);
   }
 
