@@ -6,8 +6,6 @@ import { loadSession, markSwitch, saveSession, wasSwitch } from './session';
 import { startSudoku } from './sudoku';
 import { startTerminal } from './terminal';
 
-/** Sites of mine that open in a new tab right away. */
-const direct = ['www.simplekitchen.app'];
 /** Desktop mode needs at least this much room. Below it, everyone gets Paper mode. */
 const wide = matchMedia('(min-width: 1000px)');
 const siteTitle = 'Skyler Jokiel';
@@ -236,29 +234,27 @@ function startDesktop() {
     body.replaceChildren(...main.childNodes);
   }
 
+  /** Opens another site's window: GitHub, LinkedIn or a repository's README. Says if it has none, for links that go to a new tab. */
   function openElsewhere(url: URL) {
     let win = find(url.href);
     if (win) {
       if (url.href === 'https://github.com/skylerjokiel') void refreshProfile(win);
-      return reveal(win);
+      reveal(win);
+      return true;
     }
     const repo = repoName(url);
-    const host = url.hostname.replace(/^www\./, '');
-    if (repo) {
-      const text = element('p', 'Loading...');
-      win = create(url.href, repo, text);
-      win.classList.add('readme');
-      win.querySelector('.body')!.classList.add('doc');
-      void readme(repo).then((content) => text.replaceWith(content));
-      // The same markup as in `Source.astro`.
-      const source = element('p', '', 'source');
-      source.append(element('span', url.host + url.pathname), outButton(url, linkLabel(url.href)));
-      win.querySelector('.bar')!.after(source);
-    } else {
-      win = create(url.href, host, element('p', `${host} is another site and opens in a new tab.`), outButton(url, `Open ${host}`));
-      win.classList.add('dialog');
-    }
+    if (!repo) return false;
+    const text = element('p', 'Loading...');
+    win = create(url.href, repo, text);
+    win.classList.add('readme');
+    win.querySelector('.body')!.classList.add('doc');
+    void readme(repo).then((content) => text.replaceWith(content));
+    // The same markup as in `Source.astro`.
+    const source = element('p', '', 'source');
+    source.append(element('span', url.host + url.pathname), outButton(url, linkLabel(url.href)));
+    win.querySelector('.bar')!.after(source);
     reveal(win);
+    return true;
   }
 
   document.addEventListener('click', (event) => {
@@ -266,17 +262,17 @@ function startDesktop() {
     const link = (event.target as Element).closest('a');
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (link.hasAttribute('download')) return;
-    if (link.dataset.out !== undefined || direct.includes(link.hostname)) {
+    const url = new URL(link.href);
+    if (!url.protocol.startsWith('http')) return;
+    if (link.dataset.out !== undefined || (url.origin !== location.origin && !openElsewhere(url))) {
       link.target = '_blank';
       link.rel = 'noopener';
       return;
     }
-    const url = new URL(link.href);
-    if (!url.protocol.startsWith('http')) return;
     event.preventDefault();
+    if (url.origin !== location.origin) return;
     const raw = link.getAttribute('href')!;
-    if (url.origin !== location.origin) openElsewhere(url);
-    else if (raw === '/') showHome();
+    if (raw === '/') showHome();
     else if (find(raw)) {
       if (raw.startsWith('/')) void openPage(url);
       else reveal(find(raw)!);
