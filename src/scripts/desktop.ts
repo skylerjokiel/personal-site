@@ -1,4 +1,4 @@
-import { readme, repoName, showProfile } from './github';
+import { readme, repoName, refreshProfile } from './github';
 import { startSudoku } from './sudoku';
 import { startTerminal } from './terminal';
 
@@ -207,16 +207,17 @@ function startDesktop() {
   function openElsewhere(url: URL) {
     let win = find(url.href);
     if (win) {
-      if (url.href === 'https://github.com/skylerjokiel') void showProfile(win);
+      if (url.href === 'https://github.com/skylerjokiel') void refreshProfile(win);
       return reveal(win);
     }
     const repo = repoName(url);
     const host = url.hostname.replace(/^www\./, '');
     if (repo) {
       const text = element('p', 'Loading...');
-      win = create(url.href, repo, text, outButton(url, 'Open on GitHub'));
+      win = create(url.href, repo, text);
+      win.classList.add('readme');
       win.querySelector('.body')!.classList.add('doc');
-      void readme(repo).then((content) => text.replaceWith(content));
+      void readme(repo).then((content) => text.replaceWith(content, outButton(url, 'Open on GitHub')));
     } else if (embeddable.includes(url.hostname)) {
       const frame = Object.assign(document.createElement('iframe'), { src: url.href, title: host });
       win = create(url.href, host, frame);

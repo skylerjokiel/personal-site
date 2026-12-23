@@ -1,0 +1,83 @@
+{
+  "facts": [
+    "@getditto",
+    "Bellevue, Wa",
+    "21 followers · 4 following"
+  ],
+  "pinned": [
+    {
+      "name": "demoapp-chat",
+      "url": "https://github.com/skylerjokiel/demoapp-chat",
+      "description": "Chat demo for Android and iOS",
+      "meta": "1 star · fork"
+    },
+    {
+      "name": "ditto-dql-cli",
+      "url": "https://github.com/skylerjokiel/ditto-dql-cli",
+      "description": "A terminal application that runs DQL against a database",
+      "meta": "JavaScript · 1 star"
+    },
+    {
+      "name": "learning-harness",
+      "url": "https://github.com/skylerjokiel/learning-harness",
+      "description": "",
+      "meta": "Rust · 1 star"
+    },
+    {
+      "name": "hapi-with-api-subdomain",
+      "url": "https://github.com/skylerjokiel/hapi-with-api-subdomain",
+      "description": "Build a test application using hapijs",
+      "meta": ""
+    },
+    {
+      "name": "jspaint",
+      "url": "https://github.com/skylerjokiel/jspaint",
+      "description": "🎨 Classic MS Paint, ＲＥＶＩＶＥＤ + ✨Extras",
+      "meta": "JavaScript · fork"
+    },
+    {
+      "name": "react-motion",
+      "url": "https://github.com/skylerjokiel/react-motion",
+      "description": "A spring that solves your animation problems.",
+      "meta": "JavaScript · fork"
+    }
+  ],
+  "latest": [
+    {
+      "name": "personal-site",
+      "url": "https://github.com/skylerjokiel/personal-site",
+      "description": "",
+      "meta": "JavaScript · updated 2026-12-23"
+    },
+    {
+      "name": "learning-harness",
+      "url": "https://github.com/skylerjokiel/learning-harness",
+      "description": "",
+      "meta": "Rust · 1 star · updated 2026-12-18"
+    },
+    {
+      "name": "ditto-dql-cli",
+      "url": "https://github.com/skylerjokiel/ditto-dql-cli",
+      "description": "A terminal application that runs DQL against a database",
+      "meta": "JavaScript · 1 star · updated 2026-01-29"
+    },
+    {
+      "name": "ditto-js-quickstart",
+      "url": "https://github.com/skylerjokiel/ditto-js-quickstart",
+      "description": "basic ditto quickstart example in javascript",
+      "meta": "JavaScript · updated 2025-01-23"
+    },
+    {
+      "name": "ditto-nodejs-http-api-example",
+      "url": "https://github.com/skylerjokiel/ditto-nodejs-http-api-example",
+      "description": "",
+      "meta": "JavaScript · updated 2024-10-29"
+    },
+    {
+      "name": "mintlify-docs",
+      "url": "https://github.com/skylerjokiel/mintlify-docs",
+      "description": "",
+      "meta": "MDX · updated 2024-10-18"
+    }
+  ]
+}

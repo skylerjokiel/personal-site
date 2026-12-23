@@ -1,9 +1,11 @@
 ---
-/** A small copy of my GitHub profile. `src/scripts/github.ts` fills in the live parts when the window opens. */
+/** A small copy of my GitHub profile, complete as built. `src/scripts/github.ts` swaps in anything newer when the window opens. */
 import { loadCalendar } from '../contributions.js';
+import { builtProfile } from '../profile';
 import photo from '../images/profile.png';
 
 const { url } = Astro.props;
+const { facts, pinned, latest } = await builtProfile();
 // This is part of every page, so read GitHub once and reuse it.
 const calendar = await ((globalThis as { calendar?: ReturnType<typeof loadCalendar> }).calendar ??= loadCalendar());
 ---
@@ -13,19 +15,26 @@ const calendar = await ((globalThis as { calendar?: ReturnType<typeof loadCalend
   <div>
     <h3>Skyler Jokiel</h3>
     <p>skylerjokiel</p>
-    <ul class="facts"></ul>
+    <ul class="facts">{facts.map((fact) => <li>{fact}</li>)}</ul>
     <a class="button" href={url} data-out>Open GitHub</a>
   </div>
 </div>
 <div class="work">
-  <p class="card" role="status" hidden></p>
-  <div class="card" hidden>
+  <div class="card">
     <h3>Pinned</h3>
-    <ul class="pinned"></ul>
+    <ul class="pinned">
+      {pinned.map(({ name, url, description, meta }) => (
+        <li><a href={url}>{name}</a>{description && <p>{description}</p>}<span class="meta">{meta}</span></li>
+      ))}
+    </ul>
   </div>
   <div class="card contributions" hidden={!calendar} set:html={calendar} />
-  <div class="card" hidden>
+  <div class="card">
     <h3>Latest repositories</h3>
-    <ul class="rows"></ul>
+    <ul class="rows">
+      {latest.map(({ name, url, description, meta }) => (
+        <li><a href={url}>{name}</a>{description && <p>{description}</p>}<span class="meta">{meta}</span></li>
+      ))}
+    </ul>
   </div>
 </div>
