@@ -32,6 +32,20 @@ a:hover, a:focus-visible { background: #000; color: #fff; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 
+/* Pointers: a pixel arrow, a hand for links and buttons, and an I-beam over text */
+html, .bar, .icons {
+  cursor: url('./cursors/arrow.png') 1 1, default;
+  cursor: image-set(url('./cursors/arrow.png') 1x, url('./cursors/arrow@2x.png') 2x) 1 1, default;
+}
+.page main, .body {
+  cursor: url('./cursors/text.png') 3 7, text;
+  cursor: image-set(url('./cursors/text.png') 1x, url('./cursors/text@2x.png') 2x) 3 7, text;
+}
+a, button {
+  cursor: url('./cursors/hand.png') 6 1, pointer;
+  cursor: image-set(url('./cursors/hand.png') 1x, url('./cursors/hand@2x.png') 2x) 6 1, pointer;
+}
+
 /* Text: pages, and pages shown in windows */
 h1, h2, h3 { font-family: var(--ui); font-weight: normal; line-height: 1.25; }
 .page header, .page footer, .menu, .button { font-family: var(--ui); }
@@ -71,7 +85,7 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 .page { max-width: 46rem; margin: 2rem auto; background: #fff; border: var(--line); box-shadow: 3px 3px 0 #000; }
 .page header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; border-bottom: 4px double #000; }
 .page .name { margin: 0.7rem 1rem; padding: 0 0.25rem; text-decoration: none; }
-.page header button { margin: 0.5rem 1.25rem; padding: 0.15rem 0.7rem; border: var(--line); border-radius: 6px; background: #fff; font-size: 0.8125rem; cursor: pointer; }
+.page header button { margin: 0.5rem 1.25rem; padding: 0.15rem 0.7rem; border: var(--line); border-radius: 6px; background: #fff; font-size: 0.8125rem; }
 .page header button:hover, .page header button:focus-visible { background: #000; color: #fff; }
 .page nav { display: flex; width: 100%; padding: 0 0.6rem; border-top: var(--line); }
 .page nav a { padding: 0.3rem 0.7rem; text-decoration: none; }
@@ -91,8 +105,8 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
   border-bottom: var(--line);
   font-size: 0.875rem;
 }
-.menu a, .menu button { display: flex; align-items: center; padding: 0 0.7rem; border: 0; background: none; text-decoration: none; cursor: pointer; }
-.menu .logo { padding: 0 0.5rem; font-size: 1.125rem; }
+.menu a, .menu button { display: flex; align-items: center; padding: 0 0.7rem; border: 0; background: none; text-decoration: none; }
+.menu .logo { padding: 0 0.5rem; }
 .menu :hover:not(time), .menu :focus-visible { background: #000; color: #fff; outline: 0; }
 #clock { margin-left: auto; font: inherit; align-self: center; white-space: nowrap; }
 
@@ -131,7 +145,6 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
   border-radius: 0;
   background: #fff;
   box-shadow: 0 0 0 4px #fff;
-  cursor: pointer;
 }
 .close::before { content: ''; position: absolute; inset: -10px; }
 .close:hover, .close:focus-visible { background: #000; outline: 0; }
@@ -172,8 +185,7 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
 }
 
 @media (min-width: 1000px) {
-  .bar { cursor: grab; touch-action: none; }
-  .bar:active { cursor: grabbing; }
+  .bar { touch-action: none; }
   .desk { --x: max(0px, (100vw - 1180px) / 4); position: fixed; inset: 2rem 0 0; display: block; padding: 0; overflow: hidden; }
   .window { position: absolute; display: flex; flex-direction: column; width: 420px; max-height: calc(100vh - 4rem); margin-left: var(--x); }
   .body { overflow: auto; }
