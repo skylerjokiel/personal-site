@@ -126,7 +126,10 @@ export function createActions({ desk, create, reveal }: Desktop) {
   }
 
   function style(target: string, property: string, value: string): Undo | undefined {
-    const part = PARTS[target.trim().toLowerCase() as keyof typeof PARTS];
+    const wanted = target.trim().toLowerCase();
+    // Forgive a missing "s", as in "window" or "title bar".
+    const named = [wanted, `${wanted}s`].find((name) => Object.hasOwn(PARTS, name));
+    const part = PARTS[named as keyof typeof PARTS];
     const win = part ? undefined : findWindow(target);
     let selector = part ?? (win && `.desk [data-name="${CSS.escape(win.dataset.name!)}"]`);
     const safe = safeStyle(property, value);
@@ -135,7 +138,7 @@ export function createActions({ desk, create, reveal }: Desktop) {
     if (part === 'body' && !['background', 'color'].includes(property)) selector = '.desk';
     // These add up when things are inside each other, so apply them once.
     if (part === PARTS.everything && ['opacity', 'filter', 'rotate', 'scale'].includes(property)) selector = '.desk .window';
-    if (['width', 'height'].includes(property) && !win && target !== 'windows') return;
+    if (['width', 'height'].includes(property) && !win && named !== 'windows') return;
     // The insides of some windows have a color of their own.
     if (win && ['background', 'color'].includes(property)) selector += `, ${selector} .body`;
     if (part === PARTS.windows && property === 'color') selector += ', .desk .window .body a';
