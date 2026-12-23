@@ -57,6 +57,11 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
   const nudged = new Set<string>(memory?.nudged);
   if (memory?.style) home.setAttribute('style', memory.style);
   let busy = false;
+  /** Whether the visitor's attention is on the balloon. */
+  let chatting = false;
+  /** Whether the visitor is clicking or pressing something right now, and where that left the cursor. */
+  let acting = false;
+  let spot: HTMLElement | null = null;
   let typing = 0;
   let quietSince = performance.now();
   let met = remember();
@@ -168,6 +173,8 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
     character.act('thinking');
     words.textContent = 'Hmm...';
     turns.push({ role: 'user', text: message });
+    chatting = true;
+    keepCursor();
 
     const started = performance.now();
     const reply = await think(message);
@@ -176,6 +183,11 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
 
     say(reply.say, reply.mood);
     if (reply.actions.length) character.act('working');
+    // Code waits in the terminal for the visitor to press Enter, so let the cursor go there, unless they're already typing here.
+    if (chatting && !input.value && reply.actions.some((action) => action.do === 'code')) {
+      chatting = false;
+      spot = null;
+    }
     const failed = await actions.run(reply.actions, (action) => character.lookAt(subject(action)));
     character.lookAt();
     busy = false;
@@ -187,9 +199,42 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
     const done = reply.actions.map((action) => `${failed.includes(action) ? 'FAILED ' : ''}${[action.do, action.target, action.property, action.do === 'draw' ? '' : action.value].filter(Boolean).join(' ')}`);
     turns.push({ role: 'assistant', text: reply.say + (done.length ? ` [did: ${done.join('; ')}]` : '') });
     if (reply.actions.some((action) => action.do === 'leave')) void leave();
-    // Opening a window moves the cursor there. Bring it back unless it's for something else.
-    else if (!balloon.hidden && !reply.actions.some((action) => ['open', 'terminal', 'sudoku', 'draw'].includes(action.do))) input.focus({ preventScroll: true });
+    else keepCursor();
   }
+
+  /** Puts the cursor back in the balloon, unless the visitor has moved on to something else. */
+  function keepCursor() {
+    if (chatting && !balloon.hidden && !home.hidden) input.focus({ preventScroll: true });
+  }
+
+  // Windows take the cursor as they open, some of them only once they've loaded. While the visitor is chatting,
+  // hand it straight back, so that what they type never ends up in the wrong place. If they've gone on to
+  // something else while Lefty works, leave them there.
+  document.addEventListener('focusin', (event) => {
+    if (home.contains(event.target as Node)) return;
+    if (chatting) keepCursor();
+    else if (busy && !acting && spot?.isConnected && !spot.contains(event.target as Node)) spot.focus({ preventScroll: true });
+  });
+  for (const kind of ['pointerdown', 'click', 'keydown'] as const) {
+    addEventListener(
+      kind,
+      (event) => {
+        if (!event.isTrusted) return;
+        // Clicking elsewhere, or moving there with Tab or the terminal's shortcut, ends the chat.
+        if (!(event instanceof KeyboardEvent)) chatting = home.contains(event.target as Node);
+        else if (event.key === 'Tab' || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) chatting = false;
+        acting = true;
+        setTimeout(() => {
+          acting = false;
+          // Dragging a window by its title bar doesn't move the cursor there, but it counts.
+          const win = event instanceof KeyboardEvent ? null : (event.target as Element).closest<HTMLElement>('.window:not([hidden])');
+          spot = win && !win.contains(document.activeElement) ? win : (document.activeElement as HTMLElement | null);
+        });
+      },
+      true,
+    );
+  }
+  input.addEventListener('input', () => (chatting = true));
 
   /** The thing an action is about, for looking at. */
   function subject(action: Action) {
