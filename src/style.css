@@ -90,6 +90,10 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 .resume header .meta { margin-top: 0.35rem; }
 .resume h2 { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #000; text-transform: uppercase; }
 
+/* The Desktop and Paper button's icon */
+.switch { flex: none; margin-left: 0.45rem; }
+.page .switch { vertical-align: -1px; }
+
 /* Paper mode */
 .page { max-width: 46rem; margin: 2rem auto; background: #fff; border: var(--line); box-shadow: 3px 3px 0 #000; }
 .page header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; border-bottom: 4px double #000; }

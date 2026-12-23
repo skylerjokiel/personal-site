@@ -2,6 +2,7 @@
 import '../style.css';
 import chicago from '../fonts/ChicagoFLF.woff2?url';
 import Desktop from '../components/Desktop.astro';
+import SwitchIcon from '../components/SwitchIcon.astro';
 import { links } from '../links';
 
 interface Props {
@@ -53,7 +54,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <div class="page">
       <header>
         <a class="name" href="/">Skyler Jokiel</a>
-        <button class="js" type="button" data-mode-to="windows" title="Switch to windows you can move around">Desktop</button>
+        <button class="js" type="button" data-mode-to="windows" title="Switch to windows you can move around">Desktop<SwitchIcon /></button>
         <nav aria-label="Main">
           {nav.map(([href, label]) => (
             <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>

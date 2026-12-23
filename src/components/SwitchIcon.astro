@@ -1,0 +1,19 @@
+---
+/** Two pixel arrows chasing each other, for the button that switches between Desktop and Paper. */
+const pixels = [
+  '......#....',
+  '......##...',
+  '.########..',
+  '#.....##...',
+  '#.....#....',
+  '#.........#',
+  '....#.....#',
+  '...##.....#',
+  '..########.',
+  '...##......',
+  '....#......',
+];
+const path = pixels.flatMap((row, y) => [...row.matchAll(/#+/g)].map((run) => `M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`)).join('');
+---
+
+<svg class="switch" viewBox="0 0 11 11" width="11" height="11" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d={path} /></svg>
