@@ -1,8 +1,10 @@
+import { createConsole } from './console';
+
 /** Command + K on a Mac. Elsewhere Control + K, since the Windows key belongs to the system. */
 const mac = /Mac|iPhone|iPad/.test(navigator.platform);
 const SHORTCUT = `${mac ? 'Command' : 'Control'} + K`;
 
-/** Leaves out `help -all` on purpose, so people can find it for themselves. */
+/** Leaves out `js` and `help -all` on purpose, so people can find them for themselves. */
 const HELP = `ls             see what's here
 open <name>    e.g. open resume, open linkedin
 clear          clear the screen
@@ -12,6 +14,7 @@ const ALL_HELP = `ls             see what's here
 open <name>    e.g. open resume, open linkedin
 open <url>     e.g. open https://example.com
 man <command>  read the manual, e.g. man open
+js             a JavaScript console, also called console
 clear          clear the screen
 exit           close the terminal
 help           show the short list
@@ -27,6 +30,11 @@ const MANUAL: Record<string, [does: string, usage: string, details?: string]> = 
     'Pages and posts open in a window. Other websites open in a new browser tab. The start of a name is enough if nothing else matches, and Tab fills in the rest.',
   ],
   man: ['read the manual', 'man <command>'],
+  js: [
+    'run JavaScript on this page',
+    'js\n  exit',
+    "Like the console in a browser's developer tools. It only affects this tab, and a refresh undoes most things. Up and Down go through what you typed, Tab finishes a name, and Shift + Enter starts a new line. $(), $$(), $_ and await work too. Type exit or press Control + D to leave.",
+  ],
   help: ['list the commands', 'help\n  help -all', 'Shows the main commands. Add -all, or -a, to see all of them.'],
   clear: ['clear the screen', 'clear'],
   exit: ['close the terminal', 'exit'],
@@ -34,6 +42,7 @@ const MANUAL: Record<string, [does: string, usage: string, details?: string]> = 
 
 function manual(command: string) {
   if (!command) return "What manual page do you want?\nFor example, try 'man man'.";
+  if (command === 'console') command = 'js';
   if (!Object.hasOwn(MANUAL, command)) return `No manual entry for ${command}`;
   const [does, usage, details] = MANUAL[command];
   return `NAME\n  ${command} - ${does}\n\nUSAGE\n  ${usage}${details ? `\n\nDESCRIPTION\n  ${details}` : ''}`;
@@ -44,9 +53,13 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
   const body = win.querySelector<HTMLElement>('.body')!;
   const log = win.querySelector<HTMLElement>('[role=log]')!;
   const form = win.querySelector('form')!;
-  const input = win.querySelector('input')!;
-  const history: string[] = [];
+  const input = win.querySelector('textarea')!;
+  const prompt = form.querySelector('span')!;
+  /** Commands and JavaScript each have their own earlier lines to go back to. */
+  const histories = { commands: [] as string[], js: [] as string[] };
+  let history = histories.commands;
   let at = 0;
+  let scripting = false;
 
   const slug = (text: string) => text.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const collect = (selector: string, name: (link: HTMLAnchorElement) => string) =>
@@ -60,6 +73,31 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
     log.append(`${text}\n`);
     body.scrollTop = body.scrollHeight;
   };
+
+  const js = createConsole(print, () => log.replaceChildren());
+
+  /** Switches between commands and JavaScript. */
+  function script(on: boolean) {
+    scripting = on;
+    history = on ? histories.js : histories.commands;
+    at = history.length;
+    prompt.textContent = on ? 'js>' : '>';
+    input.setAttribute('aria-label', on ? 'JavaScript' : 'Command');
+    if (on) js.start();
+    else js.stop();
+  }
+
+  function put(line: string) {
+    input.value = line;
+    fit();
+  }
+
+  /** Makes room for all of what's typed. */
+  function fit() {
+    input.style.height = 'auto';
+    if (input.scrollHeight) input.style.height = `${input.scrollHeight}px`;
+    body.scrollTop = body.scrollHeight;
+  }
 
   /** Finds an item by name, or by the start of one if only one matches. */
   function pick(name: string) {
@@ -105,6 +143,10 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
         if (url) return browse(url);
         return print(target ? `Can't find "${target}". Type ls to see what's here.` : 'Open what? Try open resume.');
       }
+      case 'js':
+      case 'console':
+        script(true);
+        return print('JavaScript runs on this page, in this tab only. Type exit to go back.');
       case 'clear':
         return log.replaceChildren();
       case 'exit':
@@ -117,31 +159,64 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
     }
   }
 
+  /** Set while the visitor presses Enter, which is the only way to run JavaScript. A script such as Lefty can't. */
+  let pressed = false;
+
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const line = input.value.trim();
-    input.value = '';
-    print(`> ${line}`);
+    // Without that key press this is a command, so go back to those first.
+    if (scripting && line && !pressed) script(false);
+    put('');
+    print(`${prompt.textContent} ${line.replaceAll('\n', '\n    ')}`);
     if (!line) return;
     history.push(line);
     at = history.length;
-    run(line);
+    if (!scripting) return run(line);
+    if (/^\.?(exit|quit)(\(\))?;?$/.test(line)) script(false);
+    else void js.run(line);
   });
 
+  input.addEventListener('input', fit);
+
   input.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+    const { key, shiftKey, isComposing, isTrusted, repeat } = event;
+    const { value, selectionStart, selectionEnd } = input;
+    if (key === 'Enter' && !isComposing && !(scripting && shiftKey)) {
       event.preventDefault();
-      at = Math.min(history.length, Math.max(0, at + (event.key === 'ArrowUp' ? -1 : 1)));
-      input.value = history[at] ?? '';
-    } else if (event.key === 'Tab' && !event.shiftKey && input.value.trim()) {
-      // Finish a name, after open or on its own.
-      const [, start, typed] = input.value.match(/^(\s*open\s+)?(.*)$/)!;
-      const name = typed && pick(typed);
-      if (!name || name === typed) return;
+      pressed = isTrusted && !repeat;
+      form.requestSubmit();
+      pressed = false;
+    } else if ((key === 'ArrowUp' && !value.slice(0, selectionStart).includes('\n')) || (key === 'ArrowDown' && !value.slice(selectionEnd).includes('\n'))) {
       event.preventDefault();
-      input.value = (start ?? '') + name;
+      at = Math.min(history.length, Math.max(0, at + (key === 'ArrowUp' ? -1 : 1)));
+      put(history[at] ?? '');
+    } else if (scripting && key.toLowerCase() === 'd' && event.ctrlKey && !value) {
+      event.preventDefault();
+      print(`${prompt.textContent} exit`);
+      script(false);
+    } else if (key === 'Tab' && !shiftKey && value.trim()) {
+      const line = scripting ? finishCode(value) : finishName(value);
+      if (line === undefined) return;
+      event.preventDefault();
+      put(line);
     }
   });
+
+  /** Finishes a name, after open or on its own. */
+  function finishName(line: string) {
+    const [, start = '', wanted] = line.match(/^(\s*open\s+)?([^]*)$/)!;
+    const name = wanted && pick(wanted);
+    return name && name !== wanted ? start + name : undefined;
+  }
+
+  /** Finishes a JavaScript name, or lists the choices. Tab never leaves the line here. */
+  function finishCode(line: string) {
+    const found = js.complete(line);
+    if (found?.line === line && found.choices.length > 1)
+      print(found.choices.slice(0, 60).join('  ') + (found.choices.length > 60 ? '  …' : ''));
+    return found?.line ?? line;
+  }
 
   // The shortcut opens the terminal, brings it to the front, or closes it if it is already there.
   const icon = desk.querySelector<HTMLElement>('.icon[href="#terminal"]')!;
