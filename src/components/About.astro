@@ -1,20 +1,14 @@
 ---
-/** A bulletin board about me, shared by the About page and the About window. */
+/** The bulletin board in the About window. Paper mode has a plain version, `src/pages/about.astro`; keep the wording of both in step. */
 import photo from '../images/profile.png';
 import { bookLink, lastRead, reading } from '../books';
 import { getPosts } from '../content';
 
-interface Props {
-  /** Whether this is the window in Desktop mode, which has a few things to open that pages don't. */
-  desktop?: boolean;
-}
-
 const tabs = [
   ['Writing', '/blog'],
   ['Projects', '/projects'],
-  ...(Astro.props.desktop
-    ? [['Sudoku', '#sudoku'], ['Terminal', '#terminal']]
-    : [['Books', '/books'], ['Resume', '/resume']]),
+  ['Sudoku', '#sudoku'],
+  ['Terminal', '#terminal'],
 ];
 
 // The flyer looks for new posts until I write one.
@@ -83,9 +77,8 @@ const month = latest?.toLocaleString('en-US', { month: 'long', year: 'numeric', 
 </div>
 
 <style>
-  .board { container-type: inline-size; background: #999 conic-gradient(#808080 25%, #999 0 50%, #808080 0 75%, #999 0) 0 0 / 4px 4px; }
-  :global(.doc) > .board { border: 2px solid #000; }
-  .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 0.9rem; padding: 1.4rem 0.9rem 1.25rem; }
+  .board { background: #999 conic-gradient(#808080 25%, #999 0 50%, #808080 0 75%, #999 0) 0 0 / 4px 4px; }
+  .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 0.9rem; padding: 1.4rem 0.9rem 1.25rem; }
   .note { position: relative; padding: 1.1rem 0.8rem 0.8rem; border: 2px solid #000; background: #fff; box-shadow: 3px 3px 0 #000; rotate: -1.2deg; }
   .note:nth-child(even) { rotate: 1.5deg; }
   .note:nth-child(3n) { rotate: 0.8deg; }
@@ -93,21 +86,20 @@ const month = latest?.toLocaleString('en-US', { month: 'long', year: 'numeric', 
   /* Pushpins */
   .note::before { content: ''; position: absolute; top: -7px; left: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 5px 5px, #fff 2px, #000 2.5px); box-shadow: 2px 2px 0 #0006; }
   .note h1, .note h2 { margin: 0; line-height: 1.15; }
-  .note h1 { font-size: clamp(1.75rem, 6cqi, 2.25rem); }
+  .note h1 { font-size: 2.25rem; }
   .note h2 { font-size: 1rem; }
   .note p { margin: 0.35rem 0 0; font-size: 0.8125rem; line-height: 1.4; }
   svg { display: block; width: 40px; height: 40px; margin-bottom: 0.4rem; fill: #fff; stroke: #000; stroke-width: 1.5; }
   .ink { fill: #000; stroke: none; }
   .light { fill: none; stroke: #fff; stroke-width: 2; }
-  .hello, .flyer { grid-column: span 2; }
-  .hello { align-self: center; }
+  .hello { grid-column: span 2; align-self: center; }
   .note.hello p { font-size: 0.9375rem; }
   /* A photo, held up with tape */
   .polaroid { padding: 0.6rem 0.6rem 0.3rem; text-align: center; }
   .polaroid::before { top: -11px; left: calc(50% - 28px); width: 56px; height: 18px; border: 1px solid #000; border-radius: 0; background: #ddd; box-shadow: none; rotate: -4deg; }
   .polaroid img { width: 100%; max-width: 128px; height: auto; margin: 0 auto; border: 2px solid #000; image-rendering: pixelated; }
   .note.polaroid p { margin: 0.1rem 0 0; font-family: var(--ui); }
-  .beside { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .beside { display: flex; align-items: center; gap: 0.5rem; }
   .beside svg { width: 32px; height: 32px; margin: 0; }
   .checks, .plain { margin: 0.4rem 0 0; padding: 0; list-style: none; font-size: 0.8125rem; line-height: 1.45; }
   .checks li { display: flex; align-items: center; gap: 0.5rem; }
@@ -121,12 +113,4 @@ const month = latest?.toLocaleString('en-US', { month: 'long', year: 'numeric', 
   .flyer li { flex: 1; }
   .flyer li + li { border-left: 1px dashed #000; }
   .flyer li a { display: grid; place-items: center; width: 100%; height: 4.75rem; font: 0.75rem/1 var(--ui); text-decoration: none; writing-mode: vertical-rl; }
-  @container (min-width: 34rem) {
-    .notes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .flyer { grid-column: auto; }
-  }
-  @container (max-width: 17rem) {
-    .notes { grid-template-columns: minmax(0, 1fr); }
-    .hello, .flyer { grid-column: auto; }
-  }
 </style>

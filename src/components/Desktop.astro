@@ -38,7 +38,7 @@ const url = Object.fromEntries(links);
       <Icon label="Lefty" href="#assistant" kind="mouse" />
     </nav>
     <Window title="About" name="/about">
-      <About desktop />
+      <About />
     </Window>
     <Window title="Writing" name="/blog" hidden>
       <PostList posts={await getPosts()} />
