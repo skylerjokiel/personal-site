@@ -5,7 +5,7 @@ import './themes/windows-xp.css';
 import { createActions, type Action, type Desktop } from './actions';
 import { createCharacter, type Mood } from './character';
 import { hadAccident } from './code';
-import { answerOffline, type Reply } from './offline';
+import { answerOffline, findBomb, type Reply } from './offline';
 import { startMenus } from './themes/menus';
 
 /** What Lefty says when a window comes to the front, once each, with things to tap in reply. */
@@ -213,6 +213,10 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
     const started = performance.now();
     let reply = await think(message);
     if (reply.wants && !reply.actions.length) reply = await retry(message, reply);
+    // Blowing something up always takes a bomb. The AI sometimes makes the window fade or fly off instead.
+    const doomed = findBomb(message);
+    if (doomed !== undefined && !reply.actions.some(({ target, property, value }) => /explode/i.test(`${target} ${property} ${value}`)) && (/^(it|all|everything|(all )?windows?)?$/.test(doomed) || actions.findWindow(doomed)))
+      reply.actions = [{ do: 'effect', target: doomed === 'it' ? 'front' : doomed, value: 'explode' }];
     // Long enough to see the thinking, even when the answer is instant.
     await new Promise((resolve) => setTimeout(resolve, Math.max(0, 600 - (performance.now() - started))));
 
