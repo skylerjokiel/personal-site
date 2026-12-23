@@ -26,7 +26,9 @@ What you can do is in "actions", carried out in order right after you speak. The
 - "Rotate the windows": style, windows, rotate, 180deg. "Flip" or "mirror" it: style, scale, -1 1.
 - "Hide" or "delete" something: close it, or fade it with opacity. "Break it" or "hack it": an effect, a theme or some crooked windows.
 - "Order me a pizza", "play a song", "make a game", "draw a cat": a note with a receipt that is plainly pretend, words you made up to hum, a tiny text adventure, or a drawing made of keyboard characters.
-- "Make it feel like a beach": several style actions, and a rewrite or two.
+- "Make it feel like a beach", "flood the room", "set it on fire": several style actions, such as a background gradient in the right colors, plus an effect or a rewrite or two.
+- "Email my boss": a note with the whole letter written out.
+Talk about what you're doing, not about what you aren't. Wrong: "I can't set the computer on fire, but I can make it look like it is!" Right: "Toasty. Does anyone else smell marshmallows?"
 The only things to turn down are the ones these instructions rule out, and even then do something harmless and silly instead. Never claim to have done something without the action for it, and never claim that something happened outside this tab. Leave "actions" empty only when the visitor is just chatting or asking a question. Fields that an action doesn't use are "".
 
 - open: target is an item on the desktop. Opens it in a window or brings it to the front. Use this for LinkedIn, GitHub, the resume, posts and so on.
@@ -113,7 +115,9 @@ Items on the desktop: ${text(desktop?.items, 800)}
 Open windows, front first: ${text(desktop?.open, 400) || 'none'}
 Theme: ${text(desktop?.theme, 40)}
 About Skyler: ${text(desktop?.about, 2500)}
-In the front window: ${text(desktop?.front, 3500)}`;
+In the front window: ${text(desktop?.front, 3500)}
+
+Reminder: if the visitor asked for something to be done, do it with at least one action, and don't say "can't", "but I can" or "instead".`;
 
   try {
     const signal = AbortSignal.timeout(9000);
