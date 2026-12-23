@@ -1,0 +1,11 @@
+---
+import { bookLink, type Book } from '../books';
+
+interface Props {
+  books: Book[];
+}
+---
+
+<ul class="rows">
+  {Astro.props.books.map((book) => <li><a href={bookLink(book)} data-out><cite>{book.title}</cite></a> by {book.author}</li>)}
+</ul>

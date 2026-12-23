@@ -269,6 +269,12 @@ iframe { display: block; width: 100%; height: 70vh; border: 0; }
   .resume .links span { display: none; }
 }
 
+/* Keep the links on one line on most phones. They wrap on the smallest. */
+@media (max-width: 26rem) {
+  .page nav { flex-wrap: wrap; font-size: 0.75rem; }
+  .page nav a { padding-inline: 1.4vw; }
+}
+
 /* Where things sit on the desktop, but not on paper */
 @media screen {
   .bar { touch-action: none; }
