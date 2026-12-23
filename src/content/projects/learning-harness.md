@@ -1,6 +1,8 @@
 ---
 title: Learning Harness
 summary: A small desktop chat app for learning how AI harnesses work.
+kind: Desktop app
+icon: chat
 status: active
 started: 2026-12-14
 updated: 2026-12-18

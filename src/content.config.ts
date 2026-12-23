@@ -19,6 +19,9 @@ const projects = defineCollection({
     title: z.string(),
     /** One line for the home page. */
     summary: z.string(),
+    /** What it is, in a word or three, and its icon from `Art.astro`. The Get Info window shows both. */
+    kind: z.string(),
+    icon: z.enum(['bowl', 'chat', 'terminal', 'page']).default('page'),
     status: z.enum(['active', 'paused', 'old']),
     started: z.coerce.date(),
     updated: z.coerce.date(),

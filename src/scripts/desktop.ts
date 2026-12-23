@@ -68,6 +68,8 @@ function startDesktop() {
   document.body.append(document.querySelector<HTMLTemplateElement>('#desktop')!.content.cloneNode(true));
   const desk = document.querySelector<HTMLElement>('.desk')!;
   const permanent = [...desk.querySelectorAll<HTMLElement>('.window')];
+  /** The ones open on the first visit. */
+  const home = permanent.slice(0, 3);
   let top = 10;
   let opened = 0;
   /** The page the address bar shows. */
@@ -81,6 +83,7 @@ function startDesktop() {
     desk.querySelector('.front')?.classList.remove('front');
     win.classList.add('front');
     win.style.zIndex = String(++top);
+    for (const icon of desk.querySelectorAll('.window .icon')) icon.classList.toggle('on', icon.getAttribute('href') === win.dataset.name);
   }
 
   function reveal(win: HTMLElement, hash = '') {
@@ -188,6 +191,8 @@ function startDesktop() {
     }
     address(url.pathname + url.hash, win.getAttribute('aria-label')!, how);
     reveal(win, url.hash);
+    const info = url.hash && find(url.pathname + url.hash);
+    if (info) reveal(info);
   }
 
   function name(win: HTMLElement, title: string) {
@@ -246,14 +251,14 @@ function startDesktop() {
     if (url.origin !== location.origin) openElsewhere(url);
     else if (raw === '/') showHome();
     else if (find(raw)) {
-      if (raw.startsWith('/') && raw !== '/rss.xml') void openPage(url);
+      if (raw.startsWith('/') && raw !== '/rss.xml' && !raw.includes('#')) void openPage(url);
       else reveal(find(raw)!);
     } else void openPage(url);
   });
 
   /** Puts the windows from the first visit back, on top. */
   function showHome() {
-    for (const win of permanent.slice(0, 3).reverse()) reveal(win);
+    for (const win of [...home].reverse()) reveal(win);
     address('/', siteTitle, 'pushState');
   }
 
@@ -263,7 +268,7 @@ function startDesktop() {
       return void matchPage();
     }
     const last = find(shown);
-    if (location.pathname !== shown && last && !permanent.includes(last)) close(last);
+    if (location.pathname !== shown && last && !home.includes(last)) close(last);
     shown = location.pathname;
     if (location.pathname === '/') document.title = siteTitle;
     else void openPage(new URL(location.href), 'none');
@@ -279,6 +284,8 @@ function startDesktop() {
     if (!permanent.includes(win)) fill(win, document.querySelector('.page main')!.cloneNode(true) as Element);
     shown = location.pathname;
     reveal(win, location.hash);
+    const info = location.hash && find(location.pathname + location.hash);
+    if (info) reveal(info);
   }
 
   const clock = document.getElementById('clock')!;

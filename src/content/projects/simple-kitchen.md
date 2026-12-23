@@ -1,6 +1,8 @@
 ---
 title: Simple Kitchen
 summary: A meal-planning app for iPhone, in early beta.
+kind: iPhone app
+icon: bowl
 status: active
 started: 2026-06-07
 updated: 2026-12-21

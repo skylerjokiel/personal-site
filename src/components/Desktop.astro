@@ -4,11 +4,13 @@ import GitHub from './GitHub.astro';
 import Icon from './Icon.astro';
 import LinkedIn from './LinkedIn.astro';
 import PostList from './PostList.astro';
+import ProjectInfo from './ProjectInfo.astro';
 import SwitchIcon from './SwitchIcon.astro';
 import Window from './Window.astro';
-import { getPosts } from '../content';
+import { getPosts, getProjects } from '../content';
 import { links } from '../links';
 
+const projects = await getProjects();
 const url = Object.fromEntries(links);
 ---
 
@@ -44,6 +46,14 @@ const url = Object.fromEntries(links);
     <Window title="Active projects" name="#active">
       <ActiveProjects />
     </Window>
+    <Window title="Projects" name="/projects" hidden>
+      {projects.map(({ id, data }) => <Icon label={data.title} href={`/projects#${id}`} kind={data.icon} />)}
+    </Window>
+    {projects.map((project, step) => (
+      <Window title="Get Info" name={`/projects#${project.id}`} step={step} hidden>
+        <ProjectInfo project={project} />
+      </Window>
+    ))}
     <Window title="Terminal" name="#terminal" hidden>
       <div role="log">Type help to see what you can do.{'\n'}</div>
       <form>
