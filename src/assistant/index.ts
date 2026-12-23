@@ -145,12 +145,12 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
     icon.hidden = false;
   }
 
-  async function think(message: string): Promise<Reply> {
+  async function think(message: string, more: Turn[] = []): Promise<Reply> {
     try {
       const response = await fetch('/api/assistant', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ turns: turns.slice(-10), desktop: actions.describe() }),
+        body: JSON.stringify({ turns: [...turns, ...more].slice(-10), desktop: actions.describe() }),
         signal: AbortSignal.timeout(28_000),
       });
       if (response.status === 429) return { say: 'Whoa, so many clicks. I only have the one button. Try me again in a minute.', mood: 'goofy', actions: [] };
@@ -159,6 +159,16 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
     } catch {
       return answerOffline(message);
     }
+  }
+
+  /** Asks the AI again after a reply that didn't change anything. */
+  async function retry(message: string, reply: Reply) {
+    const tried = reply.actions.map((action) => [action.do, action.target, action.property, action.value?.slice(0, 80)].filter(Boolean).join(' ')).join('; ');
+    const second = await think(message, [
+      { role: 'assistant', text: `${reply.say} [did: ${tried || 'nothing'}]` },
+      { role: 'user', text: `Nothing changed on the page. Do it with ${tried ? 'different' : 'some'} actions this time: ${message}` },
+    ]);
+    return second.actions.length ? second : reply;
   }
 
   async function ask(message: string) {
@@ -177,7 +187,8 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
     keepCursor();
 
     const started = performance.now();
-    const reply = await think(message);
+    let reply = await think(message);
+    if (reply.wants && !reply.actions.length) reply = await retry(message, reply);
     // Long enough to see the thinking, even when the answer is instant.
     await new Promise((resolve) => setTimeout(resolve, Math.max(0, 600 - (performance.now() - started))));
 
@@ -188,7 +199,16 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
       chatting = false;
       spot = null;
     }
-    const failed = await actions.run(reply.actions, (action) => character.lookAt(subject(action)));
+    const run = () => actions.run(reply.actions, (action) => character.lookAt(subject(action)));
+    let failed = await run();
+    if (reply.actions.length && failed.length === reply.actions.length) {
+      // None of it worked, so think of another way.
+      character.act('thinking');
+      reply = await retry(message, reply);
+      say(reply.say, reply.mood);
+      character.act('working');
+      failed = await run();
+    }
     character.lookAt();
     busy = false;
     form.classList.remove('busy');

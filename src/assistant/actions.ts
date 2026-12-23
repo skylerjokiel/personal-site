@@ -114,6 +114,10 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
     return match(open.map((win) => [titleOf(win), win]), name) ?? (link && open.find((win) => win.dataset.name === link.getAttribute('href')));
   }
 
+  const aboutIcons = (target = '') => /\bicons?$/i.test(target.trim());
+  /** The most exact place in a phrase, such as "top left" in "the top left corner". */
+  const findPlace = (text: string) => PLACES.toSorted((a, b) => b.length - a.length).find((place) => text.toLowerCase().replace(/-/g, ' ').includes(place));
+
   /** The name of a part of the desktop, forgiving a missing "s", as in "window" or "title bar". */
   function findPart(name = '') {
     const wanted = name.trim().toLowerCase();
@@ -123,7 +127,9 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
   function render() {
     sheet.textContent = [...styles].map(([key, value]) => {
       const [selector, property] = key.split('|');
-      return `${selector} { ${property}: ${value} !important; }`;
+      // Turn things over slowly enough to see, since many icons look the same mirrored.
+      const slow = ['rotate', 'scale'].includes(property) && !still() ? ' transition: rotate 0.7s steps(9), scale 0.7s steps(9) !important;' : '';
+      return `${selector} { ${property}: ${value} !important;${slow} }`;
     }).join('\n');
   }
 
@@ -161,16 +167,37 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
     // The insides of some windows have a color of their own.
     if (!part && ['background', 'color'].includes(property)) selector += `, ${selector} .body`;
     if (part === PARTS.windows && property === 'color') selector += ', .desk .window .body a';
+    // Everything but the color themes is black and white, where these change nothing.
+    if (property === 'filter' && /^((hue-rotate|saturate)\([^)]*\)\s*)+$/.test(safe) && !root.dataset.theme?.startsWith('windows')) return;
     const key = `${selector}|${property}`;
-    const before = styles.get(key);
-    styles.delete(key); // The newest goes last, where it wins.
-    styles.set(key, safe);
+    // Flipping something again turns it back.
+    const again = styles.get(key) === safe && { rotate: '0deg', scale: '1' }[property];
+    return put([[key, again || safe]]);
+  }
+
+  function put(entries: [key: string, value: string][]): Undo {
+    const before = entries.map(([key]) => [key, styles.get(key)] as const);
+    for (const [key, value] of entries) {
+      styles.delete(key); // The newest goes last, where it wins.
+      styles.set(key, value);
+    }
     render();
     return () => {
-      if (before) styles.set(key, before);
-      else styles.delete(key);
+      for (const [key, value] of before) {
+        if (value) styles.set(key, value);
+        else styles.delete(key);
+      }
       render();
     };
+  }
+
+  /** Lines the desktop's icons up along a side, or in the middle. */
+  function arrange(place: string): Undo {
+    const side = ['left', 'right', 'top', 'bottom'].find((side) => place.includes(side));
+    const upright = side === 'left' || side === 'right';
+    const [top, right, bottom, left] = { left: '24px auto 8px 12px', right: '24px 12px 8px auto', top: '24px 12px auto 12px', bottom: 'auto 12px 8px 12px' }[side ?? '']?.split(' ') ?? ['24px', '25%', '8px', '25%'];
+    const looks = { top, right, bottom, left, 'flex-flow': side === 'left' ? 'column wrap' : side === 'right' ? 'column wrap-reverse' : 'row wrap', 'place-content': upright ? 'normal' : 'center' };
+    return put(Object.entries(looks).map(([property, value]) => [`.desk > .icons|${property}`, value]));
   }
 
   function move(win: HTMLElement, place: string): Undo {
@@ -373,8 +400,10 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
         return () => kept.reverse().forEach(reveal);
       }
       case 'move': {
+        if (aboutIcons(target)) return change(action);
         const win = findWindow(target);
-        return win && PLACES.includes(plain) ? move(win, plain) : undefined;
+        const place = findPlace(value);
+        return win && place ? move(win, place) : undefined;
       }
       case 'terminal':
         if (!value.trim()) return;
@@ -399,6 +428,10 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
       return name ? act(name) : undefined;
     };
     switch (action.do) {
+      case 'move': {
+        const place = findPlace(value);
+        return aboutIcons(target) && place ? arrange(place) : undefined;
+      }
       case 'style':
         return style(target, (action.property ?? '').trim().toLowerCase(), value);
       case 'theme':
@@ -417,7 +450,7 @@ export function createActions({ desk, create, reveal, restart, doodle }: Desktop
     if (action.do === 'style') return [{ ...action, target: findPart(action.target) ? action.target : findWindow(action.target)?.dataset.name }];
     if (action.do === 'note') return [{ ...action, property: `#note-${notes}` }];
     if (action.do === 'effect') return /snow|shake|spin|blue/i.test(`${action.value} ${action.target} ${action.property}`) ? [] : [action];
-    return ['theme', 'rewrite'].includes(action.do) ? [action] : [];
+    return ['theme', 'rewrite'].includes(action.do) || (action.do === 'move' && aboutIcons(action.target)) ? [action] : [];
   }
 
   function undo() {
