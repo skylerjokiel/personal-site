@@ -1,8 +1,8 @@
-const HELP = `ls               see what's here
-open <name>      open it in a window, e.g. open resume
-launch <name>    go to the real site, e.g. launch linkedin
-clear            clear the screen
-exit             close the terminal`;
+const HELP = `ls             see what's here
+open <name>    e.g. open resume, open linkedin
+open <url>     e.g. open https://example.com
+clear          clear the screen
+exit           close the terminal`;
 
 /** A small command line for getting around the desktop. It opens the same links as the icons and lists. */
 export function startTerminal(win: HTMLElement, desk: HTMLElement) {
@@ -20,7 +20,6 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
   items.delete('terminal');
   const posts = collect('[data-name="/blog"] .index a', (link) => link.pathname.split('/').pop()!);
   const names = [...items.keys(), ...posts.keys()];
-  const sites = [...items].filter(([, link]) => link.origin !== location.origin).map(([name]) => name);
 
   const print = (text: string) => {
     log.append(`${text}\n`);
@@ -28,16 +27,30 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
   };
 
   /** Finds an item by name, or by the start of one if only one matches. */
-  function pick(name: string, from: string[]) {
+  function pick(name: string) {
     const wanted = slug(name.replace(/\.md$/, ''));
-    if (from.includes(wanted)) return wanted;
-    const matches = wanted ? from.filter((item) => item.startsWith(wanted)) : [];
+    if (names.includes(wanted)) return wanted;
+    const matches = wanted ? names.filter((item) => item.startsWith(wanted)) : [];
     return matches.length === 1 ? matches[0] : undefined;
   }
 
+  /** A web address, with or without https:// in front. */
+  function address(text: string) {
+    const full = /^https?:\/\//i.test(text) ? text : /^[\w-]+(\.[\w-]+)+([/?#]\S*)?$/.test(text) ? `https://${text}` : '';
+    return URL.canParse(full) ? new URL(full).href : undefined;
+  }
+
+  function browse(url: string) {
+    print(`Opening ${url} in a new tab...`);
+    window.open(url, '_blank', 'noopener');
+  }
+
+  /** Things on this site open in a window. My pages on other sites open for real, as `open` does on a Mac. */
   function open(name: string) {
+    const link = (items.get(name) ?? posts.get(name))!;
+    if (link.origin !== location.origin) return browse(link.href);
     print(`Opening ${name}...`);
-    (items.get(name) ?? posts.get(name))!.click();
+    link.click();
   }
 
   function run(line: string) {
@@ -49,16 +62,11 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
       case 'ls':
         return print(`${[...items.keys()].join('  ')}\n\nPosts:\n${[...posts.keys()].map((post) => `  ${post}`).join('\n')}`);
       case 'open': {
-        const name = pick(target, names);
+        const name = pick(target);
         if (name) return open(name);
+        const url = address(target);
+        if (url) return browse(url);
         return print(target ? `Can't find "${target}". Type ls to see what's here.` : 'Open what? Try open resume.');
-      }
-      case 'launch': {
-        const name = pick(target, sites);
-        if (!name) return print(`Launch works with: ${sites.join(', ')}.`);
-        print(`Launching ${name} in a new tab...`);
-        window.open(items.get(name)!.href, '_blank', 'noopener');
-        return;
       }
       case 'clear':
         return log.replaceChildren();
@@ -89,9 +97,9 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
       at = Math.min(history.length, Math.max(0, at + (event.key === 'ArrowUp' ? -1 : 1)));
       input.value = history[at] ?? '';
     } else if (event.key === 'Tab' && !event.shiftKey && input.value.trim()) {
-      // Finish a name, after open or launch.
-      const [, start, typed] = input.value.match(/^(\s*(?:open|launch)\s+)?(.*)$/)!;
-      const name = typed && pick(typed, start?.trim() === 'launch' ? sites : names);
+      // Finish a name, after open or on its own.
+      const [, start, typed] = input.value.match(/^(\s*open\s+)?(.*)$/)!;
+      const name = typed && pick(typed);
       if (!name || name === typed) return;
       event.preventDefault();
       input.value = (start ?? '') + name;
