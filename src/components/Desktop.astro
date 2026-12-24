@@ -7,7 +7,7 @@ import LinkedIn from './LinkedIn.astro';
 import PostList from './PostList.astro';
 import SwitchIcon from './SwitchIcon.astro';
 import Window from './Window.astro';
-import { getPosts, getProjects } from '../content';
+import { getPosts, getProjects, isoDate } from '../content';
 import { links } from '../links';
 
 const projects = await getProjects();
@@ -52,6 +52,10 @@ const url = Object.fromEntries(links);
     <Window title="Projects" name="/projects" hidden>
       {projects.map(({ id, data }) => <Icon label={data.title} href={data.page ?? data.link ?? `/projects#${id}`} kind={data.icon} />)}
     </Window>
+    {/* What Lefty knows about the projects; see `describe` in `src/assistant/actions.ts`. */}
+    <template class="project-facts">
+      {projects.map(({ body, data }) => `${data.title} (${data.status} project, started ${isoDate(data.started)}, last updated ${isoDate(data.updated)}, ${data.link ?? data.page}): ${body?.trim() || data.summary}\n`)}
+    </template>
     <Window title="Terminal" name="#terminal" hidden>
       <div role="log">Type help to see what you can do.{'\n'}</div>
       <form>
