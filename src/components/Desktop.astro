@@ -38,8 +38,11 @@ const url = Object.fromEntries(links);
       <Icon label="LinkedIn" href={url.LinkedIn} kind="card" />
       <Icon label="Lefty" href="#assistant" kind="mouse" />
     </nav>
-    {/* For the files that Lefty makes; see `src/notepad/files.ts`. */}
-    <template class="file-icon"><Icon label="" href="" kind="script" /></template>
+    {/* For the files that Lefty and visitors make; see `src/notepad/files.ts`. */}
+    <template class="file-icons">
+      <Icon label="" href="script" kind="script" />
+      <Icon label="" href="text" kind="page" />
+    </template>
     <Window title="About" name="/about">
       <About />
     </Window>
