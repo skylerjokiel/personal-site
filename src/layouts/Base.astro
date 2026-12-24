@@ -46,7 +46,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
         mode = mode !== 'pages' && matchMedia('(min-width: 1000px)').matches ? 'windows' : 'pages';
         document.documentElement.classList.add('has-js');
         document.documentElement.dataset.mode = mode;
-        try { if (localStorage.getItem('note') === 'hidden') document.documentElement.classList.add('no-note'); } catch (e) {}
+        try { if (localStorage.getItem('note') === 'hidden') document.documentElement.classList.add('no-tip'); } catch (e) {}
       })();
     </script>
     <link rel="preload" href={chicago} as="font" type="font/woff2" crossorigin />
