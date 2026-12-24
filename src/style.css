@@ -19,7 +19,7 @@
 }
 
 * { box-sizing: border-box; }
-[hidden], html:not(.has-js) .js, [data-mode=windows] .page, [data-mode=pages] :is(.menu, .desk) { display: none !important; }
+[hidden], html:not(.has-js) .js, .no-note .note, [data-mode=windows] .page, [data-mode=pages] :is(.menu, .desk) { display: none !important; }
 
 body {
   margin: 0;
@@ -108,6 +108,18 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 .page nav [aria-current] { background: #000; color: #fff; }
 .page main { padding: 1.75rem clamp(1.25rem, 5vw, 2.5rem) 2.25rem; }
 .page footer { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding: 0.8rem 1.25rem; border-top: var(--line); font-size: 0.8125rem; }
+
+/* The note in Paper mode about Desktop mode */
+.note { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 1.25rem; border-bottom: var(--line); font-size: 0.8125rem; }
+.note .art { flex: none; filter: drop-shadow(2px 2px 0 #000); }
+.note p { flex: 1; margin: 0; }
+.note b { display: block; font: 0.875rem/1.4 var(--ui); }
+.note .narrow { display: none; }
+.note p button { padding: 0; border: 0; background: none; text-decoration: underline; }
+.note p button:hover, .note p button:focus-visible { background: #000; color: #fff; }
+.note .dismiss { position: relative; flex: none; display: grid; place-items: center; align-self: flex-start; width: 18px; height: 18px; padding: 0; border: var(--line); border-radius: 0; background: #fff; }
+.note .dismiss::before { content: ''; position: absolute; inset: -14px; }
+.note .dismiss:hover, .note .dismiss:focus-visible { background: #000; color: #fff; }
 
 /* Desktop mode: menu bar */
 .menu {
@@ -269,7 +281,8 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 
 /* Desktop mode needs this much room; see `desktop.ts`. */
 @media (max-width: 999px) {
-  .page header button { display: none; }
+  .page header button, .note .roomy { display: none; }
+  .note .narrow { display: inline; }
 }
 
 @media (max-width: 48rem) {
@@ -314,7 +327,7 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 @media print {
   body { background: none; }
   .page { margin: 0; border: 0; box-shadow: none; }
-  .page header, .page footer, .menu, .bar, .back, .icons, .window:not(.front) { display: none !important; }
+  .page header, .page footer, .note, .menu, .bar, .back, .icons, .window:not(.front) { display: none !important; }
   .window { position: static; width: auto; max-height: none; margin: 0; border: 0; box-shadow: none; translate: none !important; }
   .body { overflow: visible; }
 }
