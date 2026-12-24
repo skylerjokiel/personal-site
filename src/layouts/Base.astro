@@ -2,6 +2,7 @@
 import '../style.css';
 import chicago from '../fonts/ChicagoFLF.woff2?url';
 import Desktop from '../components/Desktop.astro';
+import DesktopNote from '../components/DesktopNote.astro';
 import SwitchIcon from '../components/SwitchIcon.astro';
 import { links } from '../links';
 
@@ -45,6 +46,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
         mode = mode !== 'pages' && matchMedia('(min-width: 1000px)').matches ? 'windows' : 'pages';
         document.documentElement.classList.add('has-js');
         document.documentElement.dataset.mode = mode;
+        try { if (localStorage.getItem('note') === 'hidden') document.documentElement.classList.add('no-tip'); } catch (e) {}
       })();
     </script>
     <link rel="preload" href={chicago} as="font" type="font/woff2" crossorigin />
@@ -63,6 +65,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
           ))}
         </nav>
       </header>
+      <DesktopNote />
       <main class="doc">
         <slot />
       </main>

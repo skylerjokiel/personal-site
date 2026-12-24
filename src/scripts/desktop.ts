@@ -31,6 +31,17 @@ document.addEventListener('click', (event) => {
   location.reload();
 });
 
+/** The note about Desktop mode stays away once it's closed. */
+document.addEventListener('click', (event) => {
+  if (!(event.target as Element).closest('.tip .dismiss')) return;
+  root.classList.add('no-tip');
+  try {
+    localStorage.setItem('note', 'hidden');
+  } catch {
+    // It comes back on the next page.
+  }
+});
+
 applyMode();
 wide.addEventListener('change', applyMode);
 

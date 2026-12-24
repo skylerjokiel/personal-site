@@ -1,0 +1,13 @@
+---
+import Art from './Art.astro';
+/** Tells Paper visitors about Desktop mode. Wide screens get a button for it. Smaller ones can't show it, so they're sent to a computer. */
+---
+
+<aside class="tip js" aria-label="Desktop mode" data-nosnippet>
+  <Art kind="about" />
+  <p>
+    <b>This site is much more fun{' '}<span class="narrow">on a computer.</span><span class="roomy">in Desktop mode.</span></b>
+    Seriously, you should <span class="narrow">check it out.</span><button class="roomy" type="button" data-mode-to="windows">check it out</button><span class="roomy">.</span>
+  </p>
+  <button class="dismiss" type="button" aria-label="Hide this note" title="Hide this note"><svg viewBox="0 0 8 8" width="8" height="8" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1l6 6M7 1L1 7" /></svg></button>
+</aside>
