@@ -461,15 +461,7 @@
     "Photography": [
       { "title": "Read This If You Want to Take Great Photographs", "author": "Henry Carroll" },
       { "title": "Capturing Light", "author": "Michael Freeman" },
-      { "title": "Michael Freeman's Perfect Exposure", "author": "Michael Freeman" },
-      { "title": "The Fujifilm X-T2", "author": "Rico Pfirstinger" }
-    ],
-    "Comics and humor": [
-      { "title": "The Flash, Vol. 1: Move Forward", "author": "Francis Manapul" },
-      { "title": "Batman: The Dark Knight Returns", "author": "Frank Miller" },
-      { "title": "Batman, Volume 1: The Court of Owls", "author": "Scott Snyder" },
-      { "title": "How to Tell If Your Cat Is Plotting to Kill You", "author": "Matthew Inman" },
-      { "title": "I Could Pee on This", "author": "Francesco Marciuliano" }
+      { "title": "Michael Freeman's Perfect Exposure", "author": "Michael Freeman" }
     ]
   }
 }
