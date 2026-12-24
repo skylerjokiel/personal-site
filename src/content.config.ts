@@ -24,7 +24,7 @@ const projects = defineCollection({
     /** One line for the home page. */
     summary: z.string(),
     /** Its icon in Desktop mode, from `Art.astro`. */
-    icon: z.enum(['bowl', 'chat', 'terminal', 'page']).default('page'),
+    icon: z.enum(['about', 'bowl', 'chat', 'terminal', 'page']).default('page'),
     status: z.enum(['active', 'paused', 'old']),
     started: z.coerce.date(),
     updated: z.coerce.date(),
