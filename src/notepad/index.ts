@@ -93,6 +93,21 @@ export function startNotepad(win: HTMLElement, saved?: unknown) {
   win.addEventListener('focus', () => page.focus({ preventScroll: true }));
   win.querySelector('.undo')!.addEventListener('click', undo);
   win.querySelector('.clear')!.addEventListener('click', clear);
+  const copy = win.querySelector<HTMLElement>('.copy')!;
+  let copied = 0;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(now.text);
+      copy.textContent = 'Copied!';
+    } catch {
+      // Not allowed to, so select it all, ready for the keyboard shortcut.
+      page.focus({ preventScroll: true });
+      page.select();
+      copy.textContent = 'Selected';
+    }
+    clearTimeout(copied);
+    copied = window.setTimeout(() => (copy.textContent = 'Copy'), 1500);
+  });
   win.querySelector('.save')!.addEventListener('click', () => {
     const href = URL.createObjectURL(new Blob([now.text], { type: 'text/plain' }));
     Object.assign(document.createElement('a'), { href, download: 'notepad.txt' }).click();
