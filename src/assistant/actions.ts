@@ -5,6 +5,7 @@ import type { startTerminal } from '../scripts/terminal';
 import { EFFECTS, PARTS, PLACES, PROPERTIES, THEMES } from './vocabulary.js';
 import { startOver, type createRunner } from './code';
 import { createEffects, meaning } from './effects';
+import { fetchFont, findFont } from './fonts';
 
 /** One thing to do. What each field means depends on `do`; see `api/assistant.js`. */
 export interface Action {
@@ -55,6 +56,8 @@ const PIXELS: Record<string, number> = { px: 1, rem: 16, em: 16, pt: 4 / 3, '%':
 const root = document.documentElement;
 const slug = (text = '') => text.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
+/** Ways to ask for the font that was there before. */
+const NORMAL = /^[\s"']*(original|normal|default|initial|inherit|unset|revert|none)\b/i;
 const LABELS = PARTS['icon labels'];
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -157,6 +160,40 @@ export function createActions({ desk, reveal, restart, doodle, notepad, files, r
       else delete root.dataset.theme;
       styles.clear();
       for (const [key, value] of old) styles.set(key, value);
+      render();
+    };
+  }
+
+  const aboutFont = ({ do: what, property = '' }: Action) => what === 'style' && /^(fonts?|typeface|font[ -]?(family|face|type))$/i.test(property.trim());
+
+  /** The part whose font to change. "Text", "the page" and the like mean all of the words, not only those without a font of their own. */
+  function fontArea(target: string) {
+    const named = findPart(target);
+    if (named === 'icons') return LABELS;
+    if (named && !['text', 'desktop', 'everything'].includes(named)) return PARTS[named as keyof typeof PARTS];
+    const code = /^(#|\/|https?:)/.test(target) ? target : !named && target.trim() ? findWindow(target)?.dataset.name : undefined;
+    return code ? `.desk [data-name="${CSS.escape(code)}"]` : PARTS.everything;
+  }
+
+  /** Changes the font. Many parts have a font of their own, so this goes for everything inside them too. */
+  function setFont(target: string, value: string): Undo | undefined {
+    const area = fontArea(target);
+    const normal = NORMAL.test(value);
+    const font = normal ? undefined : safeStyle('font-family', value);
+    if (!normal && !font) return;
+    const selector = area === PARTS.everything ? area : `:is(${area}), :is(${area}) *`;
+    const key = `${selector}|font-family`;
+    const old = [...styles];
+    // A font for everything replaces the ones that parts had.
+    for (const name of [...styles.keys()]) if (name === key || (area === PARTS.everything && name.endsWith('|font-family'))) styles.delete(name);
+    if (font) {
+      styles.set(key, font);
+      fetchFont(font);
+    } else if (styles.size === old.length) return;
+    render();
+    return () => {
+      styles.clear();
+      for (const [name, before] of old) styles.set(name, before);
       render();
     };
   }
@@ -479,6 +516,8 @@ export function createActions({ desk, reveal, restart, doodle, notepad, files, r
       case 'note':
         return note(action);
       default:
+        // Swap the name for a font that's sure to show, which is also the one to remember.
+        if (aboutFont(action)) action.value = NORMAL.test(value) ? 'original' : ((await findFont(value)) ?? '');
         return change(action);
     }
   }
@@ -509,6 +548,7 @@ export function createActions({ desk, reveal, restart, doodle, notepad, files, r
         return aboutIcons(target) && place ? arrange(place) : undefined;
       }
       case 'style':
+        if (aboutFont(action)) return setFont(target, value);
         return style(target, (action.property ?? '').trim().toLowerCase(), value);
       case 'theme':
         // The Matrix theme used to be "green screen", which the AI may still call it.
@@ -522,6 +562,7 @@ export function createActions({ desk, reveal, restart, doodle, notepad, files, r
 
   /** How to do an action again after a refresh, if it's one that lasts. */
   function lasting(action: Action): Action[] {
+    if (aboutFont(action)) return [{ ...action, target: findPart(action.target) ?? findWindow(action.target || 'none')?.dataset.name ?? 'everything' }];
     if (action.do === 'style') return [{ ...action, target: findPart(action.target) ? action.target : findWindow(action.target)?.dataset.name }];
     if (action.do === 'effect') return /scan lines|stop/i.test(`${action.value} ${action.target} ${action.property}`) ? [action] : [];
     return ['theme', 'rewrite'].includes(action.do) || (action.do === 'move' && aboutIcons(action.target)) ? [action] : [];

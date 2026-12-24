@@ -133,7 +133,9 @@ export function answerOffline(message: string): Reply {
     return reply('Heavy. I dragged it with my face.', 'neutral', { do: 'move', target: found[1], value: found[2].replace('-', ' ').replace('middle', 'center') });
 
   const font = FONTS.find(([pattern]) => pattern.test(text));
-  if (font) return reply("Bold choice. And I've seen people use WordArt on a will.", 'goofy', { do: 'style', target: 'everything', property: 'font-family', value: font[1] });
+  const named = message.match(/\b(?:fonts?|typeface)\b.*?\b(?:to|into|as|in) (?:the )?["'“]?([a-z0-9][a-z0-9 ]+?)["'”]?(?: font)?(?: please)?[.!?]*$/i)?.[1];
+  if (font || /\b(fonts?|typeface)\b/.test(text) && !/\b(bigger|larger|smaller|tiny|huge|colou?r)\b/.test(text))
+    return reply("Bold choice. And I've seen people use WordArt on a will.", 'goofy', { do: 'style', target: 'everything', property: 'font-family', value: font?.[1] ?? (named && !/^(something|anything|another|a|an)\b/i.test(named) ? named : pick(['Lobster', 'Press Start 2P', 'Special Elite', 'Bangers'])) });
   if (/\b(bigger|larger|smaller|tiny|huge)\b/.test(text)) {
     const small = /smaller|tiny/.test(text);
     return reply(small ? 'Smaller. Squinting builds character.' : "Bigger. I won't ask about your eyesight.", 'goofy', { do: 'style', target: 'text', property: 'font-size', value: small ? '12px' : '20px' });
