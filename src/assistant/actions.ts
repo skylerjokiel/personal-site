@@ -635,11 +635,12 @@ export function createActions({ desk, reveal, restart, doodle, notepad, files, r
       const written = notepad.describe();
       const sheet = open[0]?.querySelector<HTMLTextAreaElement>('.sheet');
       const named = (name: string) => desk.querySelector<HTMLElement>(`[data-name^="${name}"]`);
+      const projects = desk.querySelector<HTMLTemplateElement>('.project-facts')!.content.textContent!.trim();
       return {
         items: [...links().keys()].join(', '),
         open: open.map(titleOf).join(', '),
         front: open[0] ? `${titleOf(open[0])}: ${sheet ? sheet.value || '(empty)' : text(open[0])}`.slice(0, 3500) : '',
-        about: `${text(named('/about'))} ${text(named('https://www.linkedin.com'))}`.slice(0, 2500),
+        about: `Skyler's own projects:\n${projects}\n\n${text(named('/about'))} ${text(named('https://www.linkedin.com'))}`.slice(0, 5000),
         theme: root.dataset.theme ?? 'original',
         drawing: doodle.describe().slice(-2500),
         notepad: written,

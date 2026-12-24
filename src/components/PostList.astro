@@ -6,14 +6,15 @@ interface Props {
   posts: CollectionEntry<'blog'>[];
 }
 
-// A nudge to write more. It shows only while the newest post is old enough for school, so a new post clears it.
-const latest = Astro.props.posts.find((post) => !post.data.draft)?.data.date;
+// A nudge to write more. It shows only while the newest post I wrote here is old enough for school, so a new post clears it.
+// Pieces on other sites (those with a source) don't count.
+const latest = Astro.props.posts.find(({ data }) => !data.draft && !data.source)?.data.date;
 const age = latest ? Math.floor((Date.now() - latest.getTime()) / (365.25 * 24 * 60 * 60 * 1000)) : 0;
 const grade = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'][age - 6];
 const month = latest?.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
-{grade && <p class="nudge">Last post: {month}. <small>It's old enough to be in {grade} grade now. I really should write more.</small></p>}
+{grade && <p class="nudge">Last post I actually wrote: {month}. <small>It's old enough to be in {grade} grade now. I really need to write more.</small></p>}
 <ul class="index">
   {Astro.props.posts.map((post) => (
     <li>
