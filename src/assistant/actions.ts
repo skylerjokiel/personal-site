@@ -1,7 +1,9 @@
 import type { Doodle } from '../doodle';
 import type { Notepad } from '../notepad';
+import type { Files } from '../notepad/files';
+import type { startTerminal } from '../scripts/terminal';
 import { EFFECTS, PARTS, PLACES, PROPERTIES, THEMES } from './vocabulary.js';
-import { createRunner, startOver } from './code';
+import { startOver, type createRunner } from './code';
 import { createEffects, meaning } from './effects';
 
 /** One thing to do. What each field means depends on `do`; see `api/assistant.js`. */
@@ -18,10 +20,12 @@ export interface Desktop {
   /** The drawing window's paper. */
   doodle: Doodle;
   notepad: Notepad;
-  /** Puts the windows, the Sudoku, the drawing and the notepad back as they were on the first visit. */
+  /** The JavaScript files on the desktop. */
+  files: Files;
+  runner: ReturnType<typeof createRunner>;
+  terminal: ReturnType<typeof startTerminal>;
+  /** Puts the windows, the Sudoku, the drawing, the notepad and the files back as they were on the first visit. */
   restart(): void;
-  /** Something that Lefty's code started went wrong later on. */
-  trouble(): void;
 }
 
 type Undo = () => void;
@@ -78,12 +82,11 @@ export function safeStyle(property: string, value: string) {
 }
 
 /** Carries out actions on this tab's copy of the site. A refresh does the ones in `saved` again. */
-export function createActions({ desk, reveal, restart, trouble, doodle, notepad }: Desktop, saved: Action[][] = []) {
+export function createActions({ desk, reveal, restart, doodle, notepad, files, runner, terminal }: Desktop, saved: Action[][] = []) {
   const sheet = document.head.appendChild(document.createElement('style'));
   const styles = new Map<string, string>();
   /** One entry for each request, so that "undo" takes back all of it. */
   const history: Step[] = [];
-  const runner = createRunner(desk.querySelector<HTMLElement>('.helper')!, trouble);
   const effects = createEffects({ desk, open: () => openWindows(), close: (win) => win.querySelector<HTMLElement>('.close')!.click() });
 
   const windows = () => [...desk.querySelectorAll<HTMLElement>('.window')];
@@ -364,20 +367,19 @@ export function createActions({ desk, reveal, restart, trouble, doodle, notepad 
   }
 
   /** Types a command into the terminal for everyone to see. */
-  async function terminal(command: string) {
-    (await type(command.slice(0, 80))).requestSubmit();
+  async function command(line: string) {
+    await type(line.slice(0, 80));
+    return terminal.enter();
   }
 
-  /** Types JavaScript in the terminal's console and runs it, for everyone to see. The console shows any errors. */
-  async function code(script: string) {
-    if (!desk.querySelector('[data-name="#terminal"] textarea[aria-label=JavaScript]')) await terminal('js');
-    const form = await type(script);
-    form.reset();
-    form.querySelector('textarea')!.dispatchEvent(new Event('input'));
-    const body = form.parentElement!;
-    body.querySelector('[role=log]')!.append(`js> ${script.replaceAll('\n', '\n    ')}\n`);
-    body.scrollTop = body.scrollHeight;
-    return runner.run(script);
+  /** Writes JavaScript in a file on the desktop and runs it in the terminal, for everyone to see. Without any code, it runs the file again. */
+  async function code(target: string, script: string) {
+    const name = files.nameFor(target);
+    if (script) {
+      await files.write(name, script);
+      await wait(still() ? 0 : 700); // Long enough to see that it's done.
+    } else if (!files.names().includes(name)) return false;
+    return command(`run ${name}`);
   }
 
   /** Types on the terminal's command line, faster if it's long. */
@@ -393,7 +395,6 @@ export function createActions({ desk, reveal, restart, trouble, doodle, notepad 
       await wait(still() ? 0 : 45);
     }
     await wait(150);
-    return win.querySelector('form')!;
   }
 
   /** Plays the puzzle, one cell at a time. Besides the words below, it takes numbers to fill the grid with, over and over. */
@@ -468,11 +469,9 @@ export function createActions({ desk, reveal, restart, trouble, doodle, notepad 
       }
       case 'terminal':
         if (!value.trim()) return;
-        await terminal(value.trim());
-        return () => {};
+        return (await command(value.trim())) ? () => {} : undefined;
       case 'code':
-        if (!value.trim()) return;
-        return (await code(value.trim())) ? () => {} : undefined;
+        return (await code(target, value.trim())) ? () => {} : undefined;
       case 'sudoku':
         return (await sudoku(plain || target.trim().toLowerCase())) ? () => {} : undefined;
       case 'draw':
@@ -557,8 +556,6 @@ export function createActions({ desk, reveal, restart, trouble, doodle, notepad 
     /** Puts on a show that Lefty thought of. */
     show: (name: string, about?: string) => void effect(name, about),
     /** Does each action in turn and says which ones didn't work. */
-    /** Whether Lefty's last code went wrong. */
-    broke: runner.broke,
     async run(actions: Action[], before: (action: Action) => void) {
       const step: Step = { undo: [], redo: [] };
       const failed: Action[] = [];
@@ -595,15 +592,17 @@ export function createActions({ desk, reveal, restart, trouble, doodle, notepad 
       const text = (win?: HTMLElement | null) => win?.querySelector('.body')?.textContent!.replace(/\s+/g, ' ').trim() ?? '';
       // What's typed in a text box isn't part of the page's text.
       const written = notepad.describe();
+      const sheet = open[0]?.querySelector<HTMLTextAreaElement>('.sheet');
       const named = (name: string) => desk.querySelector<HTMLElement>(`[data-name^="${name}"]`);
       return {
         items: [...links().keys()].join(', '),
         open: open.map(titleOf).join(', '),
-        front: open[0] ? `${titleOf(open[0])}: ${open[0].dataset.name === '#notepad' ? written || '(empty)' : text(open[0])}`.slice(0, 3500) : '',
+        front: open[0] ? `${titleOf(open[0])}: ${sheet ? sheet.value || '(empty)' : text(open[0])}`.slice(0, 3500) : '',
         about: `${text(named('/about'))} ${text(named('https://www.linkedin.com'))}`.slice(0, 2500),
         theme: root.dataset.theme ?? 'original',
         drawing: doodle.describe().slice(-2500),
         notepad: written,
+        files: files.describe(),
       };
     },
   };

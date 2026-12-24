@@ -1,3 +1,5 @@
+import type { createRunner } from '../assistant/code';
+import type { Files } from '../notepad/files';
 import { createConsole } from './console';
 
 /** Command + K on a Mac. Elsewhere Control + K, since the Windows key belongs to the system. */
@@ -14,6 +16,8 @@ const ALL_HELP = `ls             see what's here
 open <name>    e.g. open resume, open linkedin
 open <url>     e.g. open https://example.com
 man <command>  read the manual, e.g. man open
+run <file>     run a JavaScript file on the desktop
+rm <file>      delete one
 js             a JavaScript console, also called console
 clear          clear the screen
 exit           close the terminal
@@ -35,6 +39,8 @@ const MANUAL: Record<string, [does: string, usage: string, details?: string]> = 
     'js\n  exit',
     "Like the console in a browser's developer tools. It only affects this tab, and a refresh undoes most things. Up and Down go through what you typed, Tab finishes a name, and Shift + Enter starts a new line. $(), $$(), $_ and await work too. Type exit or press Control + D to leave.",
   ],
+  run: ['run a JavaScript file', 'run <file>', 'For the .js files that Lefty puts on the desktop. They open in the notepad, where you can change them. Anything they log, and any mistakes, show up here.'],
+  rm: ['delete a JavaScript file', 'rm <file>', 'For good. There is no trash can.'],
   help: ['list the commands', 'help\n  help -all', 'Shows the main commands. Add -all, or -a, to see all of them.'],
   clear: ['clear the screen', 'clear'],
   exit: ['close the terminal', 'exit'],
@@ -48,8 +54,8 @@ function manual(command: string) {
   return `NAME\n  ${command} - ${does}\n\nUSAGE\n  ${usage}${details ? `\n\nDESCRIPTION\n  ${details}` : ''}`;
 }
 
-/** A small command line for getting around the desktop. It opens the same links as the icons and lists. */
-export function startTerminal(win: HTMLElement, desk: HTMLElement) {
+/** A small command line for getting around the desktop. It opens the same links as the icons and lists, and runs the files on the desktop. */
+export function startTerminal(win: HTMLElement, desk: HTMLElement, files: Files, runner: ReturnType<typeof createRunner>) {
   const body = win.querySelector<HTMLElement>('.body')!;
   const log = win.querySelector<HTMLElement>('[role=log]')!;
   const form = win.querySelector('form')!;
@@ -60,11 +66,13 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
   let history = histories.commands;
   let at = 0;
   let scripting = false;
+  /** Whether a file has run. It may still have something to say later, so keep listening. */
+  let ran = false;
 
   const slug = (text: string) => text.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const collect = (selector: string, name: (link: HTMLAnchorElement) => string) =>
     new Map([...desk.querySelectorAll<HTMLAnchorElement>(selector)].map((link) => [name(link), link]));
-  const items = collect('.icons .icon', (link) => slug(link.textContent!));
+  const items = collect('.icons .icon:not([href^="#file:"])', (link) => slug(link.textContent!));
   items.delete('terminal');
   const posts = collect('[data-name="/blog"] .index a', (link) => link.pathname.split('/').pop()!);
   const names = [...items.keys(), ...posts.keys()];
@@ -84,7 +92,7 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
     prompt.textContent = on ? 'js>' : '>';
     input.setAttribute('aria-label', on ? 'JavaScript' : 'Command');
     if (on) js.start();
-    else js.stop();
+    else if (!ran) js.stop();
   }
 
   function put(line: string) {
@@ -100,11 +108,10 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
   }
 
   /** Finds an item by name, or by the start of one if only one matches. */
-  function pick(name: string) {
+  function pick(name: string, from = [...names, ...files.names()]) {
     const wanted = slug(name.replace(/\.md$/, ''));
-    if (names.includes(wanted)) return wanted;
-    const matches = wanted ? names.filter((item) => item.startsWith(wanted)) : [];
-    return matches.length === 1 ? matches[0] : undefined;
+    const matches = wanted ? from.filter((item) => slug(item).startsWith(wanted)) : [];
+    return matches.find((item) => slug(item) === wanted) ?? (matches.length === 1 ? matches[0] : undefined);
   }
 
   /** A web address, with or without https:// in front. */
@@ -120,13 +127,25 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
 
   /** Things on this site open in a window. My pages on other sites open for real, as `open` does on a Mac. */
   function open(name: string) {
-    const link = (items.get(name) ?? posts.get(name))!;
+    const link = items.get(name) ?? posts.get(name);
+    if (!link) {
+      print(`Opening ${name}...`);
+      return void files.open(name);
+    }
     if (link.origin !== location.origin) return browse(link.href);
     print(`Opening ${name}...`);
     link.click();
   }
 
-  function run(line: string) {
+  /** Runs a file. Returns whether it did something, as far as can be told right away. */
+  async function execute(name: string) {
+    ran = true;
+    js.start();
+    return runner.run(files.read(name), name);
+  }
+
+  /** Returns whether a file did something, and nothing for other commands. */
+  function run(line: string): Promise<boolean> | boolean | void {
     const [command, ...rest] = line.split(/\s+/);
     const target = rest.join(' ');
     switch (command.toLowerCase()) {
@@ -135,13 +154,25 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
       case 'man':
         return print(manual(target.toLowerCase()));
       case 'ls':
-        return print([...items.keys()].join('  '));
+        return print([...items.keys(), ...files.names()].join('  '));
       case 'open': {
         const name = pick(target);
         if (name) return open(name);
         const url = address(target);
         if (url) return browse(url);
         return print(target ? `Can't find "${target}". Type ls to see what's here.` : 'Open what? Try open resume.');
+      }
+      case 'run':
+      case 'node':
+      case 'rm': {
+        const name = pick(target, files.names());
+        if (!name) {
+          print(target ? `There's no file called "${target}".` : `Which file? For example, try '${command} ${files.names()[0] ?? 'something.js'}'.`);
+          return false;
+        }
+        if (command.toLowerCase() !== 'rm') return execute(name);
+        files.remove(name);
+        return print(`Deleted ${name}.`);
       }
       case 'js':
       case 'console':
@@ -153,29 +184,35 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
         return win.querySelector<HTMLElement>('.close')!.click();
       default: {
         // A name on its own opens it too.
-        const name = names.find((item) => item === slug(line));
+        const name = [...names, ...files.names()].find((item) => slug(item) === slug(line));
         return name ? open(name) : print(`Unknown command: ${command}. Type help for the list.`);
       }
     }
   }
 
-  /** Set while the visitor presses Enter, which is the only way to run JavaScript. A script such as Lefty can't. */
+  /** Set while the visitor presses Enter, which is the only way to run what's typed as JavaScript. A script such as Lefty can only run files. */
   let pressed = false;
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const line = input.value.trim();
+    void enter();
+  });
+
+  /** Does what's on the command line. Returns whether that worked, as far as can be told. */
+  async function enter(line = input.value) {
+    line = line.trim();
     // Without that key press this is a command, so go back to those first.
     if (scripting && line && !pressed) script(false);
     put('');
     print(`${prompt.textContent} ${line.replaceAll('\n', '\n    ')}`);
-    if (!line) return;
+    if (!line) return true;
     history.push(line);
     at = history.length;
-    if (!scripting) return run(line);
+    if (!scripting) return (await run(line)) ?? true;
     if (/^\.?(exit|quit)(\(\))?;?$/.test(line)) script(false);
     else void js.run(line);
-  });
+    return true;
+  }
 
   input.addEventListener('input', fit);
 
@@ -203,10 +240,10 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
     }
   });
 
-  /** Finishes a name, after open or on its own. */
+  /** Finishes a name, after a command or on its own. */
   function finishName(line: string) {
-    const [, start = '', wanted] = line.match(/^(\s*open\s+)?([^]*)$/)!;
-    const name = wanted && pick(wanted);
+    const [, start = '', wanted] = line.match(/^(\s*(?:open|run|node|rm)\s+)?([^]*)$/)!;
+    const name = wanted && pick(wanted, /^\s*(run|node|rm)\b/.test(start) ? files.names() : undefined);
     return name && name !== wanted ? start + name : undefined;
   }
 
@@ -236,4 +273,6 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement) {
   body.addEventListener('click', () => {
     if (!getSelection()?.toString()) input.focus({ preventScroll: true });
   });
+
+  return { enter };
 }

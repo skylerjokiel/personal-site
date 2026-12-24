@@ -121,7 +121,7 @@ export function answerOffline(message: string): Reply {
   }
 
   if ((found = text.match(/^(?:run|type|execute)\s+["'`]?(.+?)["'`]?(?:\s+(?:in|into|on) (?:the )?terminal)?[.!]?$/)))
-    return reply("Typing it for you. I'm a mouse, so be impressed.", 'goofy', { do: 'terminal', value: found[1] });
+    return reply("Typing it for you. I'm a mouse, so be impressed.", 'goofy', { do: 'terminal', value: /^\S+\.js$/.test(found[1]) ? `run ${found[1]}` : found[1] });
 
   if ((found = text.match(/\bclose\s+(?:the |my |all (?:the )?)?(.+?)(?: window)?s?[.!]?$/))) {
     const all = /\ball\b|everything/.test(text);

@@ -1,8 +1,9 @@
 import { forgetSession } from '../scripts/session';
 
 /**
- * Runs the JavaScript that Lefty writes when no other action fits. It comes from the AI's answer to what the visitor
- * asked in this tab, never from a link or the page. Nothing here is saved, so a refresh never runs it again.
+ * Runs the JavaScript files on the desktop, for the terminal's `run` command. Lefty writes them when no other action
+ * fits, from the AI's answer to what the visitor asked in this tab, and the visitor can change them. The code never comes
+ * from a link or the page, and a refresh keeps the files but never runs them again.
  */
 
 /** How long a loop may hold up the page, in milliseconds, before it's stopped. */
@@ -62,7 +63,7 @@ export function createRunner(helper: HTMLElement, trouble: () => void) {
     /** Whether the last code went wrong, and didn't just change something that nobody can see. */
     broke: () => broke,
     /** Returns whether it did something, as far as can be told right away. */
-    async run(script: string) {
+    async run(script: string, name: string) {
       if (!ran) {
         ran = true;
         addEventListener('error', late);
@@ -77,14 +78,14 @@ export function createRunner(helper: HTMLElement, trouble: () => void) {
         const work = new AsyncFunction('$tick', guard(script))(tick);
         work.catch((error) => {
           if (waiting) return;
-          console.error("Lefty's code:", error);
+          console.error(`${name}:`, error);
           late();
         });
         await Promise.race([work, wait(400)]);
         return !unseen();
       } catch (error) {
         broke = true;
-        console.error("Lefty's code:", error);
+        console.error(`${name}:`, error);
         return false;
       } finally {
         waiting = false;
@@ -94,9 +95,10 @@ export function createRunner(helper: HTMLElement, trouble: () => void) {
   };
 }
 
-/** Loads the page again as it was on the first visit. After an accident, Lefty has something to say about it. */
+/** Loads the page again as it was on the first visit. After an accident, the files stay and Lefty has something to say about it. */
 export function startOver(accident = false) {
-  forgetSession();
+  // The file that caused it stays, to see what went wrong.
+  forgetSession(accident);
   try {
     if (accident) sessionStorage.setItem(KEY, 'yes');
   } catch {

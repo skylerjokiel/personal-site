@@ -1,8 +1,10 @@
 import { readme, repoName, refreshProfile } from './github';
 import { linkLabel } from '../links';
 import { startAssistant } from '../assistant';
+import { createRunner } from '../assistant/code';
 import { startDoodle } from '../doodle';
 import { startNotepad } from '../notepad';
+import { FILE, startFiles } from '../notepad/files';
 import { loadSession, markSwitch, saveSession, wasSwitch } from './session';
 import { startSudoku } from './sudoku';
 import { startTerminal } from './terminal';
@@ -275,6 +277,7 @@ function startDesktop() {
     if (url.origin !== location.origin) return;
     const raw = link.getAttribute('href')!;
     if (raw === '/') showHome();
+    else if (raw.startsWith(FILE)) files.open(raw.slice(FILE.length));
     else if (find(raw)) {
       if (raw.startsWith('/')) void openPage(url);
       else reveal(find(raw)!);
@@ -300,11 +303,21 @@ function startDesktop() {
   });
 
   permanent.forEach(setUp);
-  startTerminal(find('#terminal')!, desk);
+  const files = startFiles({
+    desk,
+    reveal,
+    create,
+    run(name) {
+      reveal(find('#terminal')!);
+      void terminal.enter(`run ${name}`);
+    },
+  });
+  const runner = createRunner(desk.querySelector<HTMLElement>('.helper')!, () => assistant.blunder());
+  const terminal = startTerminal(find('#terminal')!, desk, files, runner);
   const sudoku = startSudoku(find('#sudoku')!, saved?.sudoku);
   const doodle = startDoodle(find('#doodle')!, saved?.doodle);
   const notepad = startNotepad(find('#notepad')!, saved?.notepad);
-  const assistant = startAssistant({ desk, reveal, restart, doodle, notepad, saved: saved?.assistant, refreshed: Boolean(saved?.touched) && !switched });
+  const assistant = startAssistant({ desk, reveal, restart, doodle, notepad, files, runner, terminal, saved: saved?.assistant, refreshed: Boolean(saved?.touched) && !switched });
   raise(home);
   if (saved) restore();
   if (location.pathname !== '/' && !(saved?.path === location.pathname && find(location.pathname))) {
@@ -333,7 +346,7 @@ function startDesktop() {
       } else if (!win && name.startsWith('http')) {
         openElsewhere(new URL(name));
         win = find(name);
-      }
+      } else if (!win && name.startsWith(FILE)) win = files.open(name.slice(FILE.length))?.win;
       if (!win) continue;
       win.setAttribute('style', style);
       win.hidden = false;
@@ -358,6 +371,7 @@ function startDesktop() {
     sudoku.restart();
     doodle.restart();
     notepad.restart();
+    files.restart();
     raise(home);
     address('/', siteTitle, 'replaceState');
   }
@@ -386,6 +400,7 @@ function startDesktop() {
         assistant.changed() ||
         doodle.changed() ||
         notepad.changed() ||
+        files.names().length > 0 ||
         open.some((win) => !permanent.includes(win)) ||
         permanent.some((win, index) => win.hidden !== layout[index].hidden || Boolean(place(win))),
       sudoku: sudoku.state(),

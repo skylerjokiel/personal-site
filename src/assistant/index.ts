@@ -45,7 +45,7 @@ const OOPS = [
   'Oops. Something fell off the page. Probably not an important something.',
 ];
 
-export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, 'trouble'> & { saved?: unknown; refreshed: boolean }) {
+export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { saved?: unknown; refreshed: boolean }) {
   const { desk } = desktop;
   const home = desk.querySelector<HTMLElement>('.helper')!;
   const canvas = home.querySelector('canvas')!;
@@ -68,7 +68,6 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
         home.removeAttribute('style');
         place();
       },
-      trouble: () => blunder(),
     },
     memory?.changes,
   );
@@ -227,7 +226,7 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
     if (reply.actions.length) character.act('working');
     const run = () => actions.run(reply.actions, (action) => character.lookAt(subject(action)));
     let failed = await run();
-    const oops = () => failed.some((action) => action.do === 'code') && actions.broke();
+    const oops = () => failed.some((action) => ['code', 'terminal'].includes(action.do)) && desktop.runner.broke();
     if (!oops() && reply.actions.length && failed.length === reply.actions.length) {
       // None of it worked, so think of another way.
       character.act('thinking');
@@ -243,14 +242,14 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
     if (oops()) blunder();
     else if (failed.length) say(`${reply.say} Except part of that didn't work. Huh. Neat.`, 'dreamy');
 
-    // Drawings and notes are long, and go along with what's on the desktop instead.
-    const done = reply.actions.map((action) => `${failed.includes(action) ? 'FAILED ' : ''}${[action.do, action.target, action.property, ['draw', 'note'].includes(action.do) ? '' : action.value].filter(Boolean).join(' ')}`);
+    // Drawings, notes and code are long, and go along with what's on the desktop instead.
+    const done = reply.actions.map((action) => `${failed.includes(action) ? 'FAILED ' : ''}${[action.do, action.target, action.property, ['draw', 'note', 'code'].includes(action.do) ? '' : action.value].filter(Boolean).join(' ')}`);
     turns.push({ role: 'assistant', text: reply.say + (done.length ? ` [did: ${done.join('; ')}]` : '') });
     if (reply.actions.some((action) => action.do === 'leave')) void leave();
     else keepCursor();
   }
 
-  /** For when Lefty's own code goes wrong. */
+  /** For when code goes wrong. */
   function blunder() {
     say(OOPS[Math.floor(Math.random() * OOPS.length)], 'surprised');
   }
@@ -294,7 +293,7 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
     if (action.do === 'effect' && /explode|melt|ufo/.test(`${action.value} ${action.target}`)) return actions.findWindow(action.target) ?? actions.findWindow('front');
     if (action.do === 'draw') return desk.querySelector('[data-name="#doodle"]') ?? undefined;
     if (action.do === 'note') return desk.querySelector('[data-name="#notepad"]') ?? undefined;
-    if (action.do === 'code') return desk.querySelector('[data-name="#terminal"]') ?? undefined;
+    if (action.do === 'code') return actions.findWindow(action.target) ?? desk.querySelector('[data-name="#notepad"]') ?? undefined;
     if (action.do === 'terminal' || action.do === 'sudoku') return desk.querySelector(`[data-name="#${action.do}"]`) ?? undefined;
     return action.target ? actions.findWindow(action.target) : undefined;
   }
@@ -424,6 +423,7 @@ export function startAssistant({ saved, refreshed, ...desktop }: Omit<Desktop, '
   }
 
   return {
+    blunder,
     catchUp: actions.catchUp,
     changed: () => actions.lasting().length > 0,
     state: (): Memory => ({ changes: actions.lasting(), turns: turns.slice(-10), nudged: [...nudged], style: home.getAttribute('style') ?? '' }),

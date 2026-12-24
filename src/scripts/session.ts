@@ -15,6 +15,7 @@ export interface Session {
 }
 
 const KEY = 'desktop';
+const FILES = 'files';
 
 export function loadSession(): Session | undefined {
   try {
@@ -27,11 +28,12 @@ export function loadSession(): Session | undefined {
 
 let forgotten = false;
 
-/** Makes the next refresh start fresh. */
-export function forgetSession() {
+/** Makes the next refresh start fresh, apart from the files if they should stay. */
+export function forgetSession(keepFiles = false) {
   forgotten = true;
   try {
     sessionStorage.removeItem(KEY);
+    if (!keepFiles) sessionStorage.removeItem(FILES);
   } catch {
     // Nothing was saved then.
   }
@@ -43,6 +45,24 @@ export function saveSession(session: Session) {
     sessionStorage.setItem(KEY, JSON.stringify(session));
   } catch {
     // Storage is full or turned off. The page still works, it just won't be remembered.
+  }
+}
+
+/** The files on the desktop, by name. They're saved on every change, so that they survive an accident. */
+export function loadFiles<T>(): Record<string, T> {
+  try {
+    return JSON.parse(sessionStorage.getItem(FILES) ?? '{}');
+  } catch {
+    return {};
+  }
+}
+
+export function saveFiles(files: Record<string, unknown>) {
+  if (forgotten) return;
+  try {
+    sessionStorage.setItem(FILES, JSON.stringify(files));
+  } catch {
+    // As above.
   }
 }
 

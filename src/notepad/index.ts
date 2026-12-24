@@ -1,15 +1,15 @@
 import './notepad.css';
 
 /** What the window remembers while the tab is open. */
-interface Saved {
+export interface Saved {
   text: string;
   /** Whether the visitor wrote any of it. */
   touched: boolean;
 }
 
 export interface Notepad {
-  /** Types text into the notepad. Without a `way`, it starts a clean page unless that would wipe out the visitor's own words. Returns how to undo it. */
-  write(text: string, way?: 'add' | 'replace'): Promise<() => void>;
+  /** Types text into the notepad. `all` replaces everything. Without a `way`, it starts a clean page unless that would wipe out the visitor's own words. Returns how to undo it. */
+  write(text: string, way?: 'add' | 'replace' | 'all'): Promise<() => void>;
   clear(): () => void;
   /** What's in it, for the AI to work with. */
   describe(): string;
@@ -20,8 +20,8 @@ const KEPT = 100;
 const SEEN = 3000;
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** A page of plain text, for people and for Lefty. */
-export function startNotepad(win: HTMLElement, saved?: unknown) {
+/** A page of plain text, for people and for Lefty. It's the notepad itself, unless it's for a `file`. */
+export function startNotepad(win: HTMLElement, saved?: unknown, file?: { name: string; changed(now: Saved): void }) {
   const page = win.querySelector('textarea')!;
   const before = saved as Saved | undefined;
   let now: Saved = { text: typeof before?.text === 'string' ? before.text : '', touched: Boolean(before?.touched) };
@@ -31,6 +31,7 @@ export function startNotepad(win: HTMLElement, saved?: unknown) {
   /** Goes up whenever the text changes, which stops Lefty's typing. */
   let turn = 0;
   page.value = now.text;
+  page.readOnly = false;
 
   function remember() {
     past.push(now);
@@ -44,6 +45,7 @@ export function startNotepad(win: HTMLElement, saved?: unknown) {
     now = next;
     page.readOnly = false;
     page.value = next.text;
+    file?.changed(now);
   }
 
   /** Takes a change back, in a way that Undo can bring back what was written since. */
@@ -75,6 +77,7 @@ export function startNotepad(win: HTMLElement, saved?: unknown) {
     if (!typedAt || time - typedAt > 1000) remember();
     typedAt = time;
     now = { text: page.value, touched: Boolean(page.value.trim()) };
+    file?.changed(now);
   });
   // The browser's own undo doesn't know about what Lefty wrote.
   page.addEventListener('beforeinput', (event) => {
@@ -92,7 +95,7 @@ export function startNotepad(win: HTMLElement, saved?: unknown) {
   });
   win.addEventListener('focus', () => page.focus({ preventScroll: true }));
   win.querySelector('.undo')!.addEventListener('click', undo);
-  win.querySelector('.clear')!.addEventListener('click', clear);
+  win.querySelector('.clear')?.addEventListener('click', clear);
   const copy = win.querySelector<HTMLElement>('.copy')!;
   let copied = 0;
   copy.addEventListener('click', async () => {
@@ -109,16 +112,16 @@ export function startNotepad(win: HTMLElement, saved?: unknown) {
     copied = window.setTimeout(() => (copy.textContent = 'Copy'), 1500);
   });
   win.querySelector('.save')!.addEventListener('click', () => {
-    const href = URL.createObjectURL(new Blob([now.text], { type: 'text/plain' }));
-    Object.assign(document.createElement('a'), { href, download: 'notepad.txt' }).click();
+    const href = URL.createObjectURL(new Blob([now.text], { type: file ? 'text/javascript' : 'text/plain' }));
+    Object.assign(document.createElement('a'), { href, download: file?.name ?? 'notepad.txt' }).click();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
   });
 
   return {
-    async write(text: string, way?: 'add' | 'replace') {
+    async write(text: string, way?: 'add' | 'replace' | 'all') {
       const old = now;
       // Never replace more than the AI could see.
-      const keep = way === 'add' || (way ? now.text.length > SEEN : now.touched);
+      const keep = way === 'add' || (way === 'replace' && now.text.length > SEEN) || (!way && now.touched);
       const above = now.text.trimEnd();
       // More of a list goes right below it, and anything else after an empty line.
       const last = above.split('\n').at(-1)!;
@@ -138,7 +141,7 @@ export function startNotepad(win: HTMLElement, saved?: unknown) {
       }
       page.value = now.text;
       page.readOnly = false;
-      page.scrollTop = page.scrollHeight;
+      page.scrollTop = file ? 0 : page.scrollHeight;
       return revert(old);
     },
     clear,
