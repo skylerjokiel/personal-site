@@ -1,5 +1,5 @@
 import type { createRunner } from '../assistant/code';
-import type { Files } from '../notepad/files';
+import { isScript, type Files } from '../notepad/files';
 import { createConsole } from './console';
 import { isTerminalKeys, LEFTY_KEYS, onKeys, TERMINAL_KEYS } from './keys';
 
@@ -13,8 +13,10 @@ const ALL_HELP = `ls             see what's here
 open <name>    e.g. open resume, open linkedin
 open <url>     e.g. open https://example.com
 man <command>  read the manual, e.g. man open
+touch <file>   put a new file on the desktop
+echo <text>    repeat something, or save it in a file
 run <file>     run a JavaScript file on the desktop
-rm <file>      delete one
+rm <file>      delete a file
 js             a JavaScript console, also called console
 clear          clear the screen
 exit           close the terminal
@@ -37,8 +39,14 @@ const MANUAL: Record<string, [does: string, usage: string, details?: string]> = 
     'js\n  exit',
     "Like the console in a browser's developer tools. It only affects this tab, and a refresh undoes most things. Up and Down go through what you typed, Tab finishes a name, and Shift + Enter starts a new line. $(), $$(), $_ and await work too. Type exit or press Control + D to leave.",
   ],
-  run: ['run a JavaScript file', 'run <file>', 'For the .js files that Lefty puts on the desktop. They open in the notepad, where you can change them. Anything they log, and any mistakes, show up here.'],
-  rm: ['delete a JavaScript file', 'rm <file>', 'For good. There is no trash can.'],
+  touch: ['make a new file', 'touch <file>', "It shows up on the desktop, empty. Open it to write in it. A name that ends in .js makes a script, which you can run. Files last until you close the tab."],
+  echo: [
+    'repeat something, or save it in a file',
+    'echo <text>\n  echo <text> > <file>\n  echo <text> >> <file>',
+    'With > the text goes into a file on the desktop, in place of anything that was in it. With >> it goes below what was there. Text that has a > or quotes in it needs quotes around it.',
+  ],
+  run: ['run a JavaScript file', 'run <file>', 'For the .js files on the desktop, whether you or Lefty made them. They open in the notepad, where you can change them. Anything they log, and any mistakes, show up here.'],
+  rm: ['delete a file', 'rm <file>', 'For good. There is no trash can.'],
   help: ['list the commands', 'help\n  help -all', 'Shows the main commands. Add -all, or -a, to see all of them.'],
   clear: ['clear the screen', 'clear'],
   exit: ['close the terminal', 'exit'],
@@ -50,6 +58,32 @@ function manual(command: string) {
   if (!Object.hasOwn(MANUAL, command)) return `No manual entry for ${command}`;
   const [does, usage, details] = MANUAL[command];
   return `NAME\n  ${command} - ${does}\n\nUSAGE\n  ${usage}${details ? `\n\nDESCRIPTION\n  ${details}` : ''}`;
+}
+
+/** Splits a command line into words as a real terminal does, with quotes, backslashes, and > or >> before a file's name. A quote without a partner is only an apostrophe. */
+function parse(line: string) {
+  const words: string[] = [];
+  /** The file that the text goes in, if any, and whether it goes below what's there. */
+  let into: { file: string; add: boolean } | undefined;
+  let word: string | undefined;
+  let naming = false;
+  const finish = () => {
+    if (word === undefined) return;
+    if (naming) into!.file = word;
+    else words.push(word);
+    naming = false;
+    word = undefined;
+  };
+  for (const [part, double, single, escaped] of line.matchAll(/\s+|>>?|"((?:\\[^]|[^"\\])*)"|'([^']*)'|\\([^])|[^]/g)) {
+    if (/^\s/.test(part)) finish();
+    else if (/^>/.test(part)) {
+      finish();
+      into = { file: '', add: part === '>>' };
+      naming = true;
+    } else word = (word ?? '') + (double?.replace(/\\(["\\])/g, '$1') ?? single ?? escaped ?? part);
+  }
+  finish();
+  return { words, into };
 }
 
 /** A small command line for getting around the desktop. It opens the same links as the icons and lists, and runs the files on the desktop. */
@@ -107,6 +141,7 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement, files: Files,
 
   /** Finds an item by name, or by the start of one if only one matches. */
   function pick(name: string, from = [...names, ...files.names()]) {
+    if (from.includes(name)) return name;
     const wanted = slug(name.replace(/\.md$/, ''));
     const matches = wanted ? from.filter((item) => slug(item).startsWith(wanted)) : [];
     return matches.find((item) => slug(item) === wanted) ?? (matches.length === 1 ? matches[0] : undefined);
@@ -135,6 +170,45 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement, files: Files,
     link.click();
   }
 
+  const scripts = () => files.names().filter(isScript);
+
+  /** Turns what someone typed into the name of a file they can write to, or says why it can't be one. */
+  function writable(typed: string) {
+    const name = typed.replace(/^(\.\/)+/, '').trim();
+    if (name.includes('/')) return void print(`Can't make "${typed}". Files go on the desktop, so leave out the folder.`);
+    if (!name || /^(-|\.+$)/.test(name) || name.length > 60) return void print(`"${typed}" won't work as a name. Try one like notes.txt.`);
+    if (items.has(slug(name)) || slug(name) === 'terminal') return void print(`${name} is already on the desktop, and it's not a file you can change.`);
+    return files.find(name) ?? name;
+  }
+
+  function touch(line: string) {
+    const { words } = parse(line);
+    if (!words.length) return print("What should it be called? For example, try 'touch notes.txt'.");
+    for (const word of words) {
+      const name = writable(word);
+      if (!name) continue;
+      // The real one also only updates the time of a file that exists.
+      if (files.find(name)) print(`${name} is already there.`);
+      else {
+        files.put(name, '');
+        print(`Created ${name}.`);
+      }
+    }
+  }
+
+  function echo(line: string) {
+    const { words, into } = parse(line);
+    const text = words.join(' ');
+    if (!into) return print(text);
+    if (!into.file) return print(`Which file? For example, try 'echo "hello" > notes.txt'.`);
+    const name = writable(into.file);
+    if (!name) return;
+    const isNew = !files.find(name);
+    const before = into.add ? files.read(name) : '';
+    files.put(name, `${before}${before && !before.endsWith('\n') ? '\n' : ''}${text}\n`);
+    print(`${isNew ? 'Created' : into.add ? 'Added to' : 'Replaced what was in'} ${name}.`);
+  }
+
   /** Runs a file. Returns whether it did something, as far as can be told right away. */
   async function execute(name: string) {
     ran = true;
@@ -160,15 +234,22 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement, files: Files,
         if (url) return browse(url);
         return print(target ? `Can't find "${target}". Type ls to see what's here.` : 'Open what? Try open resume.');
       }
+      case 'touch':
+        return touch(line.slice(command.length));
+      case 'echo':
+        return echo(line.slice(command.length));
       case 'run':
       case 'node':
       case 'rm': {
-        const name = pick(target, files.names());
+        const deleting = command.toLowerCase() === 'rm';
+        const name = pick(target, deleting ? files.names() : scripts());
         if (!name) {
-          print(target ? `There's no file called "${target}".` : `Which file? For example, try '${command} ${files.names()[0] ?? 'something.js'}'.`);
+          const text = !deleting && pick(target, files.names());
+          if (text) print(`${text} isn't a script. Only files that end in .js can run.`);
+          else print(target ? `There's no file called "${target}".` : `Which file? For example, try '${command} ${(deleting ? files.names() : scripts())[0] ?? 'something.js'}'.`);
           return false;
         }
-        if (command.toLowerCase() !== 'rm') return execute(name);
+        if (!deleting) return execute(name);
         files.remove(name);
         return print(`Deleted ${name}.`);
       }
@@ -182,7 +263,7 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement, files: Files,
         return win.querySelector<HTMLElement>('.close')!.click();
       default: {
         // A name on its own opens it too.
-        const name = [...names, ...files.names()].find((item) => slug(item) === slug(line));
+        const name = [...names, ...files.names()].find((item) => item === line || (slug(line) && slug(item) === slug(line)));
         return name ? open(name) : print(`Unknown command: ${command}. Type help for the list.`);
       }
     }
@@ -241,7 +322,7 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement, files: Files,
   /** Finishes a name, after a command or on its own. */
   function finishName(line: string) {
     const [, start = '', wanted] = line.match(/^(\s*(?:open|run|node|rm)\s+)?([^]*)$/)!;
-    const name = wanted && pick(wanted, /^\s*(run|node|rm)\b/.test(start) ? files.names() : undefined);
+    const name = wanted && pick(wanted, /^\s*(run|node)\b/.test(start) ? scripts() : /^\s*rm\b/.test(start) ? files.names() : undefined);
     return name && name !== wanted ? start + name : undefined;
   }
 

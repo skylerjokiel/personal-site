@@ -20,7 +20,7 @@ export interface Desktop {
   /** The drawing window's paper. */
   doodle: Doodle;
   notepad: Notepad;
-  /** The JavaScript files on the desktop. */
+  /** The files on the desktop. */
   files: Files;
   runner: ReturnType<typeof createRunner>;
   terminal: ReturnType<typeof startTerminal>;
@@ -368,7 +368,7 @@ export function createActions({ desk, reveal, restart, doodle, notepad, files, r
 
   /** Types a command into the terminal for everyone to see. */
   async function command(line: string) {
-    await type(line.slice(0, 80));
+    await type(line.slice(0, 300));
     return terminal.enter();
   }
 
