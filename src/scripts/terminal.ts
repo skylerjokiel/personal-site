@@ -1,10 +1,7 @@
 import type { createRunner } from '../assistant/code';
 import type { Files } from '../notepad/files';
 import { createConsole } from './console';
-
-/** Command + K on a Mac. Elsewhere Control + K, since the Windows key belongs to the system. */
-const mac = /Mac|iPhone|iPad/.test(navigator.platform);
-const SHORTCUT = `${mac ? 'Command' : 'Control'} + K`;
+import { isTerminalKeys, LEFTY_KEYS, onKeys, TERMINAL_KEYS } from './keys';
 
 /** Leaves out `js` and `help -all` on purpose, so people can find them for themselves. */
 const HELP = `ls             see what's here
@@ -23,7 +20,8 @@ clear          clear the screen
 exit           close the terminal
 help           show the short list
 
-${SHORTCUT} opens and closes this window.`;
+${TERMINAL_KEYS} opens and closes this window.
+${LEFTY_KEYS} gets Lefty.`;
 
 /** Manual pages: what the command does, how to type it, and any details. */
 const MANUAL: Record<string, [does: string, usage: string, details?: string]> = {
@@ -255,16 +253,11 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement, files: Files,
     return found?.line ?? line;
   }
 
-  // The shortcut opens the terminal, brings it to the front, or closes it if it is already there.
+  // The shortcut opens the terminal, brings it to the front, or closes it if the cursor is already in it.
   const icon = desk.querySelector<HTMLElement>('.icon[href="#terminal"]')!;
-  icon.title = SHORTCUT;
-  document.addEventListener('keydown', (event) => {
-    if (document.documentElement.dataset.mode !== 'windows') return;
-    if (event.key.toLowerCase() !== 'k' || event.altKey || event.shiftKey) return;
-    if (mac ? !event.metaKey || event.ctrlKey : !event.ctrlKey || event.metaKey) return;
-    event.preventDefault();
-    if (event.repeat) return;
-    if (!win.hidden && win.classList.contains('front')) win.querySelector<HTMLElement>('.close')!.click();
+  icon.title = TERMINAL_KEYS;
+  onKeys(isTerminalKeys, () => {
+    if (win.classList.contains('front') && win.contains(document.activeElement)) win.querySelector<HTMLElement>('.close')!.click();
     else icon.click();
   });
 

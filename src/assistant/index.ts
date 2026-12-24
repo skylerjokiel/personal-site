@@ -3,6 +3,7 @@ import './themes/macintosh.css';
 import './themes/matrix.css';
 import './themes/windows-95.css';
 import './themes/windows-xp.css';
+import { isLeftyKeys, isTerminalKeys, LEFTY_KEYS, onKeys } from '../scripts/keys';
 import { createActions, type Action, type Desktop } from './actions';
 import { createCharacter, type Mood } from './character';
 import { hadAccident } from './code';
@@ -274,7 +275,7 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
         if (!event.isTrusted) return;
         // Clicking elsewhere, or moving there with Tab or the terminal's shortcut, ends the chat.
         if (!(event instanceof KeyboardEvent)) chatting = home.contains(event.target as Node);
-        else if (event.key === 'Tab' || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) chatting = false;
+        else if (event.key === 'Tab' || isTerminalKeys(event)) chatting = false;
         acting = true;
         setTimeout(() => {
           acting = false;
@@ -330,6 +331,19 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
       appear();
       say("Oh, hi! Was I gone? I was looking at a cloud.", 'happy', STARTERS);
     } else greet();
+  });
+
+  // The shortcut brings Lefty over to talk, or closes the balloon if the visitor is already in it.
+  icon.title = body.title = LEFTY_KEYS;
+  onKeys(isLeftyKeys, () => {
+    if (!balloon.hidden && balloon.contains(document.activeElement)) {
+      hush();
+      body.focus({ preventScroll: true });
+      return;
+    }
+    chatting = true;
+    if (home.hidden || balloon.hidden) icon.click();
+    input.focus({ preventScroll: true });
   });
 
   // Drag to move, or click to talk.
