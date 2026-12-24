@@ -33,8 +33,8 @@ document.addEventListener('click', (event) => {
 
 /** The note about Desktop mode stays away once it's closed. */
 document.addEventListener('click', (event) => {
-  if (!(event.target as Element).closest('.note .dismiss')) return;
-  root.classList.add('no-note');
+  if (!(event.target as Element).closest('.tip .dismiss')) return;
+  root.classList.add('no-tip');
   try {
     localStorage.setItem('note', 'hidden');
   } catch {
