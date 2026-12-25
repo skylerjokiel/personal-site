@@ -41,6 +41,7 @@ npm run dev
   - On Vercel it needs no key. The local view passes messages on to the address at the top of `src/local-ai.js`, so it needs no key either. To test changes to the AI itself, put `AI_GATEWAY_API_KEY=...` in a file called `.env`, which stays out of git, and restart.
   - The free credit is $5 a month, and a budget of the same size in Vercel's AI Gateway settings stops requests there. After that, Lefty uses the built-in answers until the next month.
   - `ASSISTANT_MODEL` picks a different model.
+- **Visitor numbers:** they're in the Analytics tab of the project on Vercel, which counts visits, pages and referrers without cookies. The code is in `src/scripts/analytics.ts`. In Desktop mode, opening a page's window counts as a view of that page. The local view isn't counted.
 - **Post images:** `public/images/posts/`.
 
 ## Publishing
