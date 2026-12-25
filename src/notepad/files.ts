@@ -29,9 +29,9 @@ const drawn = (file?: File): file is Drawing => Boolean(file && 'picture' in fil
 const same = (one?: File, other?: File) => JSON.stringify(one) === JSON.stringify(other);
 const slug = (text: string) => text.normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** A name for a note: its first few words. */
+/** A name for a note: the first few words of its first line. */
 function nameNote(text: string) {
-  const [first = 'note', ...more] = slug(text.trim().slice(0, 200)).split('-').filter(Boolean);
+  const [first = 'note', ...more] = (slug(text.trim().split('\n')[0].slice(0, 200)) || slug(text.slice(0, 200))).split('-').filter(Boolean);
   let name = first.slice(0, 24);
   for (const word of more) {
     if (name.length + word.length > 23) break;
