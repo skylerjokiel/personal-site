@@ -1,0 +1,124 @@
+/* Theme: NeXTSTEP. Steve Jobs's other computer: four shades of gray, a dock on the right, a menu that floats in the corner, and scroll bars on the left.
+   The icons are in `nextstep-icons.png`, 48 pixels each at twice the size, in the order below. `nextstep.ts` makes the bar along the bottom of windows work. */
+.next-menus { display: none; }
+
+[data-theme=nextstep][data-mode=windows] {
+  --ui: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --line: 1px solid #000;
+  --raised: inset 1px 1px 0 #fff, inset -1px -1px 0 #000, inset -2px -2px 0 #555;
+  --sunk: inset 1px 1px 0 #555, inset -1px -1px 0 #fff, inset 2px 2px 0 #000;
+  --stripe: inset 1px 1px 0 #fff, inset -1px -1px 0 #555;
+  /* The dock always fits in one column, down to a very short screen. */
+  --tile: clamp(46px, 100vh / 14, 64px);
+
+  body { background: #555; font-size: 0.8125rem; }
+
+  /* Windows start to the right of the menu, as far as there's room. */
+  .desk { --x: max(clamp(0px, 100vw - 1000px, 95px), (100vw - 1180px) / 4); inset: 0; }
+  .window { padding-bottom: 9px; border: var(--line); background: linear-gradient(#555 0 0) 27px 100% / 1px 8px no-repeat, linear-gradient(#fff 0 0) 28px 100% / 1px 8px no-repeat, linear-gradient(#555 0 0) calc(100% - 28px) 100% / 1px 8px no-repeat, linear-gradient(#fff 0 0) calc(100% - 27px) 100% / 1px 8px no-repeat, #aaa; box-shadow: inset 0 -1px 0 #555, inset 1px 0 0 #fff; cursor: ns-resize; }
+  .window[data-name='/about'] { left: max(30px, 118px - var(--x)); }
+  .bar { height: 1.45rem; padding: 0; border: 0; border-bottom: var(--line); background: #aaa; box-shadow: var(--stripe); }
+  .front .bar { background: #000; box-shadow: inset 1px 1px 0 #aaa, inset -1px -1px 0 #555; }
+  .title { background: none; font-weight: bold; font-size: 0.8125rem; }
+  .front .title { color: #fff; }
+  :is(.close, .hush) { width: 15px; height: 15px; border: 0; background: #aaa; box-shadow: var(--raised); }
+  .close { right: 4px; left: auto; }
+  :is(.close, .hush)::after { content: ''; position: absolute; inset: 4px; background: linear-gradient(45deg, #0000 42%, #000 0 58%, #0000 0), linear-gradient(-45deg, #0000 42%, #000 0 58%, #0000 0); }
+  :is(.close, .hush):is(:hover, :focus-visible) { background: #fff; }
+  .window .body { flex: 1 1 auto; border-bottom: var(--line); background: #fff; }
+  .window[data-name='#terminal'] .body { background: #fff; color: #000; }
+  .window:is([data-name='/projects'], [data-name='#sudoku'], [data-name='#doodle'], [data-name='#notepad'], .file, .drawing, .dialog, [data-name^='https://www.linkedin.com'], [data-name='https://github.com/skylerjokiel']) .body { background: #aaa; }
+  .window .source { border-width: 0 0 1px; background: #aaa; box-shadow: var(--stripe); }
+  .rolled { height: auto !important; padding-bottom: 0; }
+
+  /* Scroll bars on the left, with both arrows at the bottom. */
+  .window:not([data-name='/projects'], [data-name='#doodle'], .drawing) .body { direction: rtl; }
+  .window .body > * { direction: ltr; }
+  .window[data-name='https://github.com/skylerjokiel'] .body { grid-template-columns: minmax(0, 1fr) 200px; }
+  .person { order: 1; }
+  .body::-webkit-scrollbar { width: 18px; height: 18px; }
+  .body::-webkit-scrollbar-track { border-right: var(--line); background: #808080 conic-gradient(#555 25%, #aaa 0 50%, #555 0 75%, #aaa 0) 0 0 / 2px 2px; }
+  .body::-webkit-scrollbar-thumb { border-right: var(--line); background: radial-gradient(circle at 45% 40%, #555 1.5px, #fff 2px 3px, #0000 3.5px) center / 12px 12px no-repeat, #aaa; box-shadow: var(--raised); }
+
+  /* Text and buttons */
+  :is(.body, .source) :is(h1, h2, h3) { font-weight: bold; }
+  .body a:not(.icon, .button, .book):is(:hover, :focus-visible) { background: #aaa; color: #000; }
+  :is(.button, .source .button, .card .button, .pad button, .chips button, .balloon form button) { border: 0; border-radius: 0; background: #aaa; box-shadow: var(--raised); color: #000; }
+  :is(.button, .source .button, .card .button, .pad button, .chips button, .balloon form button):is(:hover, :focus-visible) { background: #ccc; color: #000; outline: 0; }
+  :is(.button, .pad button, .chips button, .balloon form button):active { background: #fff; box-shadow: var(--sunk); }
+  .pad .done { color: #777; }
+  .grid { border: 0; box-shadow: 0 0 0 1px #000, 1px 1px 0 1px #fff; }
+  .grid button { background: #fff; }
+  .grid .given { background: #ddd; }
+  .grid .selected { background: #555; }
+  .solved .grid .selected { background: #fff; }
+  :is(.tools, .fills) button { border-width: 1px; }
+  .tools button { background: #aaa; box-shadow: var(--stripe); }
+  .tools [aria-pressed=true] { background: #fff; }
+  .tools [aria-pressed=true] svg { filter: none; }
+  :is(.sheet, .balloon input) { border: 0; box-shadow: var(--sunk); }
+  .sheet { flex: 1 0 auto; }
+  .card { border: 0; box-shadow: 0 0 0 1px #555, 1px 1px 0 1px #fff; }
+  .board { background: #808080; }
+
+  /* Icons */
+  .art { width: 48px; height: 48px; border: 0 solid; border-image: url('./nextstep-icons.png') 0 calc(1536 - 96 * var(--at)) 0 calc(96 * var(--at)) fill / 0; }
+  .art > * { display: none; }
+  .icon .art { filter: none; }
+  .icon.on .art { filter: brightness(1.25); }
+  .icon span { background: none; }
+  .icon:is(:hover, :focus-visible, .on) span { background: #fff; color: #000; }
+  .art[data-kind=folder] { --at: 0; }
+  .art[data-kind=about] { --at: 1; }
+  .art[data-kind=page] { --at: 2; }
+  .art[data-kind=list] { --at: 3; }
+  .art[data-kind=terminal] { --at: 4; }
+  .art[data-kind=sudoku] { --at: 5; }
+  .art[data-kind=easel] { --at: 6; }
+  .art[data-kind=code] { --at: 7; }
+  .art[data-kind=card] { --at: 8; }
+  .art[data-kind=mouse] { --at: 9; }
+  .art[data-kind=books] { --at: 10; }
+  .art[data-kind=bowl] { --at: 11; }
+  .art[data-kind=chat] { --at: 12; }
+  .art[data-kind=notepad] { --at: 13; }
+  .art[data-kind=script] { --at: 14; }
+  .art[data-kind=picture] { --at: 15; }
+
+  /* The dock: the cube and the clock from the menu bar, then the desktop's icons. It stays above the windows. */
+  .desk > .icons { top: calc(2 * var(--tile)); right: 0; bottom: 0; z-index: 80000; gap: 0; pointer-events: none; }
+  :is(.desk > .icons .icon, .menu .logo, #clock) { width: var(--tile); height: var(--tile); background: linear-gradient(135deg, #b8b8b8, #8e8e8e); box-shadow: var(--raised); }
+  .desk > .icons .icon { padding-top: 2px; font-size: 0.625rem; line-height: 1.2; pointer-events: auto; }
+  .desk > .icons .art { width: calc(var(--tile) - 17px); height: calc(var(--tile) - 17px); margin-bottom: 0; }
+  .desk > .icons .icon span { display: block; margin: 0 3px; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .menu .logo { position: fixed; top: 0; right: 0; padding: 0; }
+  .menu .logo svg { display: none; }
+  .menu .logo::before { content: ''; width: calc(var(--tile) - 8px); height: calc(var(--tile) - 8px); margin: auto; border: 0 solid; border-image: url('./nextstep-icons.png') 0 0 0 1536 fill / 0; }
+  .menu .logo:is(:hover, :focus-visible) { background: #ccc; }
+  #clock { position: fixed; top: var(--tile); right: 0; display: grid; place-content: center; padding: 0 3px; font-weight: bold; font-size: calc(var(--tile) * 0.155); line-height: 1.35; text-align: center; white-space: normal; }
+
+  /* The menu */
+  .menu { position: fixed; inset: 0 auto auto 0; display: block; width: 104px; height: auto; padding: 0; border: 0; background: none; box-shadow: 0 0 0 1px #000; font-size: 0.8125rem; }
+  .menu > button { display: none; }
+  .next-menus, .next-menus:hover { display: block; background: none; }
+  :is(.menu, .next-menus [data-title])::before { display: block; padding: 0 0.5rem; background: #000; box-shadow: inset 1px 1px 0 #aaa, inset -1px -1px 0 #555; color: #fff; font: bold 0.8125rem/1.45rem var(--ui); white-space: nowrap; }
+  .menu::before { content: 'Workspace'; }
+  .next-menus [data-title]::before { content: attr(data-title); }
+  .next-menus details:hover { background: none; color: #000; }
+  .next-menus :is(button, summary) { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 1.35rem; padding: 0 0.5rem; background: #aaa; box-shadow: var(--raised); color: #000; list-style: none; white-space: nowrap; cursor: inherit; }
+  .next-menus summary::-webkit-details-marker { display: none; }
+  .next-menus summary::after { content: ''; border: solid #0000; border-width: 4px 0 4px 7px; border-left-color: #000; }
+  .next-menus :is(button:hover, button:focus-visible, summary:hover, summary:focus-visible, [open] > summary) { background: #fff; color: #000; }
+  .next-menus [data-title], .next-menus [data-title]:hover { position: absolute; top: 0; left: calc(100% + 1px); min-width: 100%; background: none; box-shadow: 0 0 0 1px #000; }
+  .next-menus .checked::after { content: '\2713'; margin-left: 0.75rem; font-family: sans-serif; }
+
+  /* Lefty */
+  .balloon { border-width: 1px; border-radius: 0; background: #aaa; box-shadow: var(--raised), 0 0 0 1px #000; font-size: 0.8125rem; }
+  .balloon::after { top: calc(100% - 2.5px); border-top-color: #aaa; }
+  .below .balloon::after { bottom: calc(100% - 2.5px); }
+}
+
+/* Chrome skips rules for scroll bar buttons when they are nested, so these are not. */
+[data-theme=nextstep][data-mode=windows] .body::-webkit-scrollbar-button:start { display: none; }
+[data-theme=nextstep][data-mode=windows] .body::-webkit-scrollbar-button:vertical:end { display: block; height: 18px; border-right: var(--line); background: #aaa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15'%3E%3Cpath d='M7.5 3.5l4 8h-8z'/%3E%3C/svg%3E") center / 15px no-repeat; box-shadow: var(--raised); }
+[data-theme=nextstep][data-mode=windows] .body::-webkit-scrollbar-button:vertical:end:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15'%3E%3Cpath d='M7.5 11.5l4-8h-8z'/%3E%3C/svg%3E"); }

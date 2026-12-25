@@ -1,6 +1,7 @@
 import './assistant.css';
 import './themes/macintosh.css';
 import './themes/matrix.css';
+import './themes/nextstep.css';
 import './themes/windows-95.css';
 import './themes/windows-xp.css';
 import { isLeftyKeys, isTerminalKeys, LEFTY_KEYS, onKeys } from '../scripts/keys';
@@ -10,6 +11,7 @@ import { hadAccident } from './code';
 import { answerOffline, findBomb, findSave, type Reply } from './offline';
 import { startMatrix } from './themes/matrix';
 import { startMenus } from './themes/menus';
+import { startResizing } from './themes/nextstep';
 
 /** What Lefty says when a window comes to the front, once each, with things to tap in reply. */
 const NUDGES: Record<string, [say: string, mood: Mood, ...chips: string[]]> = {
@@ -86,6 +88,7 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
   let met = remember();
 
   startMatrix();
+  startResizing(desk);
   startMenus(desk, {
     undo: () => void (actions.undo() || say('Nothing to undo. You must be very careful.', 'dreamy')),
     reset: actions.reset,

@@ -59,6 +59,8 @@ const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time
 /** Ways to ask for the font that was there before. */
 const NORMAL = /^[\s"']*(original|normal|default|initial|inherit|unset|revert|none)\b/i;
 const LABELS = PARTS['icon labels'];
+/** What else the AI may call a theme. The Matrix one used to be "green screen". */
+const OTHER_NAMES: Record<string, string> = { 'green screen': 'matrix', next: 'nextstep', 'next step': 'nextstep', openstep: 'nextstep' };
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Checks a style before it's used, and pulls extreme sizes back into range. */
@@ -581,8 +583,7 @@ export function createActions({ desk, reveal, restart, doodle, notepad, files, r
         if (aboutFont(action)) return setFont(target, value);
         return style(target, (action.property ?? '').trim().toLowerCase(), value);
       case 'theme':
-        // The Matrix theme used to be "green screen", which the AI may still call it.
-        return either([...THEMES, 'green screen'], (name) => setTheme(name === 'green screen' ? 'matrix' : name));
+        return either([...THEMES, ...Object.keys(OTHER_NAMES)], (name) => setTheme(OTHER_NAMES[name] ?? name));
       case 'effect':
         return findEffect(action);
       case 'rewrite':

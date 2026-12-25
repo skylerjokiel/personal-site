@@ -70,6 +70,8 @@ export function answerOffline(message: string): Reply {
   // Before "original", which on its own means the site's normal look.
   if (/\bmacintosh\b|system (1|one)\b|\b(original|first|classic|old|vintage|1984) (apple )?mac\b|\bmac (theme|look|style|mode)|(like|into) an? (\w+ )?mac\b/.test(text))
     return reply('The very first one. It has 128K, so please think small thoughts.', 'dreamy', { do: 'theme', value: 'macintosh' });
+  if (/\bnext ?step\b|\bopen ?step\b|\bnext (computer|cube|os|machine|workstation)\b|steve jobs/.test(text))
+    return reply('Four whole shades of gray. I feel so expensive.', 'dreamy', { do: 'theme', value: 'nextstep' });
   if (/\b(win(dows)? ?)?xp\b/.test(text)) return reply('So round. So blue. I want to roll down that hill.', 'happy', { do: 'theme', value: 'windows xp' });
 
   if (/\bundo\b|take (that|it) back/.test(text)) return reply('Undone. We will never speak of it again.', 'neutral', { do: 'undo' });
