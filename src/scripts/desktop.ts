@@ -1,3 +1,4 @@
+import { countView, startAnalytics } from './analytics';
 import { readme, repoName, refreshProfile } from './github';
 import { linkLabel } from '../links';
 import { startAssistant } from '../assistant';
@@ -42,6 +43,7 @@ document.addEventListener('click', (event) => {
   }
 });
 
+startAnalytics();
 applyMode();
 wide.addEventListener('change', applyMode);
 
@@ -157,7 +159,10 @@ function startDesktop() {
 
   function address(path: string, title: string, how: 'pushState' | 'replaceState' | 'none') {
     const pathname = new URL(path, location.origin).pathname;
-    if (how !== 'none' && (pathname !== location.pathname || how === 'replaceState')) history[how](null, '', path);
+    if (how !== 'none' && (pathname !== location.pathname || how === 'replaceState')) {
+      history[how](null, '', path);
+      if (how === 'pushState') countView(); // A window counts like the page it shows. Closing one doesn't.
+    }
     shown = pathname;
     document.title = title === siteTitle ? title : `${title} - ${siteTitle}`;
   }
