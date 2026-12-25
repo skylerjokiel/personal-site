@@ -44,7 +44,6 @@
   .icon.on .art { filter: brightness(0.8) saturate(1.4); }
   .icon span { border-radius: 2px; background: none; }
   .desk > .icons .icon span { color: #fff; text-shadow: 1px 1px 2px #000, 0 0 2px #0008; }
-  .wallpaper:not([hidden]) ~ .icons .icon span { background: #245edb; }
   .icon:is(:hover, :focus-visible, .on) span { background: #316ac5; color: #fff; text-shadow: none; }
   .art { stroke: #4d6185; stroke-width: 1.1; stroke-linejoin: round; fill: url(#xp-white); }
   .art .ink { fill: #2f6fd6; }

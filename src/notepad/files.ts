@@ -8,8 +8,6 @@ import { startNotepad, type Saved as Note } from './index';
 export const FILE = '#file:';
 /** How much code the AI gets to see. */
 const SEEN = 3000;
-/** How long the windows step aside to show a new wallpaper, in milliseconds. */
-const PEEK = 1800;
 
 interface Room {
   desk: HTMLElement;
@@ -54,7 +52,6 @@ export function startFiles({ desk, reveal, create, run }: Room) {
   const pads = new Map<string, { win: HTMLElement; pad: ReturnType<typeof startNotepad> }>();
   const papers = new Map<string, { win: HTMLElement; doodle: ReturnType<typeof startDoodle> }>();
   let wallpaper = '';
-  let peeking = 0;
   /** Goes up when everything is cleared away, which stops saves in progress. */
   let turn = 0;
 
@@ -90,22 +87,13 @@ export function startFiles({ desk, reveal, create, run }: Room) {
     if (isNew) addIcon(name);
   }
 
-  /** Makes a picture the wallpaper, or takes it down when there's no name. Returns how to undo it. */
+  /** Makes a picture the wallpaper, or takes it down when there's no name. */
   function hang(name: string) {
-    const before = wallpaper;
     const file = files.get(name);
     wallpaper = drawn(file) ? name : '';
     if (drawn(file)) Picture.from(file.picture).render(wall);
     wall.hidden = !wallpaper;
     saveWallpaper(wallpaper);
-    return () => void hang(before);
-  }
-
-  /** Moves the windows out of the way for a moment. */
-  function peek() {
-    desk.classList.add('peek');
-    clearTimeout(peeking);
-    peeking = window.setTimeout(() => desk.classList.remove('peek'), PEEK);
   }
 
   /** The name with its ending, and a number if it's taken. */
@@ -130,7 +118,6 @@ export function startFiles({ desk, reveal, create, run }: Room) {
         // Show it right away, since a name can take a moment.
         Picture.from(now.picture).render(wall);
         wall.hidden = false;
-        peek();
       }
       if (!same(files.get(last), now)) {
         button.ariaBusy = 'true';
@@ -224,7 +211,6 @@ export function startFiles({ desk, reveal, create, run }: Room) {
       return file && !drawn(file) ? file.text : '';
     },
     addSave,
-    hang,
     /** A proper file name for what Lefty calls it. Without one, it's a new file. */
     nameFor(wanted: string) {
       const known = find(wanted.trim());

@@ -345,6 +345,7 @@ function startDesktop() {
   function restore() {
     permanent.forEach((win, index) => {
       win.hidden = true;
+      win.classList.remove('front'); // So that each gets a new place in the stack below.
       win.setAttribute('style', saved!.places[win.dataset.name!] ?? layout[index].style);
     });
     for (const { name, style, rolled, scroll } of saved!.windows) {
