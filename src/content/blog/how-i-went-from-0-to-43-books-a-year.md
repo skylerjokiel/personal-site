@@ -1,6 +1,7 @@
 ---
 title: 'How I Went From 0 to 43 Books a Year'
 date: '2018-08-23'
+description: "Reading was always difficult for me. Then I finished 43 books in a year. Here are 5 ideas that changed the way I think about reading."
 medium: 'https://medium.com/@skylerjokiel/how-i-went-from-0-to-43-books-a-year-3c2816585160'
 ---
 

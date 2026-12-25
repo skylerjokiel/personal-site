@@ -1,6 +1,7 @@
 ---
 title: 'How to win an argument without arguing'
 date: '2017-08-24'
+description: "When two smart people disagree, it's usually because of an information gap. A deadlock at work taught me that, along with 5 guidelines for disagreements."
 medium: 'https://medium.com/@skylerjokiel/how-to-win-an-argument-without-arguing-f87ba8b666de'
 ---
 

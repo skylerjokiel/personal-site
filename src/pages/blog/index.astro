@@ -4,7 +4,7 @@ import PostList from '../../components/PostList.astro';
 import { getPosts } from '../../content';
 ---
 
-<Base title="Blog">
+<Base title="Blog" description="Skyler Jokiel's blog: reading, working with people, and going from big tech to a startup.">
   <h1>Blog</h1>
   <PostList posts={await getPosts()} />
 </Base>

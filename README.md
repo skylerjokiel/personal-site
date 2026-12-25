@@ -20,7 +20,7 @@ npm run dev
   ---
   title: My post
   date: 2026-12-22
-  description: Optional, used in search results and RSS.
+  description: A line or two for Google, link previews and RSS.
   draft: true # optional, hides it from the live site
   ---
   ```
@@ -29,6 +29,7 @@ npm run dev
 - **Books:** what I'm reading and have read are in `src/books.json`, one line per book. Finished books are grouped by topic, and a new topic there gets its own heading. Each title links to its Goodreads page by title and author. If one goes to the wrong place, add the right address as `link`. The shelves are drawn in `src/shelf.css`, and each book's look comes from its title. A recommendation list is a normal post with `books: true` at the top, so it shows on both the Blog and Books pages. The starter lists are drafts: fill one in, then remove `draft: true`.
 - **Projects:** one file each in `src/content/projects/`. `summary` is the line on the home page. `status` is `active`, `paused` or `old`. Active ones also show on the home page. `icon` is for Desktop mode, where a project's icon opens its `link`: a GitHub repository shows its README in a window. To give a project its own page instead, add one in `src/pages/projects/` and set `page`. New icons go in `src/components/Art.astro`. Bump `updated` when you make progress.
 - **Resume:** the page is `src/pages/resume.md` and the download is `public/skyler-jokiel-resume.pdf`. Update both together, along with `date` at the top of the page.
+- **Google and link previews:** each page passes its title and description to `src/layouts/Base.astro`, which writes everything Google and chat apps read. The picture in a pasted link is drawn at each build by `src/preview.ts`, with the page's title in a window. Posts get theirs automatically. For any other new page, add a line to the list there, or it uses the home page's. See one at `/preview/home.png`.
 - **Look:** `src/style.css`. Window behavior is in `src/scripts/desktop.ts`, and the desktop's icons and first windows are in `src/components/Desktop.astro`.
 - **Terminal:** its few commands are in `src/scripts/terminal.ts`. `ls` lists the desktop's icons. Posts can be opened by name too. `js` turns it into a JavaScript console (`src/scripts/console.ts`), left out of `help` on purpose. `touch notes.txt` and `echo "hello" > notes.txt` put files on the desktop, `run` runs the ones that end in `.js`, and `rm` deletes them. These are only in `help -all`.
 - **GitHub window:** it opens with a copy saved in the site, then swaps in anything newer. The copy is taken from GitHub at each build, or from `src/profile.json` if GitHub doesn't answer. The contribution calendar comes from `api/contributions.js`, a small Vercel function whose result is kept for a day. The local view shows a copy from when it started. Pinned repositories are listed by hand in `src/profile.ts`.
@@ -40,6 +41,7 @@ npm run dev
   - On Vercel it needs no key. The local view passes messages on to the address at the top of `src/local-ai.js`, so it needs no key either. To test changes to the AI itself, put `AI_GATEWAY_API_KEY=...` in a file called `.env`, which stays out of git, and restart.
   - The free credit is $5 a month, and a budget of the same size in Vercel's AI Gateway settings stops requests there. After that, Lefty uses the built-in answers until the next month.
   - `ASSISTANT_MODEL` picks a different model.
+- **Visitor numbers:** they're in the Analytics tab of the project on Vercel, which counts visits, pages and referrers without cookies. The code is in `src/scripts/analytics.ts`. In Desktop mode, opening a page's window counts as a view of that page. The local view isn't counted.
 - **Post images:** `public/images/posts/`.
 
 ## Publishing

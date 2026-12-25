@@ -1,7 +1,7 @@
 ---
 layout: ../layouts/Resume.astro
 title: Resume
-description: "Skyler Jokiel's resume: Director of Product at Ditto, previously engineering at Microsoft."
+description: "Skyler Jokiel's resume: Director of Product at Ditto, previously a founding engineer on the real-time collaboration engine in Microsoft Office."
 pdf: /skyler-jokiel-resume.pdf
 date: '2026-12-22'
 ---
