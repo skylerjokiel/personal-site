@@ -5,16 +5,48 @@ import Desktop from '../components/Desktop.astro';
 import DesktopNote from '../components/DesktopNote.astro';
 import SwitchIcon from '../components/SwitchIcon.astro';
 import { links } from '../links';
+import { getPreviews, height, previewPath, width } from '../preview';
 
 interface Props {
   title?: string;
+  /** For Google and link previews. An empty one is left out, and Google picks a line from the page instead. */
   description?: string;
+  /** When a post was published. Only posts have one. */
+  published?: Date;
+  /** Keeps the page out of Google. */
+  hidden?: boolean;
 }
 
-const { title, description = "Skyler Jokiel's personal site: writing, projects and resume." } = Astro.props;
-const pageTitle = title ? `${title} - Skyler Jokiel` : 'Skyler Jokiel';
+const {
+  title,
+  description = 'The personal site of Skyler Jokiel, Director of Product at Ditto. A small slice of the internet with a blog, projects, books and a resume.',
+  published,
+  hidden = false,
+} = Astro.props;
+const pageTitle = title ? `${title} - Skyler Jokiel` : 'Skyler Jokiel - Blog, projects and books';
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/^\/index$/, '/');
 const canonical = new URL(path, Astro.site);
+
+const previews = await getPreviews();
+const previewPage = path in previews ? path : '/';
+const preview = previews[previewPage];
+const image = new URL(previewPath(previewPage), Astro.site).href;
+
+// The same facts in the form Google reads: who the site is about, and who wrote a post and when.
+const person = {
+  '@type': 'Person',
+  '@id': new URL('/#skyler', Astro.site).href,
+  name: 'Skyler Jokiel',
+  url: new URL('/', Astro.site).href,
+  jobTitle: 'Director of Product',
+  worksFor: { '@type': 'Organization', name: 'Ditto', url: 'https://www.ditto.com' },
+  sameAs: links.map(([, href]) => href),
+};
+const facts = published
+  ? { '@type': 'BlogPosting', headline: title, description: description || undefined, datePublished: published.toISOString(), url: canonical.href, image, author: person }
+  : path === '/' && { '@graph': [{ '@type': 'WebSite', name: 'Skyler Jokiel', alternateName: 'skylerjokiel.com', url: canonical.href }, person] };
+const factsJson = facts && JSON.stringify({ '@context': 'https://schema.org', ...facts }).replaceAll('<', '\\u003c');
+
 const nav = [
   ['/', 'Home'],
   ['/about', 'About'],
@@ -33,11 +65,20 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <title>{pageTitle}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {description && <meta name="description" content={description} />}
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content="Skyler Jokiel" />
+    <meta property="og:type" content={published ? 'article' : 'website'} />
     <meta property="og:title" content={title ?? 'Skyler Jokiel'} />
-    <meta property="og:description" content={description} />
+    {description && <meta property="og:description" content={description} />}
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content={String(width)} />
+    <meta property="og:image:height" content={String(height)} />
+    <meta property="og:image:alt" content={`An old Mac window with a pixel photo of Skyler. It says: ${preview.title}`} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {factsJson && <script is:inline type="application/ld+json" set:html={factsJson} />}
     <script is:inline>
       // Pick the mode before anything is drawn. Small screens always get Paper mode. `desktop.ts` applies the same rule when the window is resized.
       (function () {
@@ -52,6 +93,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href
     <link rel="preload" href={chicago} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title="Skyler Jokiel" href="/rss.xml" />
   </head>
   <body>

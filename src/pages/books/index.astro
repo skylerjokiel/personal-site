@@ -11,7 +11,7 @@ const local = import.meta.env.DEV;
 const sample = [0, 1, 2].flatMap((place) => read.flatMap(({ books }) => books[place] ?? []));
 ---
 
-<Base title="Books" description="What Skyler Jokiel is reading, and books worth recommending.">
+<Base title="Books" description="What Skyler Jokiel is reading now, and shelves of finished books by topic.">
   <h1>Books</h1>
   <p>I mostly listen on Audible, with some Kindle and paper mixed in. <a href="/blog/how-i-went-from-0-to-43-books-a-year">How I got into reading</a></p>
   {(reading.length > 0 || local) && (<>

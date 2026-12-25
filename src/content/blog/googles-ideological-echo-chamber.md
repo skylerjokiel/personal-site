@@ -1,6 +1,7 @@
 ---
 title: '‘Google’s Ideological Echo Chamber’: A Little Right With A Lot of Wrong'
 date: '2017-08-10'
+description: "My take on the leaked Google memo: what I agree with, where its logic breaks down, and why diversity in tech takes deliberate work."
 medium: 'https://medium.com/@skylerjokiel/googles-ideological-echo-chamber-a-little-right-with-a-lot-of-wrong-bf9f119719b1'
 ---
 
