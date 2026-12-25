@@ -465,6 +465,34 @@ export function createActions({ desk, reveal, restart, doodle, notepad, files, r
     return true;
   }
 
+  /** The window whose Save button the visitor means, open or not. Without a hint, it's the one in front, or else the one with something in it. */
+  function findSaver({ target = '', property = '', value = '' }: Action) {
+    const about = `${target} ${property} ${value}`;
+    const canSave = (win?: HTMLElement | null) => (win?.querySelector('.save') ? win : undefined);
+    const named = target.trim() && canSave(findWindow(target));
+    if (named) return named;
+    const app = (name: string) => desk.querySelector<HTMLElement>(`[data-name="#${name}"]`)!;
+    if (/draw|doodle|paint|pic|image|sketch|art\b|wallpaper/i.test(about)) return app('doodle');
+    if (/note|text|list|letter|poem|story|writ/i.test(about)) return app('notepad');
+    return openWindows().find(canSave) ?? (notepad.describe() ? app('notepad') : doodle.describe() ? app('doodle') : undefined);
+  }
+
+  /** Presses Save and waits for the file to get its name. */
+  async function save(action: Action) {
+    const win = findSaver(action);
+    if (!win) return false;
+    const button = win.querySelector<HTMLElement>('.save')!;
+    const named = async () => {
+      while (button.ariaBusy) await wait(100);
+    };
+    reveal(win);
+    await named(); // The visitor may have just pressed it.
+    await wait(still() ? 0 : 300);
+    button.click();
+    await named();
+    return true;
+  }
+
   /** Draws in the drawing window. The shapes are in `value`, unless the AI put them in another field. */
   async function draw({ target = '', property = '', value = '' }: Action): Promise<Undo | undefined> {
     const win = desk.querySelector<HTMLElement>('[data-name="#doodle"]')!;
@@ -515,6 +543,8 @@ export function createActions({ desk, reveal, restart, doodle, notepad, files, r
         return draw(action);
       case 'note':
         return note(action);
+      case 'save':
+        return (await save(action)) ? () => {} : undefined;
       default:
         // Swap the name for a font that's sure to show, which is also the one to remember.
         if (aboutFont(action)) action.value = NORMAL.test(value) ? 'original' : ((await findFont(value)) ?? '');
@@ -592,6 +622,7 @@ export function createActions({ desk, reveal, restart, doodle, notepad, files, r
 
   return {
     findWindow,
+    findSaver,
     undo,
     reset,
     /** Puts on a show that Lefty thought of. */

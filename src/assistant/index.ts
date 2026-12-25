@@ -294,6 +294,7 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
     if (action.do === 'effect' && /explode|melt|ufo/.test(`${action.value} ${action.target}`)) return actions.findWindow(action.target) ?? actions.findWindow('front');
     if (action.do === 'draw') return desk.querySelector('[data-name="#doodle"]') ?? undefined;
     if (action.do === 'note') return desk.querySelector('[data-name="#notepad"]') ?? undefined;
+    if (action.do === 'save') return actions.findSaver(action);
     if (action.do === 'code') return actions.findWindow(action.target) ?? desk.querySelector('[data-name="#notepad"]') ?? undefined;
     if (action.do === 'terminal' || action.do === 'sudoku') return desk.querySelector(`[data-name="#${action.do}"]`) ?? undefined;
     return action.target ? actions.findWindow(action.target) : undefined;

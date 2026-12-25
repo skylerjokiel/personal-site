@@ -1,7 +1,7 @@
 /** What the assistant can do. The AI in `api/assistant.js` picks from these, and `actions.ts` carries them out. */
 export const MOODS = ['neutral', 'happy', 'goofy', 'dreamy', 'surprised', 'sad'];
 
-export const ACTIONS = ['open', 'close', 'move', 'terminal', 'code', 'sudoku', 'draw', 'style', 'theme', 'effect', 'rewrite', 'note', 'undo', 'reset', 'leave'];
+export const ACTIONS = ['open', 'close', 'move', 'terminal', 'code', 'sudoku', 'draw', 'style', 'theme', 'effect', 'rewrite', 'note', 'save', 'undo', 'reset', 'leave'];
 
 /** Parts of the desktop that can be restyled, as selectors. A window can also be named, e.g. `terminal`. */
 export const PARTS = {

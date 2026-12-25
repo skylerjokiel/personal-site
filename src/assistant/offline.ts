@@ -104,6 +104,8 @@ export function answerOffline(message: string): Reply {
     if (/new|another/.test(text)) return reply('A fresh one. Try not to get this one sticky.', 'neutral', { do: 'sudoku', value: 'new' });
   }
 
+  if ((found = text.match(/^(?:please |can you |could you )*save\b(.*)$/)) || (found = text.match(/\b(?:make|set|use) (?:it|this|that|my (?:drawing|doodle|picture))(?: as)? (?:the |my |a )?(wallpaper)\b/)))
+    return reply('Saved. I named it myself, so good luck finding it.', 'happy', { do: 'save', target: found[1].match(/drawing|doodle|picture|wallpaper|note|text|list|letter/)?.[0] ?? '' });
   if (/^(please )?(clear|erase|wipe) (the |my |your )?(drawing|doodle|paper|picture)/.test(text)) return reply('Clean paper. Smells like possibility.', 'happy', { do: 'draw', value: 'clear' });
   if ((found = text.match(/\b(?:draw|sketch|doodle|paint) (?:me |us )?(?:an? |the |some )?(.+?)[.!?]*$/)) && !/\bopen\b/.test(text)) {
     const subject = found[1];
