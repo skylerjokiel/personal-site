@@ -7,7 +7,7 @@ import { isLeftyKeys, isTerminalKeys, LEFTY_KEYS, onKeys } from '../scripts/keys
 import { createActions, type Action, type Desktop } from './actions';
 import { createCharacter, type Mood } from './character';
 import { hadAccident } from './code';
-import { answerOffline, findBomb, type Reply } from './offline';
+import { answerOffline, findBomb, findSave, type Reply } from './offline';
 import { startMatrix } from './themes/matrix';
 import { startMenus } from './themes/menus';
 
@@ -215,6 +215,9 @@ export function startAssistant({ saved, refreshed, ...desktop }: Desktop & { sav
 
     const started = performance.now();
     let reply = await think(message);
+    // The AI sometimes says that it saved something without doing it.
+    const unsaved = findSave(message, reply.actions.map((action) => action.do));
+    if (unsaved !== undefined && (unsaved || actions.findSaver({ do: 'save' }))) reply.actions.push({ do: 'save', target: unsaved });
     if (reply.wants && !reply.actions.length) reply = await retry(message, reply);
     // Blowing something up always takes a bomb. The AI sometimes makes the window fade or fly off instead.
     const doomed = findBomb(message);

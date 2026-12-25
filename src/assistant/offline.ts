@@ -42,6 +42,18 @@ function findColor(text: string) {
   }
 }
 
+/** What the visitor asks to save, or nothing if they don't: "Doodle", "Notepad", or "" if they don't say. `did` is what Lefty is already doing about it. */
+export function findSave(message: string, did: string[]): string | undefined {
+  const text = message.toLowerCase().replace(/[’']/g, '');
+  // Only questions about saving, or a file made some other way.
+  if (/\b(dont|do not|never|how|what|where|why|when|did|does|is)\b.*\bsaved?\b|\bsave (things|stuff|files|me|time|money|the day)\b/.test(text) || did.some((action) => ['save', 'terminal', 'code'].includes(action))) return;
+  const drew = did.includes('draw');
+  const hang = /\bwallpaper\b|\b(as|for) (the |my )?(background|desktop)\b/.test(text) && (drew || (!did.includes('style') && /\b(it|this|that|drawing|doodle|picture)\b/.test(text)));
+  if (!hang && !/\bsave\b/.test(text)) return;
+  if (hang || drew || /draw|doodle|picture|paint|sketch/.test(text)) return 'Doodle';
+  return did.includes('note') || /\bnote|text|list|letter|poem|story/.test(text) ? 'Notepad' : '';
+}
+
 /** What to blow up, if that's all a message asks for: "blow up the terminal", "blow this window up please". */
 export function findBomb(message: string) {
   const text = message.toLowerCase().replace(/[.!?\s]+$|[\s,]*\b(please|lefty)\b,?/g, '').replace(/\b(all|both|every)( of)?( the| my| these)? windows?\b/, 'everything').trim();
