@@ -16,6 +16,7 @@ export interface Session {
 
 const KEY = 'desktop';
 const FILES = 'files';
+const WALLPAPER = 'wallpaper';
 
 export function loadSession(): Session | undefined {
   try {
@@ -33,7 +34,7 @@ export function forgetSession(keepFiles = false) {
   forgotten = true;
   try {
     sessionStorage.removeItem(KEY);
-    if (!keepFiles) sessionStorage.removeItem(FILES);
+    if (!keepFiles) for (const key of [FILES, WALLPAPER]) sessionStorage.removeItem(key);
   } catch {
     // Nothing was saved then.
   }
@@ -61,6 +62,24 @@ export function saveFiles(files: Record<string, unknown>) {
   if (forgotten) return;
   try {
     sessionStorage.setItem(FILES, JSON.stringify(files));
+  } catch {
+    // As above.
+  }
+}
+
+/** The name of the picture that's the wallpaper, or nothing. */
+export function loadWallpaper() {
+  try {
+    return sessionStorage.getItem(WALLPAPER) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveWallpaper(name: string) {
+  if (forgotten) return;
+  try {
+    sessionStorage.setItem(WALLPAPER, name);
   } catch {
     // As above.
   }

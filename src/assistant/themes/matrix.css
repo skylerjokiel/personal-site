@@ -8,7 +8,7 @@
   --green: sepia(1) saturate(9) hue-rotate(65deg);
 
   body { background: #000; }
-  :is(.menu, .window, .desk > .icons .icon, .balloon) { filter: invert(1) var(--green); }
+  :is(.menu, .wallpaper, .window, .desk > .icons .icon, .balloon) { filter: invert(1) var(--green); }
   :is(.helper .mouse, .show, .snow) { filter: var(--green); }
 
   /* These are already light on dark, or are photos, so turn them back. */

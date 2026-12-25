@@ -328,6 +328,8 @@ function startDesktop() {
   const sudoku = startSudoku(find('#sudoku')!, saved?.sudoku);
   const doodle = startDoodle(find('#doodle')!, saved?.doodle);
   const notepad = startNotepad(find('#notepad')!, saved?.notepad);
+  files.addSave(find('#doodle')!, doodle.state);
+  files.addSave(find('#notepad')!, notepad.state);
   const assistant = startAssistant({ desk, reveal, restart, doodle, notepad, files, runner, terminal, saved: saved?.assistant, refreshed: Boolean(saved?.touched) && !switched });
   raise(home);
   if (saved) restore();

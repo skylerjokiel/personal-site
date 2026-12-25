@@ -308,6 +308,10 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 @media screen {
   .bar { touch-action: none; }
   .desk { --x: max(0px, (100vw - 1180px) / 4); position: fixed; inset: 2rem 0 0; overflow: hidden; }
+  /* A saved drawing, all of it. The paper is white, so what's left at the sides is too. */
+  .wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; background: #fff; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
+  /* The windows step aside for a moment to show it. */
+  .peek > .window { opacity: 0 !important; pointer-events: none; }
   .window { position: absolute; display: flex; flex-direction: column; width: 420px; max-height: calc(100vh - 4rem); margin-left: var(--x); }
   .body { overflow: auto; }
   .opened { left: calc(150px + var(--step) * 34px); top: calc(20px + var(--step) * 26px); width: 680px; max-height: min(calc(100vh - 13rem), 46rem); }
@@ -327,7 +331,7 @@ time, .meta { font: 0.75rem/1.6 var(--mono); }
 @media print {
   body { background: none; }
   .page { margin: 0; border: 0; box-shadow: none; }
-  .page header, .page footer, .tip, .menu, .bar, .back, .icons, .window:not(.front) { display: none !important; }
+  .page header, .page footer, .tip, .menu, .wallpaper, .bar, .back, .icons, .window:not(.front) { display: none !important; }
   .window { position: static; width: auto; max-height: none; margin: 0; border: 0; box-shadow: none; translate: none !important; }
   .body { overflow: visible; }
 }

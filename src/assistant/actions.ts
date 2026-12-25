@@ -518,8 +518,18 @@ export function createActions({ desk, reveal, restart, doodle, notepad, files, r
       default:
         // Swap the name for a font that's sure to show, which is also the one to remember.
         if (aboutFont(action)) action.value = NORMAL.test(value) ? 'original' : ((await findFont(value)) ?? '');
-        return change(action);
+        return uncover(action, change(action));
     }
+  }
+
+  /** Takes the wallpaper down for a new theme or background, which it would hide. */
+  function uncover({ do: what, target, property = '' }: Action, undo?: Undo): Undo | undefined {
+    if (!undo || !(what === 'theme' || (what === 'style' && findPart(target) === 'desktop' && /^background/i.test(property.trim())))) return undo;
+    const back = files.hang('');
+    return () => {
+      undo();
+      back();
+    };
   }
 
   /** Finds the effect that the AI means, and what it's about: "rain" and "books", in any order, or "book rain". */

@@ -203,6 +203,7 @@ export function startTerminal(win: HTMLElement, desk: HTMLElement, files: Files,
     if (!into.file) return print(`Which file? For example, try 'echo "hello" > notes.txt'.`);
     const name = writable(into.file);
     if (!name) return;
+    if (files.isPicture(name)) return print(`${name} is a picture, so words can't go in it.`);
     const isNew = !files.find(name);
     const before = into.add ? files.read(name) : '';
     files.put(name, `${before}${before && !before.endsWith('\n') ? '\n' : ''}${text}\n`);

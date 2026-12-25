@@ -24,6 +24,8 @@ const url = Object.fromEntries(links);
     <time id="clock"></time>
   </header>
   <main class="desk">
+    {/* The last drawing that was saved. */}
+    <canvas class="wallpaper" aria-hidden="true" hidden></canvas>
     <nav class="icons" aria-label="Desktop">
       <Icon label="About" href="/about" kind="about" />
       <Icon label="Writing" href="/blog" kind="list" />
@@ -42,6 +44,7 @@ const url = Object.fromEntries(links);
     <template class="file-icons">
       <Icon label="" href="script" kind="script" />
       <Icon label="" href="text" kind="page" />
+      <Icon label="" href="picture" kind="picture" />
     </template>
     <Window title="About" name="/about">
       <About />
@@ -76,7 +79,7 @@ const url = Object.fromEntries(links);
       <div class="doodle-row">
         <button class="button undo" type="button">Undo</button>
         <button class="button clear" type="button">Clear</button>
-        <button class="button save" type="button">Save picture</button>
+        <button class="button save" type="button">Save</button>
       </div>
     </Window>
     <Window title="Notepad" name="#notepad" hidden>
@@ -85,7 +88,7 @@ const url = Object.fromEntries(links);
         <button class="button undo" type="button">Undo</button>
         <button class="button clear" type="button">Clear</button>
         <button class="button copy" type="button">Copy</button>
-        <button class="button save" type="button">Save text</button>
+        <button class="button save" type="button">Save</button>
       </div>
     </Window>
     <Window title="GitHub" name={url.GitHub} hidden>

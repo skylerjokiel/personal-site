@@ -20,8 +20,8 @@ const KEPT = 100;
 const SEEN = 3000;
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** A page of plain text, for people and for Lefty. It's the notepad itself, unless it's for a `file`. */
-export function startNotepad(win: HTMLElement, saved?: unknown, file?: { name: string; type: string; changed(now: Saved): void }) {
+/** A page of plain text, for people and for Lefty. It's the notepad itself, unless it's for a file, which hears about each change. */
+export function startNotepad(win: HTMLElement, saved?: unknown, changed?: (now: Saved) => void) {
   const page = win.querySelector('textarea')!;
   const before = saved as Saved | undefined;
   let now: Saved = { text: typeof before?.text === 'string' ? before.text : '', touched: Boolean(before?.touched) };
@@ -45,7 +45,7 @@ export function startNotepad(win: HTMLElement, saved?: unknown, file?: { name: s
     now = next;
     page.readOnly = false;
     page.value = next.text;
-    file?.changed(now);
+    changed?.(now);
   }
 
   /** Takes a change back, in a way that Undo can bring back what was written since. */
@@ -77,7 +77,7 @@ export function startNotepad(win: HTMLElement, saved?: unknown, file?: { name: s
     if (!typedAt || time - typedAt > 1000) remember();
     typedAt = time;
     now = { text: page.value, touched: Boolean(page.value.trim()) };
-    file?.changed(now);
+    changed?.(now);
   });
   // The browser's own undo doesn't know about what Lefty wrote.
   page.addEventListener('beforeinput', (event) => {
@@ -111,11 +111,6 @@ export function startNotepad(win: HTMLElement, saved?: unknown, file?: { name: s
     clearTimeout(copied);
     copied = window.setTimeout(() => (copy.textContent = 'Copy'), 1500);
   });
-  win.querySelector('.save')!.addEventListener('click', () => {
-    const href = URL.createObjectURL(new Blob([now.text], { type: file?.type ?? 'text/plain' }));
-    Object.assign(document.createElement('a'), { href, download: file?.name ?? 'notepad.txt' }).click();
-    setTimeout(() => URL.revokeObjectURL(href), 1000);
-  });
 
   return {
     async write(text: string, way?: 'add' | 'replace' | 'all') {
@@ -141,7 +136,7 @@ export function startNotepad(win: HTMLElement, saved?: unknown, file?: { name: s
       }
       page.value = now.text;
       page.readOnly = false;
-      page.scrollTop = file ? 0 : page.scrollHeight;
+      page.scrollTop = changed ? 0 : page.scrollHeight;
       return revert(old);
     },
     /** Replaces everything with the visitor's own text. */

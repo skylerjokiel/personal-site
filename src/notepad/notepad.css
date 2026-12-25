@@ -11,6 +11,8 @@
 .script .sheet { font: 0.75rem/1.45 var(--mono); white-space: pre; tab-size: 2; }
 .icons .icon[href^='#file:'] span { white-space: normal; overflow-wrap: anywhere; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
+:is(.notepad-row, .doodle-row) .save { min-width: 5rem; }
+
 @media screen {
   .window[data-name='#notepad'] { left: 200px; top: 60px; width: 480px; }
   /* Above the terminal, so that the code can be read while it runs. */

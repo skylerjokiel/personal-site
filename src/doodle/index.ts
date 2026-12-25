@@ -4,7 +4,7 @@ import { ovalPoints, Picture, readShapes } from './picture';
 import { FILLS, HEIGHT, WIDTH } from './vocabulary.js';
 
 /** What the window remembers while the tab is open. */
-interface Saved {
+export interface Saved {
   picture: string;
   script: string;
   touched: boolean;
@@ -61,8 +61,8 @@ export function expand(script: string) {
 }
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** A small drawing program, for people and for Lefty. */
-export function startDoodle(win: HTMLElement, saved?: unknown) {
+/** A small drawing program, for people and for Lefty. When it's for a file, that hears about each change. */
+export function startDoodle(win: HTMLElement, saved?: unknown, changed?: (now: Saved) => void) {
   const paper = win.querySelector<HTMLCanvasElement>('.paper')!;
   const before = saved as Saved | undefined;
   let picture = Picture.from(before?.picture);
@@ -90,6 +90,7 @@ export function startDoodle(win: HTMLElement, saved?: unknown) {
     picture = Picture.from(old.picture);
     ({ script, touched } = old);
     show();
+    changed?.(state());
   }
 
   function undo() {
@@ -162,7 +163,8 @@ export function startDoodle(win: HTMLElement, saved?: unknown) {
     if (tool === 'bucket') {
       const [x, y] = start;
       if (x >= 0 && y >= 0 && x < WIDTH && y < HEIGHT) picture.pour(x, y, fill);
-      return show();
+      show();
+      return changed?.(state());
     }
     const clean = picture.dots.slice();
     const mark = (to: [number, number]) => {
@@ -196,7 +198,11 @@ export function startDoodle(win: HTMLElement, saved?: unknown) {
       show();
     };
     paper.addEventListener('pointermove', move);
-    paper.addEventListener('lostpointercapture', () => paper.removeEventListener('pointermove', move), { once: true });
+    const stop = () => {
+      paper.removeEventListener('pointermove', move);
+      changed?.(state());
+    };
+    paper.addEventListener('lostpointercapture', stop, { once: true });
   });
 
   win.addEventListener('keydown', (event) => {
@@ -207,11 +213,6 @@ export function startDoodle(win: HTMLElement, saved?: unknown) {
   win.addEventListener('focus', () => paper.focus({ preventScroll: true }));
   win.querySelector('.undo')!.addEventListener('click', undo);
   win.querySelector('.clear')!.addEventListener('click', clear);
-  win.querySelector('.save')!.addEventListener('click', () => {
-    const copy = document.createElement('canvas');
-    picture.render(copy, 6);
-    Object.assign(document.createElement('a'), { href: copy.toDataURL('image/png'), download: 'doodle.png' }).click();
-  });
   show();
 
   return {
@@ -238,6 +239,7 @@ export function startDoodle(win: HTMLElement, saved?: unknown) {
         await new Promise((resolve) => setTimeout(resolve, pause));
       }
       if (turn === mine) show();
+      changed?.(state());
       return () => put(old);
     },
     clear,
